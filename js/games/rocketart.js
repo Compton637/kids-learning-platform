@@ -20,7 +20,9 @@ function ship(s,plane=planes[0],live=false) {
   const horn=plane.horn ? path('M-5 -60 L0 -92 L5 -60Z',s.gradient(['#fff7c9','#ffcf5a']),'#c98b1c',2.2)
     +line('M-3.4 -68 L3.6 -66 M-2.4 -76 L2.6 -74.4 M-1.2 -84 L1.4 -83','#c98b1c',1.5) : '';
   const shine=plane.shine ? glint(-13,-44,.3,'#fff')+glint(15,6,.26,'#fff')+glint(-31,24,.22,'#fff') : '';
-  const flame=path('M-11 0 Q-16 20 0 42 Q16 20 11 0Z','#ff8651')+path('M-6 0 Q-9 14 0 28 Q9 14 6 0Z','#fff882');
+  const flame=path('M-13 0 Q-22 26 0 60 Q22 22 13 0Z',s.gradient(['#ffc256b0','#ff6e9950','#ff527400']))
+    +path('M-11 0 Q-16 20 0 42 Q16 20 11 0Z','#ff8651')
+    +path('M-9 0 L-7 22 -4 16 0 37 6 15 8 20 9 0Z','#fff882')+oval(0,7,5,12,'#fffada');
   // Only the rocket in the game has parts that come and go.
   const part=(name,art)=>live ? tag(name,art) : '';
   return (live ? tag('flame',flame) : place(0,26,1,flame))
@@ -34,7 +36,9 @@ function ship(s,plane=planes[0],live=false) {
     +line('M-14 -40 Q-19 -24 -18 -9','#ffffff80',3.5)
     +dot(0,-23,15,dark)+dot(0,-23,12.6,'#ffd76a')+dot(0,-23,10.6,'#1d2a66')
     +place(0,-22,.29,foxHead(glass))+line('M-8 -29 Q-5 -33 0 -34','#ffffffb0',2)
-    +mark+shine
+    +pair(()=>line('M23 1 Q33 9 34 22 M16 9l-2 7','#ffffffad',1.8)
+      +line('M25 14l6 10','#9befff',2.4)+dot(19,-8,1.4,dark)+dot(11,-44,1.3,'#fff8dd'))
+    +line('M-10 26h20','#c5fcff',2)+mark+shine
     +part('bubble',oval(0,-18,48,62,'#bff6ff3b','#f2ffff',3.4)+line('M-36 -42 Q-28 -64 -8 -72','#ffffffd9',5)
       +line('M22 34 Q34 24 39 8','#ffffff8a',4));
 }
@@ -98,6 +102,8 @@ function station(s) {
   const glass=s.gradient(['#fdffff','#8fe0ff','#4a8fd6']);
   const wing=pair(()=>line('M60 0H96',dark,9)+line('M60 0H96','#aeb6da',4)
     +panel(94,-26,84,52,6,'#2f5fd0',dark,3)
+    +repeat(6,i=>line('M97 '+(-21+i*8)+'h78','#689af8',1.3))
+    +path('M99 -24H124L109 26H96Z M135 -24H145L133 24H123Z','#b0d7ff4a')
     +line('M115 -26V26 M136 -26V26 M157 -26V26 M94 0H178','#9fc3ff',2));
   return wing+line('M0 -76V-106',dark,3.6)+dot(0,-108,6.5,'#ff5d7a')+dot(-2,-110,2,'#fff')
     +path('M-31 -44 Q-31 -80 0 -80 Q31 -80 31 -44Z',glass,dark,3)+line('M-20 -56 Q-17 -68 -7 -72','#fff',3.4)
@@ -140,7 +146,13 @@ function bodies(s,index) {
 }
 function backdrop(s,index) {
   const {sky,haze,tint}=spaces[index];
-  const cloud=(x,y,w,color)=>oval(x,y,w,w*.56,color+'17')+oval(x+w*.1,y+w*.04,w*.68,w*.36,color+'1c')+oval(x-w*.08,y,w*.36,w*.2,color+'22');
+  // Wisps and star nurseries share stage colours. Use translucent contours
+  // instead of filters on the full-height moving field.
+  const cloud=(x,y,w,color)=>place(x,y,w/240,
+    repeat(5,j=>place(j*16,-j*9,1-j*.12,path(
+      'M-321 83 C-254 -74 -204 53 -106 -45 S16 -2 89 -66 Q171 -134 278 -28 Q162 -53 98 18 C24 103 -17 32 -126 108 Q-232 181 -321 83Z',
+      s.gradient([color+'00',color+'29',color+'07',color+'00'])),j*9-28))
+    +repeat(14,j=>glint(j*117%306-142,j*53%132-83,j%3===0 ? .34 : .17,color+'ad')),-27);
   return panel(0,0,WIDTH,HEIGHT,0,s.gradient(sky))
     +cloud(150,210,230,haze[0])+cloud(450,470,250,haze[1])+cloud(90,640,170,haze[1])
     +tag('far',tile(field(46,1+index,1.5,'#ffffffb8')))
@@ -171,6 +183,8 @@ export function scene(run,plane=planes[0]) {
     +repeat(GOO,j=>tag('goo'+j,gooArt))+repeat(BOLTS,j=>tag('bolt'+j,boltArt))
     +tag('prize',place(0,0,.55,jewelArt(s)))
     +repeat(TRAIL,i=>tag('spark'+i,trailArt(plane)))
+    +repeat(3,j=>tag('shock'+j,oval(0,0,35,35,'#ffd67833','#ffe3aa',2.2)
+      +oval(0,0,22,22,'#fff2a255','#fff8be',2)+repeat(8,k=>group(at(0,0,1,45*k),line('M0 25V41','#ffb46f',3)))))
     +tag('ship',ship(s,plane,true))
     +repeat(SPARKS,i=>tag('spark'+(TRAIL+i),glint(0,0,.9,i%3?'#fff':'#ffe98a')))
     +repeat(CHIPS,i=>tag('spark'+(TRAIL+SPARKS+i),chipArt)),'0 0 '+WIDTH+' '+HEIGHT).still(0);
@@ -198,6 +212,12 @@ export function mount(view,run,quiet,plane=planes[0]) {
   const pool=TRAIL+SPARKS+CHIPS;
   const sparks=Array.from({length:pool},(_,i)=>({name:'spark'+i,until:-1}));
   sparks.forEach(p=>show(p.name,false));
+  const rings=Array.from({length:3},(_,j)=>{
+    const name='shock'+j;
+    show(name,false);
+    return {name,born:null};
+  });
+  let nextRing=0;
   let nextTrail=0, nextSpark=0, nextChip=0, puffed=-1, prize=null;
   function spark(kind,x,y,vx,vy,life,size) {
     const p=kind===2 ? sparks[TRAIL+SPARKS+(nextChip++%CHIPS)]
@@ -207,6 +227,7 @@ export function mount(view,run,quiet,plane=planes[0]) {
   /** Glints fly out from a point on the screen. `chips` adds bits of stone. */
   function burst(x,y,n=6,reach=120,chips=0) {
     if(quiet) return;
+    if(chips>=5) Object.assign(rings[nextRing++%rings.length],{x,y,born:run.time});
     const drift=run.phase==='flying' ? speedOf(run)*.8 : 0;
     for(let i=0;i<n;i++) {
       const a=i/n*Math.PI*2+x;
@@ -302,6 +323,14 @@ export function mount(view,run,quiet,plane=planes[0]) {
     if(!quiet && plane.trail && run.phase==='flying' && Math.floor(time/.085)!==puffed) {
       puffed=Math.floor(time/.085);
       spark(0,run.x+5*sin(time*23),SHIP_Y+58,12*sin(time*9),150,.6,1);
+    }
+    for(const ring of rings) {
+      if(ring.born==null) continue;
+      const age=(time-ring.born)/.37;
+      if(age>=1) { ring.born=null; show(ring.name,false); continue; }
+      show(ring.name,true);
+      set(ring.name,at(ring.x,ring.y,.36+1.6*age,22*age));
+      fade(ring.name,(1-age).toFixed(2));
     }
     for(const p of sparks) {
       if(p.until<0) continue;

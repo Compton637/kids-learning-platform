@@ -1,6 +1,7 @@
 // Turns an arithmetic fact `{ a, b, op, c, blank }` into the generic question
 // object the engine understands (see docs/ARCHITECTURE.md, "Question contract").
 
+import { matchQuestion } from './nests.js';
 import { randInt, shuffle } from '../../core/random.js';
 
 const SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' }; // show a real minus sign
@@ -11,10 +12,12 @@ export const answerOf = (d) => (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : 
 export const keyOf = (d) => `${d.a}${d.op}${d.b}|${d.blank}`;
 
 export function parseKey(key) {
-  const m = /^(\d+)([+*\/-])(\d+)\|([abr])$/.exec(key);
+  const m = /^(\d+)([+*\/-])(\d+)\|([abrg])$/.exec(key);
   if (!m) return null;
   const a = Number(m[1]); const b = Number(m[3]); const op = m[2];
   const c = { '+':a+b, '-':a-b, '*':a*b, '/':a/b }[op];
+  if (m[4] === 'g') return op === '*' && a >= 2 && a <= 4 && b >= 1 && b <= 4
+    ? {a,b,op,c,blank:'g'} : null;
   if (op === '*' || op === '/') {
     const groups = op === '*' ? a : b, size = op === '*' ? b : c;
     if (m[4] !== 'r' || groups < 2 || groups > 5 || !Number.isInteger(size) || size < 1 || size > 8) return null;
@@ -37,6 +40,7 @@ function tokens(d) {
 export function formatFact(key) {
   const d = parseKey(key);
   if (!d) return key;
+  if (d.blank === 'g') return '🪺 × 🥚 · ' + d.a + ' × ' + d.b;
   const show = (pos, value) => (d.blank === pos ? '?' : value);
   return `${show('a', d.a)} ${SIGN[d.op]} ${show('b', d.b)} = ${show('r', d.c)}`;
 }
@@ -86,6 +90,7 @@ export function makeChoices(d, count = 4) {
 }
 
 export function makeQuestion(d, level) {
+  if (d.blank === 'g') return matchQuestion(d,keyOf(d));
   return {
     key: keyOf(d),
     answer: answerOf(d),
@@ -104,6 +109,8 @@ export function makeQuestion(d, level) {
  */
 export function speech(d, lang) {
   const fi = lang === 'fi';
+  if (d.blank === 'g') return fi ? 'Montako pesää näet? Montako munaa on yhdessä pesässä? Valitse kertolasku.'
+    : 'How many nests? How many eggs in each nest? Choose the multiplication.';
   const op = { '+':'plus', '-':fi?'miinus':'minus', '*':fi?'kertaa':'times', '/':fi?'jaettuna luvulla':'divided by' }[d.op];
   if (d.blank === 'r') return fi ? `Paljonko on ${d.a} ${op} ${d.b}?` : `What is ${d.a} ${op} ${d.b}?`;
   const left = d.blank === 'a'

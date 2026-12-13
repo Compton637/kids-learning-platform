@@ -16,6 +16,7 @@ const freshState = () => ({
     sound: true,         // sound effects
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
+    missingNumbers: false, // opt into unknown operands when the learner is ready
     unlockAll: false,    // parent testing aid
     answerMode: 'auto',  // 'auto' (level decides) | 'choice' | 'pad'
     roundLength: 8,

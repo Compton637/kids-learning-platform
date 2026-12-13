@@ -96,7 +96,8 @@ export function arcadeScreen(root, params) {
   const mod=course(subject,params.category);
   const level=mod.levels.find(l=>l.id===params.levelId) || mod.levels[0];
   const game=games.find(g=>g.id===params.gameId);
-  const round=createRound(mod.id,buildQuestions(level,2));
+  const questions=buildQuestions(level,2);
+  const round=createRound(mod.id,mod.prepareRound?.(questions) ?? questions);
   const leave=()=>go(...arcadeParent(params));
   const destination=params.bonusNumber ? t('map') : t('games');
   const next=params.bonusNumber && mod.levels[mod.levels.indexOf(level)+1];

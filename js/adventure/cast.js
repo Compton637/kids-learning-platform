@@ -6,10 +6,10 @@ import { getSettings, setSetting } from '../core/storage.js';
 // One cast shared by every subject. Advancing on entry also varies replays.
 export const cast = [
   { id:'fox', title:{fi:'Viidakkoretki',en:'Jungle trek'}, color:'#147565', route:['swing','stairs','trap','raft','gate'] },
-  { id:'unicorn', title:{fi:'Sateenkaaripolku',en:'Rainbow trail'}, color:'#723fc4', route:['rainbow','cloud','gate','stairs','rainbow'] },
-  { id:'robot', title:{fi:'Tähtiasema',en:'Star station'}, color:'#284ba9', route:['jet','gate','lift','trap','jet'] },
-  { id:'princess', title:{fi:'Ruususilta',en:'Rose bridge'}, color:'#b02c69', route:['carpet','stairs','gate','cloud','raft'] },
-  { id:'penguin', title:{fi:'Jääseikkailu',en:'Ice adventure'}, color:'#166789', route:['slide','raft','stairs','lift','gate'] },
+  { id:'unicorn', title:{fi:'Sateenkaaripolku',en:'Rainbow trail'}, color:'#723fc4', route:['rainbow','crystal','cloud','wings','gate'] },
+  { id:'robot', title:{fi:'Tähtiasema',en:'Star station'}, color:'#284ba9', route:['pulse','magnet','jet','cut'] },
+  { id:'princess', title:{fi:'Ruususilta',en:'Rose bridge'}, color:'#b02c69', route:['dragon','bloom','braid','carpet','crystal'] },
+  { id:'penguin', title:{fi:'Jääseikkailu',en:'Ice adventure'}, color:'#166789', route:['whale','slide','crystal','raft','gate'] },
 ];
 
 export const upcoming = () => cast[getSettings().journey % cast.length];
@@ -57,11 +57,12 @@ function animal(s, fox, gait, lift) {
     +s.move(t=>turn(4*gait(t)-6*lift(t),0,-94),ears+face+hat);
 }
 
-export function actor(s, id, growth={}, gait=()=>0, lift=()=>0) {
+export function actor(s, id, growth={}, gait=()=>0, lift=()=>0, aim=()=>0) {
   if(id==='fox'||id==='penguin') return animal(s,id==='fox',gait,lift);
   if(id==='unicorn') return group(at(0,0,1.14),pony(s,{...growth,lift,stride:t=>30*gait(t),nod:t=>6*gait(t)}));
   const draw = id==='princess' ? princess : robot;
-  return draw(s,{growth, arms:(t,d)=>24+45*lift(t)+d*24*gait(t),step:t=>27*gait(t),tilt:t=>6*gait(t)});
+  return draw(s,{growth, arms:(t,d)=>24+45*lift(t)+d*24*gait(t)+(d===1?52:0)*aim(t),
+    step:t=>27*gait(t),tilt:t=>6*gait(t)+5*aim(t),happy:t=>t>.91 && t<.974});
 }
 
 export function portrait(id, growth={}) {

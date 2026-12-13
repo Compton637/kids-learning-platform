@@ -58,6 +58,25 @@ for(const hero of cast) {
 assert.equal(upcoming(),cast[0]);
 
 const first=mul.levels[0];
+assert.equal(first.id,'nests');
+assert.ok(mul.prepareRound(review).slice(0,3).every(q=>q.match));
+assert.ok(mul.prepareRound(review.slice(0,2)).every(q=>q.match));
+assert.equal(mod.questionFromKey('2+3|g'),null);
+assert.equal(mod.questionFromKey('99*2|g'),null);
+for(const key of ['4+6|b','3+2|a','9-2|b']) store.recordFact(mod.id,key,false);
+const mix=course(mod,'mixed');
+assert.equal(reviewAvailable(mix),false);
+const affected=mod.levels.filter(l=>['missing10','missing20','bonds10'].includes(l.id));
+for(const level of affected) {
+  assert.ok(level.example.endsWith('= ?'));
+  for(let n=0;n<100;n++) assert.equal(level.generate().data.blank,'r');
+}
+store.setSetting('missingNumbers',true);
+store.load();
+assert.ok(reviewAvailable(mix));
+for(const level of affected) assert.notEqual(level.generate().data.blank,'r');
+store.setSetting('missingNumbers',false);
+
 const round=createRound(mod.id,Array.from({length:5},()=>first.generate()));
 for(let i=0;i<5;i++){
   const q=round.current;
@@ -71,6 +90,7 @@ assert.equal(round.result().stars,1);
 store.recordRound(mod.id,first.id,round.result());
 store.load();
 assert.ok(isUnlocked(mul,1,false));
+assert.ok(mul.prepareRound(review).some(q=>!q.match));
 assert.equal(moduleStars(mul).earned,1);
 assert.equal(moduleStars(course(mod,'div')).earned,0);
 console.log('All adventure, category and save checks passed.');

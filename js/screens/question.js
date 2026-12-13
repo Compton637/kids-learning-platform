@@ -43,7 +43,7 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
   }
 
   function drawBlank() {
-    if (!blankEl) return;
+    if (!blankEl || q.match) return;
     if (checkButton) checkButton.disabled = !typed;
     const showGhost = ghost && !typed;
     blankEl.textContent = typed || (showGhost ? String(q.answer) : '?');
@@ -56,6 +56,14 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
 
   /** `asHelp` is false only for the worked example at the start of a new level. */
   function showVisual(asHelp) {
+    if(q.match) {
+      stage.classList.add('show-counts');
+      hintBtn.disabled=true;
+      hintBtn.classList.remove('nudge');
+      clearTimeout(nudgeTimer);
+      if(asHelp) helped=true;
+      return;
+    }
     if (!mod.renderVisual || visual.childElementCount) return;
     const picture = mod.renderVisual(q);
     if (!picture) return;
@@ -75,6 +83,10 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
         const value = typeof choice === 'object' ? choice.value : choice;
         const label = typeof choice === 'object' ? choice.label : choice;
         const btn = h('button', { class: 'choice', dataset: { value: String(value) }, onclick: () => submit(value, btn) }, String(label));
+        if(q.match) {
+          const [a,b]=label.split(' × ');
+          btn.replaceChildren(h('span',{class:'factor-a'},a),' × ',h('span',{class:'factor-b'},b));
+        }
         return btn;
       })));
       return;
@@ -90,7 +102,9 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
 
   function nextQuestion() {
     q = round.current;
-    mode = settings.answerMode === 'auto' ? q.input : settings.answerMode;
+    prompt.classList.toggle('matching',!!q.match);
+    stage.classList.remove('show-counts');
+    mode = q.match ? 'choice' : settings.answerMode === 'auto' ? q.input : settings.answerMode;
     if (mode === 'choice' && !q.choices?.length) mode = 'pad';
     typed = '';
     busy = false;
@@ -107,6 +121,10 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
       blankEl = h('span', { class: 'tok blank' }, '?');
       return blankEl;
     }));
+    if(q.match) {
+      blankEl=mod.matchPrompt(q);
+      eq.append(blankEl);
+    }
     stage.classList.remove('solved-stage');
     visual.replaceChildren();
     visual.classList.remove('shown');
@@ -158,8 +176,11 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
       hintBtn.classList.remove('nudge');
       if (listenBtn) listenBtn.disabled = true;
       ghost = false;
-      blankEl.textContent = String(q.answer);
-      blankEl.className = 'tok blank solved';
+      if(q.match) stage.classList.add('show-counts');
+      else {
+        blankEl.textContent = String(q.answer);
+        blankEl.className = 'tok blank solved';
+      }
       stage.classList.add('solved-stage');
       for (const b of answers.querySelectorAll('.choice')) {
         b.classList.remove('sel', 'showme');
@@ -192,6 +213,19 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
 
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey || !q || busy) return;
+    if(q.match) {
+      const buttons=[...answers.querySelectorAll('.choice')].filter(b=>!b.disabled);
+      const i=buttons.indexOf(document.activeElement);
+      if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)) {
+        const forward=e.key==='ArrowRight'||e.key==='ArrowDown';
+        buttons[i<0 ? (forward?0:buttons.length-1) : (i+(forward?1:-1)+buttons.length)%buttons.length]?.focus();
+        e.preventDefault();
+      } else if(i>=0 && e.key==='Enter') {
+        e.preventDefault();
+        if(!e.repeat) buttons[i].click();
+      }
+      return;
+    }
     if (/^[0-9]$/.test(e.key)) { type(e.key); e.preventDefault(); }
     else if (e.key === 'Backspace') { erase(); e.preventDefault(); }
     else if (e.key === 'Enter' && typed) { submit(Number(typed)); e.preventDefault(); }

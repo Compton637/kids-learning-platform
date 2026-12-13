@@ -9,7 +9,8 @@ import { buildReviewQuestions } from '../core/progress.js';
 import { stillMode } from '../rewards/player.js';
 import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
 import { depart } from '../adventure/cast.js';
-import { plan, routeScene } from '../adventure/route.js';
+import { crossingSound } from '../core/audio.js';
+import { plan, routeScene, crossingTime } from '../adventure/route.js';
 import { getModule, modules, course } from '../modules/index.js';
 import { questionPanel } from './question.js';
 
@@ -21,7 +22,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
   const questions = review
     ? buildReviewQuestions(mod, settings.roundLength)
     : buildQuestions(level, settings.roundLength);
-  const round = createRound(mod.id, questions);
+  const round = createRound(mod.id, mod.prepareRound?.(questions) ?? questions);
   const { growth } = collection(modules);
   const animated = settings.celebrations && !stillMode();
   const surpriseAt = Math.max(2, Math.ceil(questions.length / 2));
@@ -55,11 +56,12 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     updateTrack();
     draw(asked === surpriseAt && !res.done ? surprises : tricks);
     const result = res.done ? finish() : null;
+    const kind = segments[step];
     const clip = routeScene(hero,segments,step++,growth);
     const land = () => {
       timer = setTimeout(()=>result ? go('result',result) : panel.nextQuestion(),result ? 1050 : 245);
     };
-    if (animated) stopTravel = clip.play(landscape,1750,land);
+    if (animated) stopTravel = clip.play(landscape,crossingTime(kind),land,crossingSound(kind));
     else {
       landscape.innerHTML = clip.still(1);
       timer = setTimeout(land,905);
@@ -84,14 +86,38 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     };
   }
 
+  // A worked example is unscored. It never advances the route, spends a
+  // question or alters fact history, even when re-opened after leaving early.
+  let example;
+  function begin() {
+    example?.remove();
+    example=null;
+    prompt.hidden=false;
+    if(listenBtn) listenBtn.hidden=false;
+    panel.nextQuestion();
+  }
+  function introduce() {
+    if(!round.current.match || getLevelProgress(mod.id,'nests')) return begin();
+    prompt.hidden=true;
+    hintBtn.disabled=true;
+    if(listenBtn) listenBtn.hidden=true;
+    example=h('section',{class:'play-main matching worked'},
+      h('div',{class:'stage show-counts'},mod.matchExample()),
+      h('div',{class:'answers'},h('div',{class:'example-factors'},
+        h('span',{class:'factor-a'},'2'),' × ',h('span',{class:'factor-b'},'3')),
+        h('button',{class:'btn',onclick:begin},tl({fi:'Kokeile itse',en:'Your turn'}))));
+    prompt.parentNode.append(example);
+  }
   function onKey(e) {
     if (e.key === 'Escape') quit();
-    else panel.onKey(e);
+    else if(example) {
+      if(e.key==='Enter' && !e.repeat) { e.preventDefault(); begin(); }
+    } else panel.onKey(e);
   }
 
   landscape.innerHTML = routeScene(hero,segments,0,growth).still(0);
   updateTrack();
-  panel.nextQuestion();
+  introduce();
   document.addEventListener('keydown', onKey);
   return () => {
     document.removeEventListener('keydown', onKey);

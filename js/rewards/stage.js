@@ -56,7 +56,7 @@ export function stage() {
       return svg.replace(/data-track="(\d+)"/g, (_, i) =>
         Object.entries(tracks[i](t)).map(([key, val]) => key + '="' + val + '"').join(' '));
     }
-    function play(host, ms, end) {
+    function play(host, ms, end, onFrame) {
       host.innerHTML = svg;
       const nodes = [...host.querySelectorAll('[data-track]')].map(el => [el, tracks[el.dataset.track]]);
       let frame, start;
@@ -66,6 +66,7 @@ export function stage() {
         for (const [el, fn] of nodes) {
           for (const [key, val] of Object.entries(fn(t))) el.setAttribute(key, val);
         }
+        onFrame?.(t);
         if (t < 1) frame = requestAnimationFrame(draw);
         else end?.();
       }

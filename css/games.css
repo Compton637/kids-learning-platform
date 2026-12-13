@@ -302,3 +302,23 @@
   .card-flip,.card-back,.card-face,.prize { transition:none; }
   .pair-card.matched,.plane-new { animation:none; }
 }
+/* Keep the second thumb off the 600 × 720 playfield. */
+.rocket-board { position:relative; }
+.fire-control { touch-action:none; user-select:none; -webkit-touch-callout:none; background:linear-gradient(#ff7858,#e33d63);
+  border:.25rem solid #fff; color:white; border-radius:3rem; padding:.7rem 1.4rem; display:flex; gap:.3rem;
+  font-weight:900; font-size:1.28rem; align-items:center; justify-content:center; align-self:center;
+  box-shadow:0 .36rem #a62654,0 .6rem 1.4rem #49294455; min-height:3.75rem; min-width:10rem; }
+.fire-control:active { transform:translateY(.25rem); box-shadow:0 .15rem #a62654; }
+.fire-control:disabled { opacity:.48; }
+@media (min-aspect-ratio: 11/10) and (min-width:800px) and (min-height:531px) {
+  .fire-control { position:absolute; bottom:12%; left:calc(100% + .35rem); flex-direction:column; width:6.25rem;
+    height:6.25rem; min-width:0; border-radius:50%; padding:.35rem; font-size:1.05rem; }
+}
+@media (max-aspect-ratio: 11/10), (max-width:799px) {
+  .rocket-board { width:min(100%,calc((100dvh - 11.6rem) * 600 / 720 + 2rem)); }
+  .fire-control { align-self:flex-end; margin-right:4%; }
+}
+@media(max-height:530px) and (orientation:landscape) {
+  .rocket-board { width:100%; }
+  .fire-control { min-width:3rem; align-self:center; padding:.55rem; margin:0; }
+}

@@ -30,6 +30,8 @@ export function princess(s, { growth = {}, beat = 2, arms = zero, tilt = zero, h
       +line('M23 -67 Q41 -60 45 -48','#ffd3d6',4)+glint(48,-29,.5,'#fffbc8'))
     +path('M-24 -100 L-19 -77 Q0 -69 19 -77 L24 -100 L0 -106Z',satin,brown,3)
     +line('M-18 -80 Q0 -70 18 -80',gold,5)+jewel(0,-78,.84)
+    +both(()=>line('M21 -72 Q19 -43 43 -22 M32 -59 Q37 -36 57 -30','#ffeabb',1.8)
+      +repeat(4,i=>dot(7+i*13,-14-i*i*1.25,2.5,gold)))
     +glint(0,-36,.86,'#fff')+both(()=>glint(15,-24,.42,'#ed7298')));
   const sleeves = both(side=>group(at(22,-93),move(t=>turn(-arms(t,side)-10-5*wave(t)),
     path('M-6 2 L3 37 Q-1 48 10 50 Q21 52 21 41 Q22 35 15 33 L8 0Z',skin,brown,3.2)
@@ -52,6 +54,7 @@ export function princess(s, { growth = {}, beat = 2, arms = zero, tilt = zero, h
     +path('M-56 -128 Q-83 -171 -55 -198 Q-24 -229 20 -207 Q79 -205 62 -133 Q54 -164 25 -181 Q10 -152 -38 -160 Q-47 -155 -56 -128Z',hair,brown,4)
     +path('M-55 -171 Q-43 -206 7 -200 Q-8 -192 -33 -178 Q-12 -182 4 -189 Q-15 -164 -55 -171Z','#eb8050')
     +line('M-37 -187 L-30 -191 M41 -190 Q55 -182 55 -170','#ffc48e',4)
+    +line('M-53 -178 Q-39 -210 -3 -206 M19 -201 Q48 -208 59 -176','#ffd78c',2)
     +group(at(52,-169,.76),flower('#fff4ca'))+crown);
   const cape = growth.wings ? path('M-24 -93 Q-64 -82 -87 -18 Q0 -40 87 -18 Q58 -82 24 -93Z',satin,brown,3) : '';
   return curls+cape+shoe+skirt+head+sleeves;
@@ -72,10 +75,12 @@ export function robot(s, { growth = {}, beat = 2, arms = zero, tilt = zero, happ
   const screen=gradient(['#253f76','#111b48','#152759']);
   const feet=both(side=>move(t=>turn(step(t)*side,19,-54),
     panel(11,-53,18,44,8,'#465b91',edge,4)+panel(4,-25,40,25,11,coat,edge,4)
+    +panel(10,-46,19,10,4,metal,edge,2)+panel(4,-9,41,7,3,edge)+panel(11,-7,26,3,1,glow)
     +line('M13 -16 H29','#adf3ff',4)+line('M10 -4 H38',edge,4)));
   const hands=both(side=>group(at(42,-87),move(t=>turn(-arms(t,side)-15-6*wave(t)),
     panel(-9,0,18,45,9,'#4966a3',edge,4)+panel(-13,15,26,28,10,metal,edge,3)
     +path('M-7 42 Q-23 51 -9 63 L-7 53 H7 L10 63 Q22 52 7 42Z',coat,edge,3)
+    +line('M-8 22H8 M-8 28H8','#6992c6',2)+panel(-6,35,12,4,2,glow)
     +dot(0,0,15,edge)+dot(0,0,11,coat)+dot(0,0,5,'#c7ffff'))));
   const body=panel(-41,-108,82,76,27,metal,edge,4)+panel(-26,-83,52,39,14,edge)
     +group(at(-8,-64,.77),bolt)+repeat(3,i=>panel(6,-73+i*7,10,4,2,i===0?'#ff8b52':glow))
@@ -92,6 +97,9 @@ export function robot(s, { growth = {}, beat = 2, arms = zero, tilt = zero, happ
     +panel(-72,-200,144,103,40,metal,edge,4)
     +panel(-61,-185,122,75,31,screen,edge,3)
     +path('M-54 -157 Q-49 -182 -26 -179 H20 Q-23 -171 -54 -157','#5276af')
+    +both(()=>panel(57,-160,4,15,2,'#83ecff')+dot(52,-181,2.7,'#4060a0')
+      +line('M36 -106H47l7 -5','#658fc4',3))+line('M-36 -103H32','#f3ffff',3)
+    +repeat(5,i=>panel(-15+7*i,-176,4,3,1,i===4?'#ffc959':'#67dfeb'))
     +eyes+line('M-9 -135 Q0 -124 9 -135',glow,4)
     +line('M-36 -192 H-13','white',4)
     +(growth.crown ? star(51,-186,1.13) : ''));

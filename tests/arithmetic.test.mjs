@@ -55,7 +55,7 @@ for (const key of ['1+2|r','0+4|r','10+2|b','7+5|a','8+5|r','13-5|r','8-2|b','6-
 
 // What each level promises about its numbers: [largest number allowed, may the ones cross a ten?]
 const LIMITS = {
-  groups3:15,groups4:24,groups5:40,share3:15,share4:24,share5:40,
+  nests:16,groups3:15,groups4:24,groups5:40,share3:15,share4:24,share5:40,
   add10: 10, sub10: 10, mix10: 10, bonds10: 10, missing10: 10,
   doubles: 20, tenplus: 20, add20: 20, sub20: 20, mix20a: 20,
   make10: 20, addcross: 20, subcross: 20, mix20: 20, missing20: 20,
@@ -74,6 +74,13 @@ for (const level of arithmetic.levels) {
     if (!seen.has(q.key)) checkHint(d, where);
     seen.add(q.key);
     positions[q.choices.indexOf(q.answer)]++;
+    if (level.id==='nests') {
+      check(q.match && q.answer===d.a+' × '+d.b, where+' wrong expression');
+      check(q.choices.includes(q.answer) && new Set(q.choices).size===3,where+' missing or duplicate options');
+      check(q.choices.filter(label=>label.split(' × ').reduce((x,y)=>x*y,1)===d.c).length===1,where+' ambiguous product');
+      check(arithmetic.questionFromKey(q.key)?.answer===q.answer,where+' lost picture key');
+      continue;
+    }
     const bridge = bridgeSteps(d);
     const crosses = (d.a < 10 && d.c > 10) || (d.a > 10 && d.c < 10);
     const needsBridge = ['+','-'].includes(d.op) && d.blank === 'r' && d.b < 10 && crosses && Math.max(d.a, d.c) <= 20;

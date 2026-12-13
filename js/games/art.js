@@ -116,7 +116,10 @@ function aircraft(s,riders='',plane=planes[0]) {
     +seatX.map(x=>oval(x,-3,19,2.8,'#ffe690',dark,1.7)).join('')
     +panel(49,-15,14,32,6,red,dark,2.5)+horn
     +path('M17 7 L-15 32 Q-39 41 -42 26 L-23 8Z',red,dark,3)
-    +line('M-32 25L-14 23','#fff3bd',4)+mark+shine
+    +path('M-109 4 L-89 5 Q-72 12 -46 13 L-43 17 Q-88 8 -109 7Z','#55427369')
+    +repeat(5,j=>dot(-84+j*9,5+j*.7,1.3,'#fff6d8'))
+    +line('M-31 34L-4 18 M-36 30L-30 20','#91334b78',2)
+    +line('M-32 25L-14 23','#fff3bd',4)+line('M39 -28l4 10','#ffffffcf',2.6)+mark+shine
     +oval(70,0,6,37,'#ffffff6b','white',1.3)
     +tag('prop',oval(70,0,3.5,35,'#623955'))
     +dot(69,0,8,'#ffd64b')+dot(71,-2,3,'#fff');
@@ -200,11 +203,16 @@ function scenery(s,id,index=0) {
   const ridges=repeat(18,i=>place(i*141-100,452,.68+(i*29%7)*.078,
     path('M-272 27 L-24 -244 Q1 -270 23 -243 L259 24Z',mountain)
     +path('M0 -253 L24 -244 L246 11 L51 20 L15 -106 L46 -101 L-8 -174 L12 -174Z',shadow+'87')
+    +path('M-121 -121 L-61 -169 -82 -111 -40 -161 -50 -96 -193 -11Z','#effbff29')
     +path('M-86 -177 L-19 -249 Q0 -271 23 -243 L86 -173 L35 -190 L39 -168 L-10 -201 L-26 -179 L-35 -195Z',ice?'#e1fdff':dark?'#e6e4ffa8':'#fff6e3bc')));
   const tree=path('M-17 0 L-9 -16 H-14 L-6 -29 H-10 L0 -53 L10 -29 H6 L14 -16 H9 L17 0Z',edge);
   const hills=repeat(11,i=>place(240*i,475,1,oval(0,0,233,62+i%3*29,hill)
     +repeat(8,j=>place(j*28-125,-50-(i%3)*26+Math.abs(j-4)*5,.5+j%4*.18,tree))))
     +panel(0,444,2700,82,0,s.gradient([water,shadow]))
+    +repeat(8,i=>place(i*317,444,.62+i%3*.16,
+      path('M-16 -32h32l7 34H-22Z',dark?'#313564':'#d7ad87')
+      +path('M-20 -32L0 -47 20 -32Z',edge)+panel(-4,-24,8,11,2,dark?'#ffde84':edge)
+      +line('M-5 -43L12 -78 M-5 -43L-22 -8 M-5 -43L-39 -60 M-5 -43L30 -26',ice?'#c2f6ff':'#eee0ce',5)))
     +repeat(54,i=>stripe(Math.floor(i/18)*720+(i%18)*311%720,452+(i%18)*63%66,8+i%6*12,'#ffffff7d'));
   const foreground=repeat(16,i=>place(i*234,535,.7+i%4*.21,
     oval(0,0,185,52,edge)+oval(0,-12,134,48,grass)
