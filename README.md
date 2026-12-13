@@ -18,19 +18,20 @@ addition and subtraction. More subjects can be plugged in later.
 
 | Screen | What happens |
 | --- | --- |
-| Home | Choose a maths path, open a collection or switch sound. |
+| Home | Choose a maths path, mini-game or collection. Toggle sound here. |
 | Map | Each path starts open. Complete a level to unlock the next one on that path. |
-| Play | Clear obstacles with correct answers. Use the bulb for a picture. Tap stars to jump and match pairs to build bridges. |
+| Play | Clear obstacles with correct answers. Use the bulb for a picture. |
+| Mini-games | Choose the arithmetic for the stops, then pick a rescue flight or a memory game. |
 | Result | One to three stars, and a new sticker the first time a level is finished. |
 | Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. The cast shares one collection. |
 | Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
 
-It is deliberately gentle: there is no timer, a wrong answer only means "try again",
+Maths questions are untimed. A wrong answer only means "try again",
 the picture appears by itself after two misses, the answer is shown after three, and
 finishing a round always earns at least one star.
 
-It also rewards thinking over counting. A question starts without a picture. Stars
+It also rewards thinking over counting. A question usually starts without a picture. Route stars
 count only the answers that were right the first time without opening the picture,
 and assisted facts are saved for review on the relevant paths. In the picture of a
 sum, the first number is one solid block with its numeral on it, so the total cannot
@@ -50,9 +51,7 @@ Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
 A fox swings across a jungle river, a unicorn bounds over rainbows, a robot
 uses a jetpack, a princess rides a flying carpet and a penguin slides on ice.
 Replays rotate the cast too. A level takes 5, 8 or 10 correct answers.
-Wrong answers keep the character in place. Mini-games alternate between
-stepping stones and matching cards. They can be skipped without affecting
-the maths. Keyboard players can use Space to jump and Tab and Enter to flip cards.
+Wrong answers keep the character in place. Regular paths have no mini-games.
 
 The last correct answer saves the level immediately. Only completed levels
 earn stars. Leaving early keeps fact history but starts the route over next time.
@@ -61,6 +60,29 @@ Parents can turn off travel motion. The game also respects reduced motion.
 The 72 original clips remain available in the optional **Temppukirja / Trick
 book**. They never interrupt play. Parents can preview the collection without
 affecting the save. All artwork runs locally in the browser.
+
+### Minipelit / Mini-games
+
+Choose an operation and an unlocked level for the two maths stops. All four
+games are open from the start. Best stars are saved separately from the maps.
+
+- **Pilvipartio / Cloud patrol** has storm clouds with alternating openings.
+- **Kidekanjoni / Crystal canyon** has a winding tunnel.
+- **Revontuliretki / Polar rescue** combines storms with a narrower ice tunnel.
+- **Muistipeli / Matching pairs** has five shuffled pairs. Turn over two cards
+  at a time with a tap, click or Tab and Enter. Solve a sum after pairs two
+  and four. Nine or fewer turns earn three stars, up to 13 earn two.
+
+Drag anywhere in the sky or hold the up and down arrow keys. Fly through
+animal bubbles and steer around hazards. A bump rewinds a short distance
+and keeps rescued animals. Two bumps in a leg slow the plane and show a
+dotted guide. Select **Hidas lento / Slower flight** to get help from the start.
+Use the pause button to take a break.
+
+Each flight has three legs. Rescue at least one animal per leg. When fuel runs
+out the plane lands. Solve a maths problem to refill before taking off again.
+The last landing saves one star for finishing, two for rescuing at least six
+animals or three for all nine. A wrong answer costs no rescues or stars.
 
 ### On an iPad
 
@@ -84,10 +106,11 @@ python3 -m http.server 8000
 node tests/arithmetic.test.mjs
 node tests/rewards.test.mjs
 node tests/adventures.test.mjs
+node tests/games.test.mjs
 ```
 
 These check the arithmetic, number ranges, answer choices, reward rotation,
-path unlocks, fixed route lengths, backups and scene rendering for all five travellers. No dependencies.
+path unlocks, fixed route lengths, backups, scene rendering, steering, collisions, rescues and landing. No dependencies.
 
 ## Project layout
 
@@ -104,7 +127,8 @@ js/core/                   the engine, knows nothing about arithmetic
   i18n.js                  Finnish and English strings
   audio.js                 synthesised sound effects, optional read-aloud
   dom.js, random.js        small helpers
-js/screens/                home, map, play, result, stickers, tricks, parent
+js/screens/                screens and shared question controls
+js/games/                  flight simulation, artwork, controls and memory game
 js/adventure/              cast, terrain and obstacle motion
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects

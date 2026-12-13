@@ -4,27 +4,15 @@ import { cloud, rainbow, flower, castle, flame, heart } from '../rewards/art.js'
 import { planet, skyline } from '../rewards/scenery.js';
 import { actor } from './cast.js';
 
-// A route is planned once. Tappable hops and maths gates are separate segments.
-// Only maths gates count towards the chosen round length.
+// Optional games live on their own screen and never interrupt a route.
 export function plan(hero, count, levelIndex) {
-  const segments = [];
-  for(let i=0;i<count;i++) {
-    const mini = levelIndex%2 ? i%3===0 : i===Math.floor(count/2);
-    if(mini) {
-      const match = (levelIndex + (levelIndex%2 ? Math.floor(i/3) : 0) + (hero.id==='robot'||hero.id==='penguin'?1:0))%2;
-      if (match) segments.push('match');
-      else segments.push('hop','hop','hop');
-    }
-    segments.push(hero.route[(i+Math.max(0,levelIndex))%hero.route.length]);
-  }
-  return segments;
+  return Array.from({length:count}, (_,i)=>hero.route[(i+Math.max(0,levelIndex))%hero.route.length]);
 }
 
 const W=960, H=348, gap=302;
 const worldX=i=>162+i*gap;
 const camera=(i,n)=>Math.max(0,Math.min(worldX(i)-306,worldX(n)-762));
 const floor=i=>[243,220,254,232,210,246][i%6];
-export const destination=(i,n)=>({x:(worldX(i+1)-camera(i,n))/W,y:(floor(i+1)-52)/H});
 const place=(x,y,k,shape,rotation=0)=>group(at(x,y,k,rotation),shape);
 const palette={
   fox:['#4fc9da','#fff0ad','#258867','#a65a42','#66354a','#a7df44','#30c5bc','#187a98'],
@@ -105,7 +93,6 @@ export function routeScene(hero,segments,index,growth={}) {
   const y=t=>{
     const f=u(t);
     switch(action) {
-      case 'match': return baseline(t)-Math.abs(sin(f*4*Math.PI))*8;
       case 'swing': {
         const grab=span(f,.18,.82);
         const swing=baseline(t)-38+49*jump(grab);
@@ -117,7 +104,7 @@ export function routeScene(hero,segments,index,growth={}) {
       case 'jet': case 'lift': return baseline(t)-81*arch(t);
       case 'raft': return baseline(t)+(289-baseline(t))*arch(t)-12*Math.abs(sin(f*2*Math.PI));
       case 'gate': case 'trap': return baseline(t)-Math.abs(sin(f*4*Math.PI))*8;
-      default: return baseline(t)-(action==='hop'?72:65)*arch(t);
+      default: return baseline(t)-65*arch(t);
     }
   };
   const backdrop=panorama(s,id);
@@ -133,14 +120,8 @@ export function routeScene(hero,segments,index,growth={}) {
       continue;
     }
     const mid=px+gap/2, level=(py+floor(i+1))/2;
-    if(id==='fox' && ['swing','hop','match','gate'].includes(kind)) front+=place(mid,315,.94,crocodile(s));
-    if(kind==='match') {
-      // Matched pairs unfold a bridge over the gap.
-      objects+=repeat(8,j=>s.move(t=>at(px+72+j*22,py+(floor(i+1)-py)*(72+j*22)/gap,
-        .62*ease(progress(t),j*.048,j*.048+.12)),plank));
-      objects+=s.fade(t=>1-ease(progress(t),0,.46),place(mid,level-59,1.3,
-        panel(-28,-20,56,40,9,'#ffb937','#993b54',4)+star(0,0,.91)));
-    } else if(kind==='swing') {
+    if(id==='fox' && ['swing','gate'].includes(kind)) front+=place(mid,315,.94,crocodile(s));
+    if(kind==='swing') {
       // The vine follows the paws, then rests at the far bank.
       const ax=mid+29, ay=-12;
       const rope=s.track(t=>{
@@ -161,10 +142,9 @@ export function routeScene(hero,segments,index,growth={}) {
       objects+=s.move(t=>at(mid,level,1,0,1-ease(progress(t),0,.29)),hazard)+rail;
     } else if(kind==='rainbow') objects+=place(mid,level+30,.54,rainbow);
     else if(kind==='slide') objects+=line('M'+px+' '+py+' q151 '+((floor(i+1)-py)/2+78)+' 302 '+(floor(i+1)-py),'#ecffff',17);
-    else if(kind==='hop') objects+=place(mid,level-48,.62,glint(0,0,1.8,'#fff7a4'));
     else if(kind==='jet') objects+=place(mid,level+25,1.04,gear);
     else if(kind==='cloud') objects+=place(mid,level-52,1.15,cloud);
-    if(i<n-1 && kind!=='hop') {
+    if(i<n-1) {
       objects+=s.move(t=>at(px+gap,floor(i+1)-54,1.1*(1-ease(progress(t),.68,.98))),star(0,0));
     }
   }

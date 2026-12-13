@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { cast, upcoming, depart } from '../js/adventure/cast.js';
-import { plan, routeScene, destination } from '../js/adventure/route.js';
+import { plan, routeScene } from '../js/adventure/route.js';
 import { modules, course } from '../js/modules/index.js';
 import { createRound } from '../js/core/session.js';
 import * as store from '../js/core/storage.js';
@@ -41,14 +41,9 @@ for(const hero of cast) {
   for(const length of [5,8,10]) {
     for(const level of [0,1,2,3]) {
       const segments=plan(hero,length,level);
-      const isGame=kind=>kind==='hop'||kind==='match';
-      assert.equal(segments.filter(k=>!isGame(k)).length,length);
-      assert.ok(!isGame(segments.at(-1)));
-      assert.ok(segments.some(isGame));
-      if(level===1)assert.ok(segments.includes('match')&&segments.includes('hop'));
-      for(const [i,kind] of segments.entries()) {
-        const {x,y}=destination(i,segments.length);
-        assert.ok(x>0 && x<1 && y>0 && y<1);
+      assert.equal(segments.length,length);
+      assert.ok(segments.every(kind=>hero.route.includes(kind)));
+      for(const i of segments.keys()) {
         if(level>1 || length!==8) continue;
         const clip=routeScene(hero,segments,i);
         assert.notEqual(clip.still(0),clip.still(1));

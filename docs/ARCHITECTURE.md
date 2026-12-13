@@ -78,7 +78,7 @@ This is all the play screen needs, and it is not specific to arithmetic:
 A reading subject could, for example, use tokens `[{ text: '🐱' }, { blank: true }]`
 with choices `[{ value: 'kissa', label: 'kissa' }, ...]`. A subject that needs a
 different kind of interaction (dragging, tracing) would need a new input type in
-`screens/play.js`.
+`screens/question.js`.
 
 ## Round rules (`core/session.js`)
 
@@ -131,11 +131,30 @@ parent report and sticker slots, while path order controls the map and Next.
 
 The saved journey counter rotates the five travellers on entering play.
 Loading or importing an old save discards the obsolete theme preference.
-`adventure/route.js` plans one obstacle per question and inserts optional
-star hops and matching bridges. Mini-games have no access to scoring.
+`adventure/route.js` plans one crossing per question. There is no mini-game
+state in a regular route.
 A route saves on the last correct answer before the landing finishes.
 The optional trick book renders all three variations of each discovered
 scene. Nothing plays automatically from the book.
+
+## Standalone mini-games
+
+Home → games → arcade. The games screen offers every game plus an operation
+and an unlocked level. Each game asks for two short pauses. The arcade screen
+uses `screens/question.js` and `createRound` to handle the same inputs, hints
+and fact records as a regular route. Only a correct answer resumes play.
+The game saves its own stars under `progress.arcade.levels` at completion.
+These stars cannot unlock maths levels or advance the adventure cast.
+
+- `games/flight.js` owns the flight state. Its small time steps cap travel
+  after a delay. A collision rewinds the plane with its pickup flags intact.
+  A landing with no rescues requires another attempt at the same leg.
+- `games/art.js` draws a retained SVG from the same world coordinates and
+  wall samples used for collisions. Resizing changes the visible horizon.
+- `games/pilot.js` handles pointer capture, keyboard steering, the frame
+  loop, pause on tab changes and the transition from landing to maths.
+- `games/pairs.js` locks the board while resolving pairs and at two maths
+  stops. Both games release their timers and listeners on exit.
 
 ## The arithmetic curriculum (`modules/arithmetic/levels.js`)
 

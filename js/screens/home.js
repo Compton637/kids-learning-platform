@@ -1,3 +1,5 @@
+import { games } from '../games/flight.js';
+import { icons as gameArt } from '../games/art.js';
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
@@ -37,6 +39,7 @@ export function homeScreen(root) {
   // Rotate the backdrop too. The full team is always visible.
   applyTheme(['unicorn','princess','robot'][settings.journey%3]);
   const growth = collection(modules).growth;
+  const arcade = moduleStars({id:'arcade',levels:games});
   const crew = h('div',{class:'crew','aria-hidden':'true'},
     ...[4,3,0,1,2].map(i=>companion({...growth,friend:false},cast[i].id)));
 
@@ -76,7 +79,11 @@ export function homeScreen(root) {
       h('h1', { class: 'title' }, icon('shine'), t('appName'), icon('shine')),
       settings.childName && h('p', { class: 'hello' }, t('hello', { name: settings.childName }))),
     crew,
-    h('div',{class:'operations'},modules.flatMap(paths)),
+    h('div',{class:'operations'},modules.flatMap(paths),
+      h('button',{class:'operation games',onclick:()=>{sfx.tap(); go('games');}},
+        h('span',{class:'op-symbol',innerHTML:gameArt('plane'),'aria-hidden':'true'}),
+        h('span',{class:'op-text'},t('games'),
+          h('span',{class:'op-stars'},icon('star'),arcade.earned+' / '+arcade.max)),icon('play'))),
     h('footer', { class: 'home-tools' },
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, icon('sticker'), t('stickers')),
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, icon('book'), t('trickBook')))));
