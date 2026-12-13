@@ -8,7 +8,9 @@ import { t, tl } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
 import { isUnlocked, currentIndex, levelStars, moduleStars, stickerFor, reviewAvailable } from '../core/progress.js';
-import { getModule } from '../modules/index.js';
+import { collection } from '../rewards/catalog.js';
+import { companion } from '../rewards/player.js';
+import { getModule, modules } from '../modules/index.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const ZIGZAG = [50, 74, 50, 26]; // horizontal position of each stop, percent
@@ -33,21 +35,22 @@ export function mapScreen(root, { moduleId }) {
       title: tl(level.title),
       onclick: () => {
         if (!open) {
-          sfx.wrong();
-          node.classList.remove('shake');
-          void node.offsetWidth;
-          node.classList.add('shake');
+          // A lock is a navigation cue. Show the next playable stop.
+          sfx.tap();
+          currentStop?.scrollIntoView({ block: 'center' });
+          currentStop?.querySelector('.node')?.focus({ preventScroll: true });
           return;
         }
         sfx.tap();
         go('play', { moduleId: mod.id, levelId: level.id });
       },
     },
+      index === now && h('span', { class: `node-mascot${ZIGZAG[index % ZIGZAG.length] < 50 ? ' on-right' : ''}`, 'aria-hidden': 'true' },
+        theme.id === 'unicorn' ? companion(collection(modules).growth) : theme.mascot),
       open ? String(index + 1) : '🔒',
       stars > 0 && h('span', { class: `node-sticker${stars === 3 ? ' gold' : ''}` }, stickerFor(index)));
 
     const el = h('div', { class: 'stop', style: { marginLeft: `calc(${ZIGZAG[index % ZIGZAG.length]}% - 4.5rem)` } },
-      index === now && h('span', { class: 'node-mascot', 'aria-hidden': 'true' }, theme.mascot),
       node,
       open && starRow(stars),
       h('span', { class: 'node-ex' }, level.example));

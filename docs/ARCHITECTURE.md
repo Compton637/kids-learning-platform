@@ -25,8 +25,8 @@ modules/<subject>/     supplies levels and questions; knows nothing about screen
 Screens are plain functions `(root, params) => cleanup`. There is no framework and
 no virtual DOM; `core/dom.js` has one helper, `h(tag, props, ...children)`.
 
-Screen flow: `home -> map -> play -> result -> (next level | map)`, plus `stickers`
-and `parent`. The browser Back button means "up one level" (see `core/app.js`).
+Screen flow: `home -> map -> play -> result -> (next level | map)`, plus `stickers`,
+`tricks` and `parent`. The browser Back button means "up one level" (see `core/app.js`).
 
 ## Module contract
 
@@ -68,6 +68,7 @@ This is all the play screen needs, and it is not specific to arithmetic:
   ],
   input: 'choice',         // 'choice' = tap an answer, 'pad' = type digits
   choices: [11, 12, 13, 14],   // values, or { value, label } objects for non-numbers
+  repeatChoices: () => [13, 14, 15, 16], // optional fresh alternatives for the same answer on a retry
   maxLength: 3,            // most digits the pad accepts
   visual: 'intro',         // 'intro' = show the picture once as a worked example on a new level;
                            // 'hint' = never by itself. Either way the lightbulb opens it.
@@ -84,7 +85,7 @@ different kind of interaction (dragging, tracing) would need a new input type in
 
 - A round is 8 questions (5, 8 or 10 in settings), without duplicates where possible.
 - Think first: a question appears as numbers only. The picture is help. It opens
-  from the lightbulb, which starts to wiggle after 12 seconds without an answer,
+  from the lightbulb, which wiggles after a miss or 12 seconds of hesitation,
   or by itself after 2 misses. After 3 misses the answer is shown to copy.
 - The one exception is a worked example: the first question of an `intro` level
   that has not been finished yet shows its picture.
@@ -167,7 +168,12 @@ Patterns behind the table:
   picture; red means taken away.
 - **Wrong choices** are the mistakes children make: off by one, the wrong sign, a
   number copied from the question, and for two-digit numbers a slip in the tens.
-  Choices are shown in ascending order.
+  Choose a feasible rank for the answer first, then fill positions on either
+  side and sort numerically. Choosing both neighbours first made the middle
+  button correct on every three-choice addition in level 1.
+- The arithmetic visual can show two signed jumps via ten alongside the frames.
+  Only use this for a missing result, since the jumps would give away a missing
+  operand. The shared play screen marks the solved stage for any subject.
 - Levels 16 to 21 avoid regrouping (27 + 5, 32 − 7). That is the natural next world.
 
 ## Design decisions for a six-year-old

@@ -36,11 +36,17 @@ sum, the first number is one solid block with its numeral on it, so the total ca
 be found by counting every counter: the child has to count on from the first number
 or see how the counters fill the ten.
 
+The answer buttons stay in numerical order, but the correct number can occupy
+different positions. Repeated questions get a fresh set of choices. The bulb
+draws attention after a miss. For a calculation such as 8 + 5, its picture
+shows the two jumps (+2 to reach 10, then +3). The last number stays blank
+until the child solves it. Subtraction follows the same idea in reverse.
+
 Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
 
 ### Unicorn rewards
 
-Every solved question gets a 1.15-second trick in the answer area, even after
+Every solved question gets a 2.3-second trick in the answer area, even after
 a retry or a hint. Around the middle of a round, a 2.45-second surprise plays
 instead. Finishing a round brings a longer, skippable performance. The first
 time all levels of a world have stars, a 9.2-second story replaces that

@@ -56,7 +56,9 @@ export function createRound(moduleId, questions) {
         if (alone) unaided += 1;
         recordFact(moduleId, q.key, alone);
         if (!alone && repeats < MAX_REPEATS) {
-          queue.splice(Math.min(queue.length, index + 3), 0, { ...q, repeat: true });
+          const repeat = { ...q, repeat: true };
+          if (q.repeatChoices) repeat.choices = q.repeatChoices();
+          queue.splice(Math.min(queue.length, index + 3), 0, repeat);
           repeats += 1;
         }
       }

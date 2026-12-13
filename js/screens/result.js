@@ -7,7 +7,7 @@ import { t } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
 import { stickerFor } from '../core/progress.js';
-import { showMovie, stillMode } from '../rewards/player.js';
+import { showMovie, companion, stillMode } from '../rewards/player.js';
 import { collection } from '../rewards/catalog.js';
 import { getSettings } from '../core/storage.js';
 import { getModule, modules } from '../modules/index.js';
@@ -15,6 +15,7 @@ import { getModule, modules } from '../modules/index.js';
 export function resultScreen(root, p) {
   const mod = getModule(p.moduleId);
   const theme = getTheme();
+  const { growth } = collection(modules);
   const index = mod.levels.findIndex((l) => l.id === p.levelId);
   const next = !p.review && index >= 0 ? mod.levels[index + 1] : null;
   const finishedAll = !p.review && index === mod.levels.length - 1;
@@ -35,7 +36,7 @@ export function resultScreen(root, p) {
 
   root.append(h('main', { class: 'result' },
     h('div', { class: 'result-card' },
-      h('div', { class: 'result-mascot' }, theme.mascot),
+      h('div', { class: 'result-mascot' }, theme.id === 'unicorn' ? companion(growth) : theme.mascot),
       h('h1', { class: 'result-title' }, finishedAll ? t('allDone') : t('levelDone')),
       h('div', { class: 'big-stars', 'aria-label': `${p.stars} / 3` }, stars),
       sticker,
@@ -58,11 +59,11 @@ export function resultScreen(root, p) {
   }
   let dispose;
   if (p.reward && getSettings().celebrations && !stillMode() && typeof HTMLDialogElement !== 'undefined') {
-    dispose = showMovie(p.reward, collection(modules).growth, { round: true, onExit: reveal });
+    dispose = showMovie(p.reward, growth, { round: true, onExit: reveal });
   } else reveal();
 
   const onKey = (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); primary(); }
+    if (e.key === 'Enter' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); primary(); }
     else if (e.key === 'Escape') toMap();
   };
   document.addEventListener('keydown', onKey);

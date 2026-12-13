@@ -4,7 +4,8 @@
 
 import arithmetic from '../js/modules/arithmetic/index.js';
 import { parseKey, keyOf, formatFact } from '../js/modules/arithmetic/questions.js';
-import { buildQuestions, starsFor } from '../js/core/session.js';
+import { bridgeSteps } from '../js/modules/arithmetic/visuals.js';
+import { buildQuestions, createRound, starsFor } from '../js/core/session.js';
 
 let failures = 0;
 const check = (ok, message) => { if (!ok) { failures += 1; console.error('FAIL', message); } };
@@ -21,11 +22,21 @@ const MUST_CROSS_TEN = ['make10', 'addcross', 'subcross'];
 
 for (const level of arithmetic.levels) {
   const seen = new Set();
+  const positions = Array(level.choices).fill(0);
   for (let i = 0; i < 3000; i++) {
     const q = level.generate();
     const d = q.data;
     const where = `${level.id}: ${formatFact(q.key)}`;
     seen.add(q.key);
+    positions[q.choices.indexOf(q.answer)]++;
+    const bridge = bridgeSteps(d);
+    const crosses = (d.a < 10 && d.c > 10) || (d.a > 10 && d.c < 10);
+    const needsBridge = d.blank === 'r' && d.b < 10 && crosses && Math.max(d.a, d.c) <= 20;
+    check(!!bridge === needsBridge, where + ' incorrect hint type');
+    if (bridge) {
+      check(d.a + bridge[0] === 10 && 10 + bridge[1] === d.c, where + ' wrong steps via ten');
+      check(Math.abs(bridge[0]) + Math.abs(bridge[1]) === d.b, where + ' jumps change direction');
+    }
 
     check(d.op === '+' ? d.a + d.b === d.c : d.a - d.b === d.c, `${where} arithmetic is wrong`);
     check([d.a, d.b, d.c].every((n) => Number.isInteger(n) && n >= 0), `${where} has a negative or non-integer number`);
@@ -54,11 +65,27 @@ for (const level of arithmetic.levels) {
       check(bigger > 10 && small < 10 && part < 10, `${where} should cross ten`);
     }
   }
+  check(positions.every(n => n > 0), level.id + ' has an answer button that is never correct');
+  if (level.id === 'add10') {
+    check(positions.every(n => n >= 750 && n <= 1250), 'first-level position bias: ' + positions);
+  }
   check(seen.size >= 8, `${level.id} only has ${seen.size} different questions`);
   const round = buildQuestions(level, 8);
   check(new Set(round.map((q) => q.key)).size === 8, `${level.id} repeated a question inside one round`);
   console.log(`${level.id.padEnd(10)} ${String(seen.size).padStart(4)} different questions, e.g. ${[...seen].slice(0, 4).map(formatFact).join('   ')}`);
 }
+
+// A retry can refresh the choices. Help and instant recall stay distinct.
+const practice = createRound('test', [
+  { key: 'first', answer: 4, choices: [3,4,5], repeatChoices: () => [4,5,6] },
+  { key: 'second', answer: 2 },
+  { key: 'third', answer: 1 },
+]);
+check(!practice.answer(4, true).unaided, 'help was counted as independent recall');
+practice.answer(2);
+practice.answer(1);
+check(practice.current.key === 'first' && practice.current.choices.join() === '4,5,6', 'retry choices not refreshed');
+check(practice.answer(4).done && practice.result().unaided === 2, 'repeat changed scoring');
 
 check(starsFor(8, 8) === 3 && starsFor(7, 8) === 3 && starsFor(6, 8) === 2 && starsFor(5, 8) === 2 && starsFor(4, 8) === 1 && starsFor(0, 8) === 1, 'star thresholds changed');
 check(new Set(arithmetic.levels.map((l) => l.id)).size === arithmetic.levels.length, 'level ids must be unique');

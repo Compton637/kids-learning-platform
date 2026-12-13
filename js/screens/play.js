@@ -18,14 +18,14 @@ import { go } from '../core/app.js';
 import { t, getLang, speechLang } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { getSettings, getLevelProgress, recordRound } from '../core/storage.js';
-import { sfx, speak, canSpeak } from '../core/audio.js';
+import { sfx, speak, canSpeak, stopSpeaking } from '../core/audio.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
-import { celebrate, stillMode } from '../rewards/player.js';
-import { collection, draw, duration, finale, surprises, tricks } from '../rewards/catalog.js';
+import { celebrate, companion, stillMode } from '../rewards/player.js';
+import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
 import { getModule, modules } from '../modules/index.js';
 
-const NEXT_DELAY = 1150;   // ms to enjoy a right answer before the next question
+const STILL_DELAY = 1150;  // leave the solved equation up when motion is off
 const NUDGE_AFTER = 12000; // ms of hesitation before the lightbulb starts to wiggle
 
 export function playScreen(root, { moduleId, levelId, review }) {
@@ -51,6 +51,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
   let asked = 0;         // questions shown so far
   let nudgeTimer = 0;
   let blankEl = null;
+  let checkButton;
   const firstVisit = !review && !getLevelProgress(mod.id, level.id);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -58,16 +59,17 @@ export function playScreen(root, { moduleId, levelId, review }) {
 
   // ---------- skeleton ----------
   const fill = h('div', { class: 'track-fill' });
-  const runner = h('span', { class: `track-mascot${theme.mascotFacesLeft ? ' flip' : ''}` }, theme.mascot);
+  const runner = h('span', { class: `track-mascot${theme.mascotFacesLeft && theme.id !== 'unicorn' ? ' flip' : ''}` },
+    theme.id === 'unicorn' ? companion({ ...growth, friend: false }) : theme.mascot);
   const track = h('div', { class: 'track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' },
     fill, runner, h('span', { class: 'track-goal' }, theme.goal));
   const hintBtn = h('button', {
     class: 'icon-btn hint-btn', 'aria-label': t('hint'), title: t('hint'),
-    onclick: () => { sfx.tap(); showVisual(true); },
+    onclick: () => { if (!busy) { sfx.tap(); showVisual(true); } },
   }, '💡');
   const listenBtn = settings.speech && canSpeak() && mod.speech && h('button', {
     class: 'icon-btn', 'aria-label': t('listen'), title: t('listen'),
-    onclick: () => speak(mod.speech(q, getLang()), speechLang()),
+    onclick: () => { if (!busy) speak(mod.speech(q, getLang()), speechLang()); },
   }, '🔊');
   const bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
   const eq = h('div', { class: 'eq' });
@@ -98,6 +100,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
 
   function drawBlank() {
     if (!blankEl) return;
+    if (checkButton) checkButton.disabled = !typed;
     const showGhost = ghost && !typed;
     blankEl.textContent = typed || (showGhost ? String(q.answer) : '?');
     blankEl.classList.toggle('typing', !!typed);
@@ -114,12 +117,15 @@ export function playScreen(root, { moduleId, levelId, review }) {
     if (!picture) return;
     visual.replaceChildren(picture);
     visual.classList.add('shown');
-    hintBtn.hidden = true;
+    hintBtn.disabled = true;
+    hintBtn.classList.remove('nudge');
+    clearTimeout(nudgeTimer);
     if (asHelp) helped = true;
   }
 
   function drawAnswers() {
     answers.replaceChildren();
+    checkButton = null;
     if (mode === 'choice') {
       answers.append(h('div', { class: `choices n${q.choices.length}` }, q.choices.map((choice) => {
         const value = typeof choice === 'object' ? choice.value : choice;
@@ -130,11 +136,12 @@ export function playScreen(root, { moduleId, levelId, review }) {
       return;
     }
     const key = (label, cls, fn, aria) => h('button', { class: `key ${cls}`, 'aria-label': aria || label, onclick: fn }, label);
+    checkButton = key('✓', 'ok', () => { if (typed) submit(Number(typed)); }, t('ok'));
     answers.append(h('div', { class: 'pad' },
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => key(String(n), '', () => type(String(n)))),
       key('⌫', 'del', erase, t('back')),
       key('0', '', () => type('0')),
-      key('✓', 'ok', () => submit(typed === '' ? '' : Number(typed)), t('ok'))));
+      checkButton));
   }
 
   function nextQuestion() {
@@ -147,11 +154,16 @@ export function playScreen(root, { moduleId, levelId, review }) {
     helped = false;
     blankEl = null;
 
+    bubble.textContent = '';
+    bubble.className = 'bubble';
+    hintBtn.disabled = false;
+    if (listenBtn) listenBtn.disabled = false;
     eq.replaceChildren(...q.tokens.map((tok) => {
       if (!tok.blank) return h('span', { class: `tok ${tok.cls || ''}` }, tok.text);
       blankEl = h('span', { class: 'tok blank' }, '?');
       return blankEl;
     }));
+    stage.classList.remove('solved-stage');
     visual.replaceChildren();
     visual.classList.remove('shown');
     hintBtn.hidden = !mod.renderVisual;
@@ -159,7 +171,9 @@ export function playScreen(root, { moduleId, levelId, review }) {
     if (q.visual === 'intro' && firstVisit && asked === 0) showVisual(false); // worked example
     asked += 1;
     clearTimeout(nudgeTimer);
-    nudgeTimer = setTimeout(() => hintBtn.classList.add('nudge'), NUDGE_AFTER);
+    if (!hintBtn.hidden && !hintBtn.disabled) {
+      nudgeTimer = setTimeout(() => hintBtn.classList.add('nudge'), NUDGE_AFTER);
+    }
     drawAnswers();
     drawBlank();
     updateTrack();
@@ -196,9 +210,14 @@ export function playScreen(root, { moduleId, levelId, review }) {
     if (res.correct) {
       busy = true;
       clearTimeout(nudgeTimer);
+      stopSpeaking();
+      hintBtn.disabled = true;
+      hintBtn.classList.remove('nudge');
+      if (listenBtn) listenBtn.disabled = true;
       ghost = false;
       blankEl.textContent = String(q.answer);
       blankEl.className = 'tok blank solved';
+      stage.classList.add('solved-stage');
       for (const b of answers.querySelectorAll('.choice')) {
         b.classList.remove('sel', 'showme');
         if (b.dataset.value === String(q.answer)) b.classList.add('right');
@@ -213,18 +232,21 @@ export function playScreen(root, { moduleId, levelId, review }) {
       const item = draw(asked === surpriseAt && !res.done ? surprises : tricks);
       // Commit the round before the last celebration, even if the player exits early.
       const result = res.done ? finish() : null;
-      if (animated) stopTrick = celebrate(answers, item, growth);
-      later(() => {
+      // Let the player finish drawing before swapping the question.
+      const advance = () => {
         stopTrick?.();
         stopTrick = null;
         if (result) go('result', result);
         else nextQuestion();
-      }, animated ? duration(item) : NEXT_DELAY);
+      };
+      if (animated) stopTrick = celebrate(answers, item, growth, () => later(advance, 160));
+      else later(advance, STILL_DELAY);
       return;
     }
 
     sfx.wrong();
-    say(pick(t('retry')), 'soft');
+    if (!hintBtn.hidden && !hintBtn.disabled) hintBtn.classList.add('nudge');
+    say(res.showAnswer ? t('copyAnswer') : pick(t('retry')), 'soft');
     const wrongBtn = btn || [...answers.querySelectorAll('.choice')].find((b) => b.dataset.value === String(value));
     if (wrongBtn) {
       wrongBtn.classList.add('wrong');

@@ -26,12 +26,12 @@ export function picture(item, growth) {
 }
 
 // The solved equation stays in view. The answer area keeps its dimensions.
-export function celebrate(answers, item, growth) {
+export function celebrate(answers, item, growth, onComplete) {
   const host = h('div', { class: 'trick-stage', 'aria-hidden': 'true' });
   const scene = film(item, growth, getTheme().id);
   answers.append(host);
   answers.classList.add('celebrating');
-  const stop = scene.play(host, duration(item));
+  const stop = scene.play(host, duration(item), onComplete);
   return () => {
     stop();
     host.remove();

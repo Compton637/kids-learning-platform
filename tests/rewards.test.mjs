@@ -12,6 +12,10 @@ storage.load();
 const mod = modules[0];
 assert.equal(new Set(catalog.map(item => item.id)).size, 24);
 assert.equal(storage.getSettings().celebrations, true);
+assert.equal(tricks.length, 15);
+for (const item of tricks) assert.equal(duration(item), 2300);
+for (const item of surprises) assert.equal(duration(item), 2450);
+for (const item of tales) assert.equal(duration(item), 9200);
 
 for (const pool of [tricks, surprises]) {
   const ids = pool.map(() => draw(pool).id);

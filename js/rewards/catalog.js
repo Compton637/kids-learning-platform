@@ -34,7 +34,7 @@ export const tales = [
   entry('royal', 'Linnan juhlat', 'A royal party', .87),
 ];
 export const catalog = [...tricks, ...surprises, ...tales];
-export const duration = item => tales.includes(item) ? 9200 : surprises.includes(item) ? 2450 : 1150;
+export const duration = item => tales.includes(item) ? 9200 : surprises.includes(item) ? 2450 : 2300;
 
 // Derive the companion from actual completions so old backups work, too.
 // Opening the parent's preview or enabling "unlock all" never earns a reward.

@@ -25,6 +25,28 @@ function cellsFor(d) {
   return [...many('A', d.c), ...many('gone', d.b)];
 }
 
+// For a crossing with a known starting point, split the change at ten.
+// A missing operand is a different task. Do not give away its value.
+export function bridgeSteps(d) {
+  if (d.blank !== 'r' || Math.max(d.a, d.b, d.c) > 20) return null;
+  if (d.op === '+' && d.a < 10 && d.b < 10 && d.c > 10) return [10 - d.a, d.c - 10];
+  if (d.op === '-' && d.a > 10 && d.b < 10 && d.c < 10) return [10 - d.a, d.c - 10];
+  return null;
+}
+
+function bridge(d, steps) {
+  const jump = n => h('span', { class: 'bridge-jump' },
+    h('span', null, n < 0 ? '−' : '+', String(Math.abs(n))),
+    h('span', { class: 'bridge-arrow', 'aria-hidden': 'true' }));
+  return h('div', { class: 'bridge' },
+    h('span', { class: 'bridge-start' }, String(d.a)),
+    jump(steps[0]),
+    h('span', { class: 'bridge-ten' }, '10'),
+    jump(steps[1]),
+    h('span', { class: 'bridge-end' }, h('span', { class: 'bridge-blank' }, '?'),
+      h('span', { class: 'bridge-result' }, String(d.c))));
+}
+
 function tenFrames(d) {
   const cells = cellsFor(d);
   const frames = cells.length > 10 ? 2 : 1;
@@ -48,7 +70,8 @@ function tenFrames(d) {
     }
     wrap.append(frame);
   }
-  return wrap;
+  const steps = bridgeSteps(d);
+  return steps ? h('div', { class: 'bridge-hint' }, wrap, bridge(d, steps)) : wrap;
 }
 
 function numberBlocks(n, kind, goneTens = 0, goneOnes = 0) {

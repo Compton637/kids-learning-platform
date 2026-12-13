@@ -1,6 +1,11 @@
 /* The child can still see the completed equation throughout a trick. */
 .pony-art { position: relative; display: block; width: 1.26em; }
 .pony-art svg, .film svg { display: block; width: 100%; height: auto; }
+.node-mascot .pony-friend { display: none; }
+@media (max-width: 540px) {
+  .node-mascot { right: calc(100% + .5rem); font-size: 2.5rem; }
+  .node-mascot.on-right { right: auto; left: calc(100% + .5rem); }
+}
 .pony-friend { position: absolute; width: 42%; bottom: -3%; right: -24%; transform: scaleX(-1); }
 .answers.celebrating { position: relative; }
 .celebrating > :not(.trick-stage) { visibility: hidden; }
