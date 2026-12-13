@@ -1,7 +1,8 @@
+import { sprite } from '../adventure/paint.js';
 import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin } from '../rewards/stage.js';
 import { panel } from '../rewards/characters.js';
 import { heart, colors as rainbowColors } from '../rewards/art.js';
-import { place, pair, tag, foxHead, gemArt, jewelArt, orb, shieldArt } from './art.js';
+import { place, pair, tag, gemArt, jewelArt, orb, shieldArt } from './art.js';
 import { planes } from './catalog.js';
 import { WIDTH, HEIGHT, SHIP_Y, BOLTS, GOO, things, where, speedOf } from './rocket.js';
 
@@ -11,9 +12,7 @@ const dark='#34264d';
 // steers: the nose is at -66 and the nozzle ends at 27. It wears the paint of
 // the chosen plane, and the same fox looks out of the window.
 function ship(s,plane=planes[0],live=false) {
-  const hull=s.gradient(plane.body,true), trim=s.gradient(plane.trim);
-  const glass=s.gradient(['#fdffff','#74d8fa','#4087cc']);
-  const band=plane.rainbow ? s.gradient(rainbowColors,true) : trim;
+  const band=plane.rainbow ? s.gradient(rainbowColors,true) : s.gradient(plane.trim);
   const mark=plane.mark==='heart' ? place(0,10,.34,heart)
     : plane.mark==='moon' ? place(-22,10,.7,path('M27 -8 A9 9 0 1 0 38 5 A7 7 0 1 1 27 -8Z','#fff3b0','#c98b1c',1.5))
     : star(0,10,.36);
@@ -26,35 +25,16 @@ function ship(s,plane=planes[0],live=false) {
   // Only the rocket in the game has parts that come and go.
   const part=(name,art)=>live ? tag(name,art) : '';
   return (live ? tag('flame',flame) : place(0,26,1,flame))
-    +pair(()=>path('M19 -10 Q42 2 40 31 L32 30 Q30 17 19 15Z',trim,dark,3))
-    +path('M-12 17 H12 L15 27 H-15Z','#7d7798',dark,3)+line('M-9 22 H9','#c9c5dd',2)
-    +part('twin',pair(()=>panel(20,-36,8,27,4,'#ff6fb5',dark,2.4)+panel(21.5,-41,5,7,2,'#fff',dark,1.6)))
-    +horn
-    +path('M0 -66 Q28 -36 23 4 L19 19 H-19 L-23 4 Q-28 -36 0 -66Z',hull,dark,3.2)
-    +path('M0 -66 Q11.2 -54 17.1 -40.4 Q0 -34 -17.1 -40.4 Q-11.2 -54 0 -66Z',trim,dark,3)
-    +path('M-23.7 -3.9 Q0 2 23.7 -3.9 L23 4 Q0 10 -23 4Z',band,dark,2)
-    +line('M-14 -40 Q-19 -24 -18 -9','#ffffff80',3.5)
-    +dot(0,-23,15,dark)+dot(0,-23,12.6,'#ffd76a')+dot(0,-23,10.6,'#1d2a66')
-    +place(0,-22,.29,foxHead(glass))+line('M-8 -29 Q-5 -33 0 -34','#ffffffb0',2)
-    +pair(()=>line('M23 1 Q33 9 34 22 M16 9l-2 7','#ffffffad',1.8)
-      +line('M25 14l6 10','#9befff',2.4)+dot(19,-8,1.4,dark)+dot(11,-44,1.3,'#fff8dd'))
-    +line('M-10 26h20','#c5fcff',2)+mark+shine
+    +part('twin',pair(()=>panel(20,-36,6,27,3,'#ff6fb5',dark,2)+panel(21,-41,4,7,2,'#fff',dark,1)))
+    +horn+sprite('rocket',-30,-68,60)
+    +path('M-12 -14 Q0 -7 12 -14 L12 -8 Q0 -2 -12 -8Z',band,'#fce5b5',1)
+    +sprite('pin3',-8,-43,16)+mark+shine
     +part('bubble',oval(0,-18,48,62,'#bff6ff3b','#f2ffff',3.4)+line('M-36 -42 Q-28 -64 -8 -72','#ffffffd9',5)
       +line('M22 34 Q34 24 39 8','#ffffff8a',4));
 }
 
-// Asteroids are three lumps of the same stone. A boulder is the larger one
-// that takes two hits, and it shows a crack after the first.
-const lumps=[
-  ['M-22 -7 L-12 -22 L8 -24 L22 -11 L24 8 L10 23 L-10 22 L-23 9Z','M-22 -7 L-12 -22 L8 -24 L-1 -9 L-13 3Z'],
-  ['M-24 1 L-16 -18 L2 -25 L20 -16 L25 4 L14 20 L-6 24 L-20 15Z','M-24 1 L-16 -18 L2 -25 L-3 -8 L-12 4Z'],
-  ['M-20 -14 L-2 -24 L18 -19 L25 -2 L18 18 L0 25 L-18 19 L-25 3Z','M-20 -14 L-2 -24 L18 -19 L2 -9 L-12 0Z'],
-];
-const crackArt=line('M-4 -22 L2 -8 L-8 0 L1 10 L-5 22 M2 -8 L13 -3','#2b1740',3.4)
-  +line('M-2 -21 L4 -8 L-6 0 L3 10','#ffffff8c',1.3);
-const stone=(i,fill,edge,pit)=>path(lumps[i%3][0],fill,edge,3)+path(lumps[i%3][1],'#ffffff36')
-  +oval(8,6,6.5,5.5,pit)+line('M3 8 Q8 14 14 8','#ffffff5e',1.6)
-  +oval(-9,12,3.6,3,pit)+dot(-5,-11,2.6,pit)+dot(15,-8,2,pit);
+const crackArt=line('M-4 -22 L2 -8 L-8 0 L1 10 L-5 22 M2 -8 L13 -3','#ffcc8a',3.4);
+const stone=i=>place(0,0,1,sprite('meteor',-29,-24,58),i*79);
 function thing(s,paints,o,i) {
   if(o.type==='rock') return stone(i,paints.rock,'#33244f','#4d3c78');
   if(o.type==='boulder') return place(0,0,1.5,stone(i+1,paints.boulder,'#2c1d47','#47356f')
@@ -78,17 +58,10 @@ function thing(s,paints,o,i) {
 
 // A saucer with a grumpy passenger. One hit makes its eyes spin.
 function saucer(s,paints,k=-1) {
-  const eyes=pair(()=>oval(6,-15,4.6,5.4,'#fff',dark,1.5)+dot(5.4,-14,2.3,dark))
-    +line('M-12 -23 L-3 -19.5 M12 -23 L3 -19.5',dark,2.6);
-  const dizzy=pair(()=>dot(6,-15,5,'#fff')+line('M2.6 -18.4 L9.4 -11.6 M9.4 -18.4 L2.6 -11.6',dark,2.2));
-  return line('M-8 -24 L-14 -37 M8 -24 L14 -37','#2e6b2a',2.6)+dot(-15,-39,3.6,'#ffe14d')+dot(15,-39,3.6,'#ffe14d')
-    +oval(0,-13,14,13,'#8ee35a','#2e6b2a',2.6)
-    +(k<0 ? eyes : tag('eyes'+k,eyes)+tag('dizzy'+k,dizzy))
-    +line('M-5 -6 Q0 -9 5 -6','#2e6b2a',2.2)
-    +path('M-25 -3 Q-26 -36 0 -37 Q26 -36 25 -3Z','#d6fbff5c','#f2ffff',2.6)+line('M-17 -18 Q-15 -28 -7 -31','#ffffffc7',3)
-    +oval(0,13,22,8,'#3a2470',dark,2.6)+panel(-6,13,12,13,4,'#63dd4f',dark,2.4)
-    +oval(0,3,45,15,paints.saucer,dark,3.2)+oval(0,-1,31,7,'#ffffff30')
-    +[-31,-16,0,16,31].map((x,i)=>dot(x,6-Math.abs(x)*.08,3.5,i%2?'#ff8fd0':'#ffe14d')).join('');
+  const eyes=pair(()=>dot(5,-11,2.4,'#fff7c0'));
+  const dizzy=pair(()=>line('M2 -14 L8 -8 M8 -14 L2 -8','#ff8691',2));
+  return sprite('saucer',-48,-26,96)
+    +(k<0 ? eyes : tag('eyes'+k,eyes)+tag('dizzy'+k,dizzy));
 }
 const gooArt=path('M0 -17 Q11 -3 10 5 Q8 15 0 15 Q-8 15 -10 5 Q-11 -3 0 -17Z','#7be35a','#2e6b2a',2.4)
   +dot(-3,4,2.6,'#e2ffc9');

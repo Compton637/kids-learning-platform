@@ -1,6 +1,7 @@
-import { stage, at, group, path, line, oval, dot, star, glint, repeat, turn, sin } from '../rewards/stage.js';
-import { panel, bolt } from '../rewards/characters.js';
-import { heart, colors as rainbowColors } from '../rewards/art.js';
+import { sprite } from '../adventure/paint.js';
+import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin } from '../rewards/stage.js';
+import { panel } from '../rewards/characters.js';
+import { heart } from '../rewards/art.js';
 import { portrait } from '../adventure/cast.js';
 import { PILOT_X, HEIGHT, RANGE, GROUND, stormY, petY, makeLeg, assisted } from './flight.js';
 import { planes } from './catalog.js';
@@ -9,50 +10,12 @@ const dark='#34264d';
 export const place=(x,y,k,shape,angle=0)=>group(at(x,y,k,angle),shape);
 export const pair=fn=>[-1,1].map(side=>group(at(0,0,side,0,1),fn(side))).join('');
 export const tag=(name,art)=>'<g data-part="'+name+'">'+art+'</g>';
-const cloud=(paint)=>path('M-97 0 Q-114 -30 -68 -31 Q-58 -63 -24 -54 C-4 -113 78 -83 73 -33 Q116 -37 113 -3 Q105 9 87 9 H-78 Q-91 8 -97 0Z',paint);
 const stripe=(x,y,w,paint)=>line('M'+x+' '+y+'h'+w,paint,5);
 
 // Feet are at (0,0), so the same animal can stand on a ledge or settle into
 // a passenger seat. Three silhouettes (rabbit, bear, kitten) in two coats each.
-const coats = [
-  {shape:0, rim:'#673954', fur:['#fffefa','#f9d1c3'], chest:'#fffdf4', scarf:'#f44979', nose:'#d94469', inner:'#fb97a9', puff:'#fff'},
-  {shape:1, rim:'#693237', fur:['#ffd681','#d97b32'], chest:'#fff0bc', scarf:'#13b6a2', ear:['#e7954b','#aa5541'], puff:'#e49545'},
-  {shape:2, rim:'#302950', fur:['#cabdff','#7167cb'], chest:'#fff5dc', scarf:'#ff9b32', inner:'#ff98b3', tail:'#9680ed', stripe:'#6652af'},
-  {shape:0, rim:'#4a3b63', fur:['#f1ecfa','#ab9fca'], chest:'#ffffff', scarf:'#2f9df2', nose:'#7a5ea8', inner:'#ffb3cf', puff:'#fff'},
-  {shape:1, rim:'#2f2a40', fur:['#ffffff','#dcd5ea'], chest:'#ffffff', scarf:'#ff5d8f', ear:['#3d3655','#3d3655'], puff:'#3d3655', patch:'#3d3655'},
-  {shape:2, rim:'#6b3320', fur:['#ffcf8a','#ef7f2b'], chest:'#fff3d6', scarf:'#7c5cff', inner:'#ffb1a0', tail:'#f49a45', stripe:'#c85f1c'},
-];
 export function critter(s,kind) {
-  const coat=coats[kind%coats.length], {shape,rim,chest,scarf}=coat;
-  const fur=s.gradient(coat.fur);
-  const tail=shape===2
-    ? line('M-16 -14 Q-36 -14 -34 -35 Q-35 -49 -44 -43',rim,14)
-      +line('M-16 -14 Q-36 -14 -34 -35 Q-35 -49 -44 -43',coat.tail,9)
-      +line('M-35 -39 Q-38 -47 -44 -43',chest,9)
-    : dot(-23,-19,10,rim)+dot(-23,-19,7,coat.puff);
-  const body=oval(-5,-24,20,22,fur,rim,3)+oval(1,-20,13,16,chest)
-    +pair(side=>oval(11*side-2,-5,10,6,fur,rim,2.4));
-  const bow=path('M-14 -39 Q-27 -45 -40 -31 L-31 -32 L-35 -23 Q-21 -23 -12 -36Z',scarf,rim,2.4)
-    +line('M-19 -37 Q-8 -30 11 -36',rim,10)+line('M-19 -37 Q-8 -30 11 -36',scarf,7);
-  const ears=[
-    ()=>group(turn(-13,-12,-67),oval(-12,-79,9,23,fur,rim,2.8)+oval(-12,-79,4,16,coat.inner))
-      +group(turn(14,10,-67),oval(10,-79,9,23,fur,rim,2.8)+oval(10,-79,4,16,coat.inner)),
-    ()=>pair(()=>dot(18,-69,12,rim)+dot(18,-69,9,coat.ear[0])+dot(18,-69,5,coat.ear[1])),
-    ()=>pair(()=>path('M6 -71 L23 -86 Q27 -89 25 -57Z',fur,rim,2.6)
-      +path('M12 -70 L21 -79 L22 -65Z',coat.inner)),
-  ][shape]();
-  const head=ears+oval(0,-55,26,22,fur,rim,3)
-    +(shape===2 ? path('M-10 -75 L-5 -66 L-2 -76 L3 -66 L8 -75Z',coat.stripe) : '')
-    +oval(6,-47,13,10,chest)
-    +(coat.patch ? [-5,15].map(x=>group(turn(x<0?18:-18,x,-55),oval(x,-55,7.2,9,coat.patch))).join('') : '')
-    +[-5,15].map(x=>oval(x,-55,3.8,5.3,'#2d2040')+dot(x-1,-57,1.65,'#fff')).join('')
-    +oval(-14,-47,5,3,'#fc8da3')+oval(21,-47,3.3,2.5,'#fc8da3')
-    +path('M2 -50 Q6 -53 10 -50 Q9 -46 6 -46 Q3 -46 2 -50Z',coat.nose || rim)
-    +line('M1 -45 Q3 -42 6 -46 Q9 -42 11 -45',rim,1.9)
-    +(shape===2 ? line('M-19 -49l-12 -3 M-19 -45l-12 3 M20 -47l10 -3 M20 -44l11 3',rim,1.8) : '');
-  const paws=group(turn(34,12,-27),oval(12,-27,6,10,fur,rim,2.3))
-    +group(turn(-32,-13,-26),oval(-13,-26,6,10,fur,rim,2.3));
-  return tail+body+bow+place(1,0,1,head)+paws;
+  return sprite('pet'+(kind%6),-42,-92,84,94);
 }
 
 export function critterPortrait(kind) {
@@ -61,99 +24,25 @@ export function critterPortrait(kind) {
 }
 
 function island(s,id) {
-  const ice=id==='arctic', rose=id==='canyon';
-  const base=s.gradient(ice?['#c2fffb','#367fe1','#37569c']:['#efa85e','#ac5e50','#6e414b']);
-  const grass=ice?'#f1ffff':rose?'#ffe77b':'#9ee655';
-  return path('M-49 3 L-38 23 L-26 26 L-15 44 L-1 35 L14 41 L35 21 L48 4Z',base,'#5b457a',2)
-    +path('M-35 12l18 25 6 -19L6 10l5 23 19 -21Z','#52297638')
-    +line('M-32 6 Q-55 -1 -48 -15 M-36 4 Q-27 -15 -35 -21 M32 7 Q39 -13 45 -14','#308867',5)
-    +path('M-50 -4 Q-22 -13 0 -7 Q39 -13 52 -3 Q59 5 41 11 Q30 17 20 9 Q6 27 -6 11 Q-27 21 -34 9 Q-57 14 -50 -4Z',
-      ice?'#83e3f7':'#4eaf58','#286d6c',2.4)
-    +oval(0,0,51,9,grass)+oval(0,-1,22,4,'#4235674a')
-    +dot(37,-9,5,'#fff')+dot(37,-9,2.6,'#ffb429')+dot(-43,-14,4,'#ff789a');
+  return sprite(flightPlaces[id]||'unicorn',-61,-10,122);
 }
-
-// The pilot's head with goggles. The rocket shows the same fox at its window.
-export const foxHead=glass=>pair(()=>path('M9 -14 L27 -31 Q34 -31 29 0Z','#f99439',dark,3))
-  +oval(0,0,31,26,'#ff9943',dark,3)
-  +pair(()=>oval(10,7,17,13,'#fff2cb'))
-  +path('M-5 5 Q0 2 5 5 L0 11Z',dark)
-  +line('M-29 -6H30','#763744',7)
-  +pair(()=>dot(14,-6,13,'#ffce67')+oval(14,-6,10,10,glass,dark,3)+dot(12,-5,4,dark)+dot(16,-11,3,'white'))
-  +line('M-2 14 Q3 17 7 12',dark,2);
 
 const seatX=[-30,-72];
 const seatY=8;
-// A plane is one drawing in different paint. `body` and `trim` are gradients
-// from top to bottom. Extras (a horn, a mane of streamers, glints) come last.
+// Align every livery to the same propeller hub and passenger seats.
 function aircraft(s,riders='',plane=planes[0]) {
-  const yellow=s.gradient(plane.body);
-  const red=s.gradient(plane.trim);
-  const glass=s.gradient(['#fdffff','#74d8fa','#4087cc']);
-  const stripe=plane.rainbow ? s.gradient(rainbowColors,true) : red;
-  const pilot=place(15,-25,.77,foxHead(glass));
-  const chairs=seatX.map(x=>place(x,0,1,
-    path('M-19 -2 L-21 -20 Q-17 -29 -9 -20 L-7 -12 H13 Q20 -11 18 2Z','#774455',dark,3)
-    +path('M-17 -17 Q-13 -21 -12 -17 L-10 -6 H15 V1 H-13Z','#f8a363')
-    +line('M-12 -8 L-3 -1 L8 -8','#fff0be',2.6))).join('');
-  const mark=plane.mark==='heart' ? place(32,0,.5,heart)
-    : plane.mark==='moon' ? path('M27 -8 A9 9 0 1 0 38 5 A7 7 0 1 1 27 -8Z','#fff3b0','#c98b1c',1.5)
-    : star(32,-1,.49);
-  const mane=plane.rainbow ? rainbowColors.slice(0,5).map((c,i)=>
-    line('M-116 '+(-30+i*5)+' q-22 '+(i*3-4)+' -44 '+(8+i*4),c,5)).join('') : '';
-  const horn=plane.horn ? path('M56 -14 L78 -42 L66 -9Z',s.gradient(['#fff7c9','#ffcf5a']),'#c98b1c',2.4)
-    +line('M61 -18 L69 -15 M66 -25 L72 -22 M71 -32 L75 -30','#c98b1c',1.8) : '';
-  const shine=plane.shine ? glint(-58,-2,.5,'#fff')+glint(0,14,.42,'#fff')+glint(48,-6,.36,'#fff') : '';
-  return mane+path('M-105 4 L-125 -29 Q-122 -39 -109 -34 L-84 3Z',red,dark,3)
-    +path('M-117 -21 L-104 -22 L-97 -13 L-113 -13Z',yellow)
-    +oval(-109,4,23,5,yellow,dark,2.5)
-    +path('M28 -9 Q33 -39 46 -35 Q54 -32 54 -9Z',glass,dark,2.7)
-    +chairs+riders+pilot
-    +line('M12 12L27 29 M37 14L27 29',dark,4)+dot(27,30,10,dark)+dot(27,30,4,'#afb8df')
-    +line('M-85 4L-88 18',dark,4)+dot(-88,19,5,dark)
-    +path('M-113 0 L-90 -4 H-12 Q-3 -14 10 -11 L36 -13 Q64 -20 65 6 Q62 22 32 23 Q-12 30 -69 12 L-112 7Z',yellow,dark,3.2)
-    +path('M-95 2 Q-25 9 10 5 L56 0 L55 8 Q3 21 -50 11Z',stripe)
-    +seatX.map(x=>oval(x,-3,19,2.8,'#ffe690',dark,1.7)).join('')
-    +panel(49,-15,14,32,6,red,dark,2.5)+horn
-    +path('M17 7 L-15 32 Q-39 41 -42 26 L-23 8Z',red,dark,3)
-    +path('M-109 4 L-89 5 Q-72 12 -46 13 L-43 17 Q-88 8 -109 7Z','#55427369')
-    +repeat(5,j=>dot(-84+j*9,5+j*.7,1.3,'#fff6d8'))
-    +line('M-31 34L-4 18 M-36 30L-30 20','#91334b78',2)
-    +line('M-32 25L-14 23','#fff3bd',4)+line('M39 -28l4 10','#ffffffcf',2.6)+mark+shine
-    +oval(70,0,6,37,'#ffffff6b','white',1.3)
-    +tag('prop',oval(70,0,3.5,35,'#623955'))
-    +dot(69,0,8,'#ffd64b')+dot(71,-2,3,'#fff');
+  const paint=plane.id==='unicorn'?'pearl':plane.id;
+  return riders+sprite(paint,-132,-51,214)
+    +sprite('pin3',-23,-36,25)
+    +tag('prop',oval(70,0,4,36,'#fff3c965','#fdeabf',1))
+    +(plane.shine ? glint(39,-18,.5) : '');
 }
 
-function storm(s) {
-  return place(0,15,.64,cloud(s.gradient(['#9b8dbc','#4c4875'])))
-    +path('M-62 7 Q-75 -25 -42 -26 Q-37 -56 -5 -43 Q25 -72 48 -22 Q78 -17 67 11 Q63 32 30 25 Q11 43 -10 31 Q-48 38 -62 7Z',
-      s.gradient(['#8174a8','#554777','#322851']),'#fbb2cb',3)
-    +pair(()=>dot(22,-6,5,'#ffdfa1')+line('M12 -12l20 -8','#281945',6))
-    +place(0,25,1.1,bolt)+line('M-52 -7 Q-55 -13 -43 -16','#c7b9ec',4);
-}
+const storm=()=>sprite('storm',-80,-50,160);
+const boulder=()=>sprite('meteor',-56,-47,112);
+export const gemArt=()=>sprite('pin13',-18,-16,36);
+export const jewelArt=()=>dot(0,0,40,'#fff6a82b')+sprite('sapphire',-33,-25,66)+glint(-15,-12,.48);
 
-// A boulder floating in a cavern. It is as big as a storm cloud and stays put.
-function boulder(s) {
-  const spike=(x,y,k,angle,paint)=>place(x,y,k,path('M0 -30 L10 -6 L0 6 L-9 -6Z',paint,'#8d3f8f',2)
-    +path('M0 -30 L3 -6 L0 6Z','#ffffff6e'),angle);
-  return spike(-34,-36,1.05,-24,'#ffb5ec')+spike(26,-46,1.2,12,'#ffd9a8')+spike(54,-22,.8,38,'#c9a6ff')
-    +path('M-70 6 L-58 -28 L-28 -46 L12 -50 L46 -36 L68 -8 L60 26 L30 46 L-14 50 L-52 34Z',
-      s.gradient(['#c98ad0','#8c4f97','#553070']),'#3c1f55',3)
-    +path('M-58 -28 L-20 -14 L12 -50 M-20 -14 L-28 28 L-52 34 M-28 28 L30 46 M-20 -14 L40 -2 L68 -8 M40 -2 L30 46','none','#ffffff38',2.4)
-    +path('M-20 -14 L40 -2 L30 46 L-28 28Z','#ffffff16')
-    +pair(()=>dot(20,6,4.6,'#ffe9b5')+line('M11 -3l17 -5','#2b1740',5))
-    +line('M-9 22 Q7 15 22 23','#2b1740',3.2)+glint(-38,-2,.5)+glint(48,12,.36);
-}
-
-// Things to collect. All are drawn around (0,0).
-const facets=(paint,edge)=>path('M-15 -5 L-8 -15 H8 L15 -5 L0 16Z',paint,edge,2.4)
-  +line('M-15 -5 H15 M-8 -15 L-5 -5 L0 16 L5 -5 L8 -15','#ffffffb5',1.5)
-  +path('M-10 -7 L-6 -13 H-1 L-3 -7Z','#fff');
-export const gemArt=s=>facets(s.gradient(['#dcffff','#5fe0ff','#2f86f0']),'#1b4f9c');
-export const jewelArt=s=>dot(0,0,40,'#fff6a82b')+dot(0,0,29,'#fff6a84d')
-  +place(0,0,1.95,facets(s.gradient(['#fff3b0','#ffb0dc','#ff5fa8']),'#b3266f'))
-  +glint(-30,-22,.55,'#fffbd0')+glint(31,14,.42,'#fff');
 export const orb=inner=>dot(0,0,36,'#ffffff2e')+oval(0,0,27,27,'#c8fbffa6','#ffffff',3)
   +line('M-18 -8 Q-15 -19 -4 -21','#fff',4)+inner;
 export const shieldArt=s=>path('M0 -15 L13 -9 V2 Q12 13 0 18 Q-12 13 -13 2 V-9Z',s.gradient(['#9fe9ff','#3a8df0']),'#1b4f9c',2.2)
@@ -385,7 +274,7 @@ export function planeArt(plane) {
 export function icons(key) {
   const s=stage();
   const shapes={
-    star:()=>s.compose(star(0,0,1.1),'-22 -22 44 44'),
+    star:()=>s.compose(sprite('goldStar',-22,-21,44),'-22 -22 44 44'),
     plane:()=>s.compose(aircraft(s),'-136 -58 217 104'),
     pet:()=>s.compose(critter(s,1),'-50 -92 98 97'),
     gem:()=>s.compose(gemArt(s),'-18 -18 36 37'),

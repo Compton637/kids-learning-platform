@@ -1,3 +1,4 @@
+import { installPaint } from './adventure/paint.js';
 // Entry point: load saved progress, apply language and theme, register the
 // screens, show the home screen.
 
@@ -43,4 +44,5 @@ document.addEventListener('gesturestart', (e) => {
   if (document.body.dataset.screen !== 'parent') e.preventDefault();
 });
 
+installPaint();
 start('home');

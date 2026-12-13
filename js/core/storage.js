@@ -109,7 +109,7 @@ export const getLevelProgress = (moduleId, levelId) => moduleProgress(moduleId).
  * `gems` is what a mini-game collected. Maths pays for thinking: every answer
  * that was right first time without the picture, and every star.
  */
-export function recordRound(moduleId, levelId, { stars, unaided, total }, {category,bonusNumber,gems=0}={}) {
+export function recordRound(moduleId, levelId, { stars, unaided, total }, {category,bonusNumber,gems=0,flightGems=0}={}) {
   const levels = moduleProgress(moduleId).levels;
   const before = levels[levelId];
   const ratio = total ? unaided / total : 0; // share answered first time without the picture
@@ -136,8 +136,9 @@ export function recordRound(moduleId, levelId, { stars, unaided, total }, {categ
   // A bonus game that was earned with three levels pays double.
   const doubled = arcade && !!bonusNumber && campaign.pending?.number===bonusNumber;
   if(doubled) campaign.pending=null;
+  const rings=Number.isInteger(flightGems) && flightGems>0 && flightGems<=7 ? flightGems : 0;
   const earned = arcade ? (found + unaided*GEMS_PER_ANSWER)*(doubled ? 2 : 1)
-    : unaided*GEMS_PER_ANSWER + stars*GEMS_PER_STAR;
+    : unaided*GEMS_PER_ANSWER + stars*GEMS_PER_STAR + rings;
   const had = state.wallet.gems;
   state.wallet.gems += earned;
   save();

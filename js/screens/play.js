@@ -1,3 +1,4 @@
+import { chase } from '../adventure/comet.js';
 // Regular routes always have one animated crossing per solved question.
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
@@ -8,13 +9,13 @@ import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
 import { stillMode } from '../rewards/player.js';
 import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
-import { depart } from '../adventure/cast.js';
+import { depart, cast } from '../adventure/cast.js';
 import { crossingSound } from '../core/audio.js';
 import { plan, routeScene, crossingTime } from '../adventure/route.js';
 import { getModule, modules, course } from '../modules/index.js';
 import { questionPanel } from './question.js';
 
-export function playScreen(root, { moduleId, levelId, category, review }) {
+export function playScreen(root, { moduleId, levelId, category, review, guide }) {
   const subject = getModule(moduleId);
   const mod = course(subject,category);
   const level = review ? null : mod.levels.find((l) => l.id === levelId) || mod.levels[0];
@@ -26,9 +27,10 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
   const { growth } = collection(modules);
   const animated = settings.celebrations && !stillMode();
   const surpriseAt = Math.max(2, Math.ceil(questions.length / 2));
-  const hero = depart();
-  const segments = plan(hero,questions.length,review ? 0 : mod.levels.indexOf(level));
-  let step = 0, stopTravel, timer;
+  const next=depart();
+  const hero=cast.find(c=>c.id===guide)||next;
+  const segments = plan(hero,questions.length,review ? 0 : mod.levels.indexOf(level),settings.journey);
+  let step = 0, stopTravel, timer, stopFlight, flightGems=0;
   const quit = () => go('map', { moduleId: mod.id, category });
   const firstVisit = !review && !getLevelProgress(mod.id,level.id);
   const panel = questionPanel(mod,round,firstVisit,advance);
@@ -59,6 +61,14 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     const kind = segments[step];
     const clip = routeScene(hero,segments,step++,growth);
     const land = () => {
+      if(animated && asked===surpriseAt && !res.done && !review) {
+        stopFlight=chase(hero.id,settings.journey+mod.levels.indexOf(level),gems=>{
+          stopFlight=null;
+          flightGems=gems;
+          panel.nextQuestion();
+        });
+        return;
+      }
       timer = setTimeout(()=>result ? go('result',result) : panel.nextQuestion(),result ? 1050 : 245);
     };
     if (animated) stopTravel = clip.play(landscape,crossingTime(kind),land,crossingSound(kind));
@@ -72,7 +82,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     const result = round.result();
     // Review practice saves no level, but thinking still pays.
     const saved = review ? { firstCompletion: false, ...addGems(result.unaided*GEMS_PER_ANSWER) }
-      : recordRound(mod.id, level.id, result, {category});
+      : recordRound(mod.id, level.id, result, {category,flightGems});
     finale(subject,level,saved.firstCompletion);
     return {
       category, hero:hero.id,
@@ -109,6 +119,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     prompt.parentNode.append(example);
   }
   function onKey(e) {
+    if(stopFlight) return;
     if (e.key === 'Escape') quit();
     else if(example) {
       // Enter must still activate Close when a keyboard user has focused it.
@@ -126,6 +137,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
   return () => {
     document.removeEventListener('keydown', onKey);
     panel.dispose();
+    stopFlight?.();
     stopTravel?.();
     clearTimeout(timer);
   };

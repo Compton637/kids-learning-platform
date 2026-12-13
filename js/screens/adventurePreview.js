@@ -1,3 +1,4 @@
+import { chase } from '../adventure/comet.js';
 // Replays a single crossing for the parent without creating a round or
 // touching journey, gems, stars, invitations or the child's fact history.
 import { h } from '../core/dom.js';
@@ -22,7 +23,7 @@ export function adventurePreview(root) {
   const close=()=>go('parent');
   const view=h('div',{class:'landscape','aria-hidden':'true'});
   const choices=h('div',{class:'crossing-options'});
-  let stop,hero;
+  let stop,hero,flight;
   function show(index,play=true) {
     stop?.();
     const segments=plan(hero,5,index), action=segments[0];
@@ -42,12 +43,16 @@ export function adventurePreview(root) {
     show(0,false);
   }
   const people=cast.map(c=>h('button',{'aria-label':tl(c.title),onclick:()=>select(c),innerHTML:portrait(c.id)}));
+  const tryFlight=h('button',{class:'btn try-flight',onclick:()=>{
+    stop?.();
+    flight=chase(hero.id,0,()=>{flight=null;});
+  }},'✦ ',tl({fi:'Tähtilento',en:'Star flight'}));
   root.append(h('header',{class:'topbar'},h('button',{class:'icon-btn','aria-label':t('close'),onclick:close},'✕'),
-    h('h1',{class:'topbar-title'},tl({fi:'Seikkailujen esikatselu',en:'Adventure preview'}))),
+    h('h1',{class:'topbar-title'},tl({fi:'Seikkailujen esikatselu',en:'Adventure preview'})),!stillMode()&&tryFlight),
     h('main',{class:'adventure-preview'},h('div',{class:'cast-options'},people),
       h('div',{class:'course-view'},view),choices));
   select(cast.find(c=>c.id==='robot'));
-  const key=e=>{ if(e.key==='Escape') close(); };
+  const key=e=>{ if(!flight&&e.key==='Escape') close(); };
   document.addEventListener('keydown',key);
-  return ()=>{ stop?.(); document.removeEventListener('keydown',key); };
+  return ()=>{ flight?.(); stop?.(); document.removeEventListener('keydown',key); };
 }

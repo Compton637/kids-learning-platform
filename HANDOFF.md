@@ -17,21 +17,28 @@ The private test site has its own source and access settings. For each
 refresh, copy only the runtime files listed in [CLAUDE.md](CLAUDE.md)
 and retain its existing owner-only audience.
 
-### Illustrated edition
+### Expedition edition
 
-The cover and two panoramas in [art](art/) are original generated illustrations.
-Only the local game artwork is included. [Starlight](css/starlight.css)
-places the title between the two profiles and selects the landscape for each
-journey. The foreground characters remain jointed SVG. Their motions include
-elbow and wrist rotation, knee flexion, wing beats and movement of fabric.
-Look for the same landscapes in the trick book, flight legs and rocket stages.
-Include `art/` alongside the existing runtime folders in every static copy.
+The [map](js/screens/map.js) lets the player choose one of five guides.
+Tap the gold star to practise **Tähtilento**, or start a level and fly
+after the middle crossing. The [flight](js/adventure/comet.js) adds a gem
+per ring on level completion. Use **Jatka** or Escape to skip the rest.
+The setting for journey motion also controls the automatic flight. Reviews
+and Reduce Motion skip it. The parent's preview and map practice never pay.
+
+Include the full [art](art/) directory in each static copy. The title,
+kingdom and two panorama files accompany six transparent sheets of original
+generated illustrations. [Paint](js/adventure/paint.js) defines the crops.
+The 25 guide poses use foot anchors and distance-based strides. The
+[expedition stylesheet](css/expedition.css) also covers controls, the map,
+results, the hangar and collections. The older trick films keep their
+jointed character animation.
 
 ### What to try
 
 - **Kertolasku → Pesät ja munat** presents two nests of three eggs, then
   asks which expression matches a new picture. The opening example is free.
-  Use arrows and Enter or tap an expression. The bulb reveals counts.
+  Use arrows and Enter or tap an expression. The crystal ball reveals counts.
   The introduction sits first on the path and last in storage. All 27 old
   sticker positions stay intact, making 28 levels on five paths.
 - Before completing the introduction, starting a product level leads with
@@ -54,11 +61,11 @@ Include `art/` alongside the existing runtime folders in every static copy.
 
 ### Verification
 
-All six Node suites passed with the illustrated edition on 13 December 2026.
-The following browser checks were first run before the artwork refresh.
-A temporary local test
-page loaded the branch modules in macOS Safari 27.2 with an isolated save.
-It checked the lesson, arrow navigation, hint scoring, direct entry, the
+Seven Node suites passed on 13 December 2026, including 360 slalom courses
+and a check that all 28 stickers are distinct. A temporary local test page loaded the branch modules in macOS Safari 27.2 with an isolated save.
+It checked guide selection, map practice, an animated lesson with one
+ring credited on completion, skipping the rest of the flight and cancelling
+on exit. It also checked arrow navigation, hint scoring, direct entry, the
 parent setting and all 24 preview choices in animated and simulated
 reduced-motion modes. Native keyboard input also advanced the counter.
 Reload restored stars and gems. Web Audio produced a signal in a robot
@@ -106,7 +113,7 @@ Two promises keep a random layout fair, and the tests hold both for 24 seeds per
 
 Before, maths and games only met at the bonus invitation. Now both pay into one total:
 
-- Maths pays 2 gems for each answer that is right first time without a hint, and 3 per star.
+- Maths pays 2 gems for each answer that is right first time without a hint, and 3 per star. Star flight adds up to 7 more gems on level completion.
 - A game pays what was collected in it. A bonus game that was earned with three levels pays double.
 - The total is never spent and never falls. It opens five more planes at 40, 150, 300, 500 and 750. Nothing can be bought, so nothing can be lost or regretted.
 - A sum at a game stop that is right first time gives a prize inside the game: a bubble shield for the next leg or stage, or a short look at the hidden cards.
@@ -142,7 +149,7 @@ The rules are in [rocket.js](js/games/rocket.js), the drawings in [rocketart.js]
 
 ## How the pictures and animations are built
 
-Characters and moving scenery are SVG built in JavaScript. Local PNGs supply the painted backdrops and app icons. Sound effects are synthesised.
+SVG combines the painted poses with moving scenery and effects. Star flight uses Canvas 2D with the same art. Sound effects are synthesised.
 
 ### The shared toolkit
 
@@ -159,7 +166,7 @@ Two ways of animating are built on it:
 | --- | --- | --- |
 | Plane, animals, islands, storms, boulder, gems, power-ups, runway, three places at three times of day | [art.js](js/games/art.js) | World height is 520 units. The viewBox width follows the shape of the screen. Layers `clouds`, `ridges`, `hills` and `trees` scroll at different speeds. |
 | Rocket, asteroids, satellite, comet, saucer, slime, laser, station, three space backdrops | [rocketart.js](js/games/rocketart.js) | Fixed viewBox of 600 by 720. Layers `far`, `mid` and `near`. Static things sit in one `world` group that scrolls. |
-| Paint for the six planes | `planes` in [catalog.js](js/games/catalog.js) | `body` and `trim` gradients, a mark, a horn, glints and a trail. The plane and the rocket both read it. |
+| Paint for the six planes | `planes` in [catalog.js](js/games/catalog.js) | `body` and `trim` gradients, a mark, a horn, glints and a trail. The rocket reads the trim and mark. The plane uses its matching painted livery. |
 | Memory cards | [pairs.js](js/games/pairs.js), [games.css](css/games.css) | The flip turns a card edge-on and swaps the sides, because `backface-visibility` is unreliable inside buttons on iPad Safari. |
 | Posters on the shelf and result cards | `cover` in [covers.js](js/games/covers.js) | 740 by 420. The shelf crops to the middle band, so keep the subject there. |
 | Layout, HUD chips, buttons, overlays | [games.css](css/games.css), [styles.css](css/styles.css) | Pulses and screen shake use `element.animate` in the controllers. |

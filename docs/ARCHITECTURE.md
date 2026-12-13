@@ -79,7 +79,7 @@ This is all the play screen needs, and it is not specific to arithmetic:
   choices: [11, 12, 13, 14],   // values, or { value, label } objects for non-numbers
   maxLength: 3,            // most digits the pad accepts
   visual: 'intro',         // 'intro' = show the picture once as a worked example on a new level;
-                           // 'hint' = never by itself. Either way the lightbulb opens it.
+                           // 'hint' = never by itself. Either way the crystal ball opens it.
   data: { ... },           // anything the module wants back in renderVisual and speech
 }
 ```
@@ -87,7 +87,7 @@ This is all the play screen needs, and it is not specific to arithmetic:
 A nest match uses `match: true`, `tokens: []`, `input: 'choice'` and a string
 answer such as `'2 × 3'`. The key `2*3|g` records this separately from computing
 the product (`2*3|r`). Only 2–4 nests with 1–4 eggs each are valid. Each wrong
-choice changes one count by one. The two counts appear with the bulb or on
+choice changes one count by one. The two counts appear with the crystal ball or on
 success. The initial picture is the question and earns normal first-try
 credit. Arrow keys move among enabled choices and Enter submits one.
 The number pad override applies only to numeric questions.
@@ -100,7 +100,7 @@ different kind of interaction (dragging, tracing) would need a new input type in
 ## Round rules (`core/session.js`)
 
 - A round is 8 questions (5, 8 or 10 in settings), without duplicates where possible.
-- Calculations usually show numbers first. The bulb calls attention to itself
+- Calculations usually show numbers first. The crystal ball calls attention to itself
   after a miss or 12 seconds. Two misses open the hint and three show the
   answer to copy. On a first visit an `intro` question in slot one opens
   its visual automatically. This teaching prompt carries no hint penalty.
@@ -154,9 +154,12 @@ successors on each path. The parent override can still open all levels.
 Paths are optional for other modules. The original flat list determines the
 parent report and sticker slots, while path order controls the map and Next.
 
-The saved journey counter rotates the five travellers on entering play.
+The saved journey counter rotates the suggested traveller on entering play.
+The map can override the suggestion for that level. A practice flight on
+the map has no access to the reward or completion handlers.
 `adventure/cast.js` lists the crossings for each traveller. `plan` offsets
-the sequence by the level's path index. The 960 × 348 scene combines the
+the first crossing by the level's path index. A deterministic shuffle seeded by
+the journey deals the other crossings without replacement in each set. The 960 × 348 scene combines the
 background layers in `vistas.js`, robot machinery in `engineering.js` and
 rides, braid and steps in `fables.js`. Adjacent obstacles use fixed poses.
 The active crossing plays for 2.42–3.25 s. `stage.play` calls the optional
@@ -168,6 +171,23 @@ character/action combinations. It calls neither `depart` nor the round
 and save handlers. Reduced motion uses a still at 49% in preview and the
 landing pose in play. The parent celebrations switch controls travel in
 rounds independently of the preview.
+
+The midpoint landing in an animated, non-review round invokes
+`adventure/comet.js`. A modal canvas owns pointer and arrow input until the
+flight ends or is skipped. It projects each ring from the horizon to its
+target on the steering plane. A critically damped spring moves the star
+and elapsed time drives both projection and collision. The clock stops
+while hidden. Unmounting cancels animation without calling the completion
+handler. The number of rings caught is kept in memory and passed once to
+`recordRound` at level completion. It changes only the gem award.
+
+`adventure/paint.js` installs SVG symbols from six local PNG sheets once at
+startup. SVG scenes reference these by ID and the flight canvas uses the
+same source rectangles. The cast uses foot anchors and changes pose by
+distance travelled. Nests and eggs are separate art so every displayed
+count is determined by the question. The sticker catalogue retains its
+original keys and indices. The existing trick films use their own jointed
+SVG puppets.
 
 The title and panoramic paintings in `art/` sit behind the interface.
 `css/starlight.css` positions one of three bands from each landscape

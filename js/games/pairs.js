@@ -1,3 +1,4 @@
+import { token } from '../adventure/paint.js';
 import { h, burstFrom } from '../core/dom.js';
 import { t, tl } from '../core/i18n.js';
 import { shuffle } from '../core/random.js';
@@ -41,7 +42,7 @@ export function pairsGame({board,game,backBtn,ask,finish,challenge}) {
   const combo=h('span',{class:'chip combo',hidden:true,'aria-hidden':'true'});
   const closed=i=>t('card')+' '+(i+1);
   const cards=deck.map((item,i)=>h('button',{class:'pair-card',onclick:()=>turn(i),'aria-label':closed(i)},
-    h('span',{class:'card-flip'},h('span',{class:'card-back'},'?'),
+    h('span',{class:'card-flip'},h('span',{class:'card-back',innerHTML:token('🧭')}),
       h('span',{class:'card-face',innerHTML:item.art()}))));
   const grid=h('section',{class:'pair-grid pairs-'+target+(quiet?' still':'')},cards);
   board.append(h('header',{class:'game-bar'},backBtn,h('h1',{},tl(game.title)),combo,gemChip,score),

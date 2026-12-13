@@ -1,3 +1,4 @@
+import { token } from '../adventure/paint.js';
 // Shared untimed question UI for a walking route or a mini-game stop.
 import { h, burstFrom } from '../core/dom.js';
 import { pick } from '../core/random.js';
@@ -23,11 +24,13 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
   const hintBtn = h('button', {
     class: 'icon-btn hint-btn', 'aria-label': t('hint'), title: t('hint'),
     onclick: () => { if (!busy) { sfx.tap(); showVisual(true); } },
-  }, '💡');
+    innerHTML:token('🔮'),
+  });
   const listenBtn = settings.speech && canSpeak() && mod.speech && h('button', {
     class: 'icon-btn', 'aria-label': t('listen'), title: t('listen'),
     onclick: () => { if (!busy) speak(mod.speech(q, getLang()), speechLang()); },
-  }, '🔊');
+    innerHTML:'<svg width="25" viewBox="0 0 24 24"><path d="M2 9H6L11 4V20L6 15H2Z" fill="currentColor"/><path d="M14 8Q18 12 14 16 M17 4Q25 12 17 20" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  });
   const bubble = h('div', { class: 'bubble', 'aria-live': 'polite' });
   const eq = h('div', { class: 'eq' });
   const visual = h('div', { class: 'visual' });

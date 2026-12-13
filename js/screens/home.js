@@ -1,3 +1,4 @@
+import { token } from '../adventure/paint.js';
 import { games, planeFor } from '../games/catalog.js';
 import { planeArt } from '../games/art.js';
 import { h } from '../core/dom.js';
@@ -42,6 +43,7 @@ export function homeScreen(root) {
       const mod = course(subject,category?.id);
       const stars = moduleStars(mod);
       return h('button', {class:'operation '+(category?.id || ''),
+        dataset:{place:({add:'fox',sub:'penguin',mul:'princess',div:'unicorn',mixed:'robot'})[category?.id]||'fox'},
         onclick:()=>{sfx.tap(); go('map',{moduleId:subject.id,category:category?.id});}},
         h('span',{class:'op-symbol'},mod.icon),
         h('span',{class:'op-text'},tl(mod.title),
@@ -81,15 +83,15 @@ export function homeScreen(root) {
       h('h1', { class: 'title' }, t('appName')),
       settings.childName && h('p', { class: 'hello' }, t('hello', { name: settings.childName }))),
     h('div',{class:'operations'},modules.flatMap(paths),
-      h('button',{class:'operation games',onclick:()=>{sfx.tap(); go('games');}},
+      h('button',{class:'operation games',dataset:{place:'space'},onclick:()=>{sfx.tap(); go('games');}},
         h('span',{class:'op-symbol',innerHTML:planeArt(planeFor(getWallet())),'aria-hidden':'true'}),
         h('span',{class:'op-text'},t('games'),
           h('span',{class:'op-stars'},icon('star'),arcade.earned+' / '+arcade.max,
             h('span',{class:'op-gems','aria-label':tl({fi:'Timantit',en:'Gems'})+' '+getWallet().gems},gemIcon(),getWallet().gems),
-            getCampaign().pending && h('span',{'aria-label':t('bonus')},'🎁'))),icon('play'))),
+            getCampaign().pending && h('span',{'aria-label':t('bonus'),innerHTML:token('chest')}))),icon('play'))),
     h('div',{class:'difficulty-switch',role:'group','aria-label':t('gameDifficulty')},
       h('span',{},t('gameDifficulty')),choices),
     h('footer', { class: 'home-tools' },
-      h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, icon('sticker'), t('stickers')),
-      h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, icon('book'), t('trickBook')))));
+      h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, h('span',{innerHTML:token('🧭')}), t('stickers')),
+      h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, h('span',{innerHTML:token('book')}), t('trickBook')))));
 }

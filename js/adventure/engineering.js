@@ -1,5 +1,6 @@
+import { sprite } from './paint.js';
 import { at, group, turn, line, path, oval, dot, glint, repeat, tau, sin, cos, jump, ease, span } from '../rewards/stage.js';
-import { panel, bolt, gear } from '../rewards/characters.js';
+import { panel } from '../rewards/characters.js';
 
 const deep='#141e49', aqua='#4bfff8', gold='#ffc04f';
 const place=(x,y,k,shape,angle=0)=>group(at(x,y,k,angle),shape);
@@ -13,32 +14,13 @@ export function scatter(s,time,x,y,reach,color,stones=false,n=15) {
       const p=time(t), speed=1-(1-p)**2;
       return at(x+r*speed*cos(angle),y+r*speed*sin(angle)+(stones?115*p*p:-28*p),
         (.35+(i%5)*.16)*(1-p*p),p*450+i*53);
-    },stones && i%3 ? path('M-11 -7L9 -11 14 2 0 15 -7 7Z',i%2?color:'#e075ce',deep,1.3)
-      +path('M-11 -7L9 -11 0 2Z','#ffd4d7') : glint(0,0,.92,i%2?color:'#fff'));
+    },stones && i%3 ? sprite('crystal',-18,-16,36) : glint(0,0,.92,i%2?color:'#fff'));
   }));
 }
 
-export function pad(s,i) {
-  const rim=s.gradient(['#fffbed','#bdccdb','#627e94','#2b4460']);
-  const metal=s.gradient(['#526380','#233955','#101927']);
-  return path('M-87 5L-74 65 -52 91 -48 152H48L52 91 74 65 87 5Z',metal,deep,3)
-    +path('M-40 23V66L-22 87V140H22V87L42 65V23Z','#131d49','#6361ac',3)
-    +line('M-66 37L-58 64 -33 84V132 M66 37L58 64 33 84V132','#a8b7c8',4)
-    +repeat(3,j=>panel(-19+15*j,60+j%2*13,6,81,3,j===1?'#e3b976':'#3793b6'))
-    +path('M-91 -1L-99 10 -77 34H-39L-24 47H24L39 34H77L99 10 91 -1Z',rim,deep,3)
-    +panel(-91,-3,182,12,5,'#e1ffff',deep,3)
-    +panel(-78,10,156,15,7,deep)
-    +repeat(8,j=>line('M'+(-68+j*18)+' 20l5 -6',i%2||j%2?aqua:gold,5))
-    +place(0,32,.74,dot(0,0,20,deep)+oval(0,0,15,15,'#2b3891',aqua,2)+bolt);
-}
-
-const rail=panel(-87,0,174,14,5,'#526bb4',deep,3)
+const rail=panel(-87,0,174,14,5,'#46526d',deep,3)
   +line('M-83 0H82','#9ffff5',4)+repeat(8,j=>line('M'+(-79+j*21)+' 8h9','#18295a',4));
-const target=(s)=>path('M-32 0L-49 -43 -28 -78 -19 -68 -5 -123 16 -106 24 -64 42 -87 50 -30 36 0Z',
-  s.gradient(['#ffe5ee','#ff60be','#8c2480','#3d255f']),deep,3)
-  +path('M-32 0L-49 -43 -31 -58 -17 -16 -6 -123 6 -89 2 -12 42 -87 32 -5Z','#fff2ff61')
-  +line('M-49 -43L-28 -78 -20 -69 M-5 -122L16 -106 23 -68 M34 -76L42 -87','#fff9cd',3)
-  +path('M-9 -45L4 -57 16 -45 4 -29Z','#fffcc9')+glint(4,-45,1.35);
+const target=()=>sprite('crystal',-68,-113,136)+glint(4,-45,1.35);
 const hatch=(s)=>panel(-13,-116,26,116,7,s.gradient(['#b2cfff','#3764a6','#202458'],true),deep,3)
   +line('M0 -102V-22',gold,5)+repeat(3,j=>line('M-11 '+(-28-j*30)+'l22 -13',deep,6));
 const magnet=path('M0 -14H-15a14 14 0 0 0 0 28H0V5H-15a5 5 0 0 1 0 -10H0Z','#f33e62',deep,2)
@@ -51,15 +33,14 @@ export function machine(s,kind,p,dy) {
   const power=t=>pulse(p(t),.1,.52);
   const charge=s.move(t=>at(55,-47,power(t)),glow(0,0,26,energy)+glint(0,0,1.1));
   if(kind==='jet') {
-    const fan=repeat(8,i=>group(turn(i*45),path('M0 -12Q-13 -27 -17 -45Q5 -53 18 -41L6 -16Z','#f9a744',deep,2)
-      +line('M-7 -40l12 -2','#ffe7a4',4)));
-    return base(s.move(t=>turn(p(t)*720),oval(0,0,51,51,'#343c82',deep,5)+fan+dot(0,0,19,deep)+place(0,0,.72,bolt)));
+    const fan=sprite('pin22',-52,-52,104);
+    return base(s.move(t=>turn(p(t)*450),fan)+dot(0,0,10,aqua)+glint(0,0,.83));
   }
   if(kind==='magnet') {
     // Bridge sections slide from the far socket, with the leading end following the field.
     const tip=t=>211-130*ease(p(t),.18,.5);
     return base(repeat(4,j=>s.move(t=>at(68+j*42+(3-j)*42*(1-ease(p(t),.18,.5))-151,0),
-      panel(-8,-2,50,21,4,'#5988c6',deep,3)+line('M-2 2H36',aqua,4)+dot(1,11,3,gold))))
+      panel(-8,-2,50,21,4,'#4d6883',deep,3)+line('M-2 2H36',aqua,4)+dot(1,11,3,gold))))
       +s.fade(t=>power(t),repeat(3,j=>'<path '+s.track(t=>({
         d:'M59 -46 Q'+(tip(t)*.5+30)+' '+(-77+j*32+4*sin(44*p(t)))+' '+tip(t)+' '+(dy/2+4)
       }))+' stroke="'+(j===1?'#fff':aqua)+'" stroke-width="2.6" fill="none"/>'))

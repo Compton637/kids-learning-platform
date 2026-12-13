@@ -5,18 +5,14 @@ import { sfx } from '../core/audio.js';
 import { film } from './tricks.js';
 import { duration } from './catalog.js';
 import { portrait } from '../adventure/cast.js';
-import { characterArt, friendArt } from './characters.js';
+import { friendArt } from './characters.js';
 import { performanceTitle } from './performances.js';
 
 export const stillMode = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function companion(growth, theme = getTheme().id) {
   const icon = h('span', { class: 'pony-art', 'aria-hidden': 'true' });
-  if (theme === 'fox' || theme === 'penguin') {
-    icon.innerHTML = portrait(theme);
-    return icon;
-  }
-  icon.innerHTML = characterArt(theme, growth);
+  icon.innerHTML = portrait(theme, growth);
   if (growth.friend) {
     const friend = h('span', { class: 'pony-friend' });
     friend.innerHTML = friendArt(theme);
