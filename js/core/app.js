@@ -12,7 +12,8 @@ import { stopSpeaking } from './audio.js';
 const screens = new Map();
 let cleanup = null;
 let current = { name: null, params: {} };
-let guard = false;
+let guard = false;        // true while the extra history entry exists
+let droppingGuard = false; // true while our own history.back() is in flight
 
 /** `up(params)` returns the `[name, params]` of the screen one level up, or nothing for the top. */
 export function defineScreen(name, render, up) {
@@ -38,7 +39,7 @@ function syncGuard() {
   const top = !screens.get(current.name).up;
   try {
     if (!top && !guard) { history.pushState({ guard: true }, ''); guard = true; }
-    else if (top && guard) history.back(); // drops the guard; the popstate handler sees we are already home
+    else if (top && guard && !droppingGuard) { droppingGuard = true; history.back(); }
   } catch { /* sandboxed frames may refuse history calls; the app works without them */ }
 }
 
@@ -55,6 +56,11 @@ export function refresh() {
 export function start(name) {
   window.addEventListener('popstate', () => {
     guard = false;
+    if (droppingGuard) { // we popped the guard ourselves: not a Back press
+      droppingGuard = false;
+      syncGuard();       // the child may already have tapped into another screen
+      return;
+    }
     const up = screens.get(current.name).up;
     if (!up) return;
     const [parent, params] = up(current.params);
