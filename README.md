@@ -7,7 +7,9 @@ addition and subtraction. More subjects can be plugged in later.
 
 **Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
 
-**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) includes consistent picture hints, campaign rewards and shorter rescue flights with a takeoff countdown. All 27 levels are open while the family tests the game. The [GitHub Pages site](https://compton637.github.io/kids-learning-platform/) can show an earlier release until the branch is merged. [Run this branch locally](#run-it-locally) to test these changes.
+**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) includes consistent picture hints, campaign rewards and shorter rescue flights with a takeoff countdown. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
+
+For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
 - Works with touch (iPad), mouse and keyboard.
 - Finnish by default, English available in the parent corner.

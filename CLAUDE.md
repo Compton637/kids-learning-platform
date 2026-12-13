@@ -4,7 +4,9 @@ Updated 13 December 2026 for picture hints, flight pacing and the new difficulty
 
 ## Start here
 
-The current development work is in [pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) on `codex/unicorn-trick-book`. Until it is merged, a checkout of `main` alone misses the current game. Check the branch and latest commit before editing. The [README](README.md) explains the player experience. [Architecture](docs/ARCHITECTURE.md) covers the subject contract, curriculum and save format.
+Start each new change on a fresh branch from the latest `origin/main`. Run the tests and open a new pull request targeting `main` for review. Leave merging to the project owner unless explicitly asked to merge. [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) records the original adventure and mini-game changes.
+
+The [README](README.md) explains the player experience. [Architecture](docs/ARCHITECTURE.md) covers the subject contract, curriculum and save format.
 
 This is a Finnish-first game for a six-year-old who knows simple addition and subtraction. English can be selected in the parent area. She plays by touch on an iPad and a parent tests with a mouse and keyboard. Keep reading demands low and maths untimed. The runtime uses plain ES modules, original SVG artwork and local sound. No build step, accounts, API keys, model calls or analytics are needed.
 
