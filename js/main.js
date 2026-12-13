@@ -11,6 +11,7 @@ import { mapScreen } from './screens/map.js';
 import { playScreen } from './screens/play.js';
 import { resultScreen } from './screens/result.js';
 import { stickersScreen } from './screens/stickers.js';
+import { tricksScreen } from './screens/tricks.js';
 import { parentScreen } from './screens/parent.js';
 
 const { settings } = storage.load();
@@ -26,6 +27,7 @@ defineScreen('map', mapScreen, toHome);
 defineScreen('play', playScreen, toMap);
 defineScreen('result', resultScreen, toMap);
 defineScreen('stickers', stickersScreen, (p) => (p.from === 'map' ? toMap(p) : toHome()));
+defineScreen('tricks', tricksScreen, p => p.preview ? ['parent', {}] : toHome());
 defineScreen('parent', parentScreen, toHome);
 
 // iOS Safari only applies :active (the pressed look of buttons) when a touch

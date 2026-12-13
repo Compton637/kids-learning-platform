@@ -21,6 +21,7 @@ that more subjects can be plugged in later.
 | Map | A trail of 21 levels in four worlds. A level opens when the one before it is finished. |
 | Play | Eight questions, shown as numbers only. Tap an answer or type the number. A lightbulb opens a picture (ten-frames, base-ten blocks) when help is needed. |
 | Result | One to three stars, and a new sticker the first time a level is finished. |
+| Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. Each theme has its own set. |
 | Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
 
@@ -36,6 +37,26 @@ be found by counting every counter: the child has to count on from the first num
 or see how the counters fill the ten.
 
 Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
+
+### Unicorn rewards
+
+Every solved question gets a 1.15-second trick in the answer area, even after
+a retry or a hint. Around the middle of a round, a 2.45-second surprise plays
+instead. Finishing a round brings a longer, skippable performance. The first
+time all levels of a world have stars, a 9.2-second story replaces that
+performance. The four worlds give the unicorn a friend, wings, a rainbow
+mane and a crown. The regular stars, stickers and review rules are unchanged.
+
+Use **Temppukirja / Trick book** on Home to replay earned scenes. The parent
+corner has a preview of all 24 scenes and a switch to disable automatic
+playback. The device's reduced motion preference also disables autoplay
+and shows stills in the book. All themes share the same collection.
+The save contains recent trick IDs. Stories are derived from finished
+worlds, including when restoring an older backup.
+
+The drawings and timelines live in `js/rewards/`. They use inline SVG,
+JavaScript and the existing audio settings. There are no external media
+requests, accounts, API keys or runtime dependencies.
 
 ### On an iPad
 
@@ -57,10 +78,11 @@ python3 -m http.server 8000
 
 ```sh
 node tests/arithmetic.test.mjs
+node tests/rewards.test.mjs
 ```
 
-This generates thousands of questions per level and checks the arithmetic, the
-number ranges each level promises, and the answer choices. No dependencies.
+These check the arithmetic, number ranges, answer choices, reward rotation,
+world completions, backups and scene rendering in all three themes. No dependencies.
 
 ## Project layout
 

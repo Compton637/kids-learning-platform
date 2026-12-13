@@ -1,0 +1,36 @@
+/* The child can still see the completed equation throughout a trick. */
+.pony-art { position: relative; display: block; width: 1.26em; }
+.pony-art svg, .film svg { display: block; width: 100%; height: auto; }
+.pony-friend { position: absolute; width: 42%; bottom: -3%; right: -24%; transform: scaleX(-1); }
+.answers.celebrating { position: relative; }
+.celebrating > :not(.trick-stage) { visibility: hidden; }
+.trick-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.trick-stage svg { width: 100%; height: 100%; max-height: 23rem; position: absolute; inset: 0; margin: auto; }
+.trick-stage svg, .film svg { overflow: hidden; }
+.film { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 1rem; overflow: hidden; }
+.album { width: min(100%, 58rem); margin: 0 auto; padding: 0 1rem 2rem; }
+.album-intro { display: flex; align-items: center; justify-content: center; gap: 2rem; font-size: 1.12rem; font-weight: 750; }
+.album-intro .pony-art { font-size: 5rem; flex-shrink: 0; }
+.album-intro p { max-width: 24rem; }
+.album h2 { margin: 1.3rem 0 .7rem; }
+.film-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .9rem; }
+.film-tile { padding: .38rem; background: white; border-radius: 1.3rem; box-shadow: 0 .24rem var(--shade); }
+.film-tile:active { transform: translateY(.15rem); }
+.film-name { display: block; padding: .44rem 0; font-size: 1rem; font-weight: 800; }
+.film-tile:disabled { background: #ffffff80; color: var(--ink-soft); box-shadow: none; }
+.film-lock { display: grid; place-items: center; font-size: 1.8rem; background: #ffffff70; }
+.cinema {
+  width: min(90vw, 42rem, 108vh); max-height: 96vh; max-height: 96dvh;
+  background: white; color: var(--ink); text-align: center;
+  border: none; border-radius: 1.7rem; padding: 1rem;
+  box-shadow: 0 1rem 4rem #29125360; overscroll-behavior: contain;
+}
+.cinema::backdrop { background: #251338ab; }
+.cinema h2 { font-size: 1.55rem; margin-bottom: .75rem; }
+.film-tools { display: flex; justify-content: center; gap: 1rem; margin: .95rem 0 .38rem; }
+.film-tools .btn { font-size: 1.12rem; padding: .65rem 1rem; }
+@media (max-height: 570px) and (orientation: landscape) {
+  .cinema { padding: .5rem; width: 93vh; }
+  .cinema h2 { font-size: 1.1rem; margin-bottom: .25rem; }
+  .film-tools { margin-top: .4rem; }
+}

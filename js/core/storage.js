@@ -9,6 +9,7 @@ const freshState = () => ({
   settings: {
     lang: 'fi',          // 'fi' | 'en' (see js/core/i18n.js)
     theme: 'unicorn',
+    celebrations: true, // show the unicorn after correct answers and rounds
     sound: true,         // sound effects
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
@@ -23,6 +24,7 @@ const freshState = () => ({
   //                                          s = current unaided streak, t = last seen
   // }
   progress: {},
+  rewards: [],
 });
 
 let state = freshState();
@@ -34,6 +36,7 @@ function merge(saved) {
   return {
     version: 1,
     settings: { ...base.settings, ...(saved.settings || {}) },
+    rewards: Array.isArray(saved.rewards) ? [...new Set(saved.rewards.filter(id => typeof id === 'string'))] : [],
     progress: saved.progress && typeof saved.progress === 'object' ? saved.progress : {},
   };
 }
@@ -116,7 +119,15 @@ export function importData(text) {
   save();
 }
 
+export const getRewards = () => [...state.rewards];
+
+export function saveRewards(ids) {
+  state.rewards = ids;
+  save();
+}
+
 export function resetProgress() {
+  state.rewards = [];
   state.progress = {};
   save();
 }

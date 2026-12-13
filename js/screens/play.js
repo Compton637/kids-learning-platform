@@ -21,7 +21,9 @@ import { getSettings, getLevelProgress, recordRound } from '../core/storage.js';
 import { sfx, speak, canSpeak } from '../core/audio.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
-import { getModule } from '../modules/index.js';
+import { celebrate, stillMode } from '../rewards/player.js';
+import { collection, draw, duration, finale, surprises, tricks } from '../rewards/catalog.js';
+import { getModule, modules } from '../modules/index.js';
 
 const NEXT_DELAY = 1150;   // ms to enjoy a right answer before the next question
 const NUDGE_AFTER = 12000; // ms of hesitation before the lightbulb starts to wiggle
@@ -35,6 +37,10 @@ export function playScreen(root, { moduleId, levelId, review }) {
     ? buildReviewQuestions(mod, settings.roundLength)
     : buildQuestions(level, settings.roundLength);
   const round = createRound(mod.id, questions);
+  const { growth } = collection(modules);
+  const animated = settings.celebrations && !stillMode();
+  const surpriseAt = Math.max(2, Math.ceil(questions.length / 2));
+  let stopTrick;
 
   let q = null;          // current question
   let mode = 'choice';   // 'choice' | 'pad' for the current question
@@ -204,7 +210,16 @@ export function playScreen(root, { moduleId, levelId, review }) {
       runner.classList.remove('hop');
       void runner.offsetWidth;
       runner.classList.add('hop');
-      later(() => (res.done ? finish() : nextQuestion()), NEXT_DELAY);
+      const item = draw(asked === surpriseAt && !res.done ? surprises : tricks);
+      // Commit the round before the last celebration, even if the player exits early.
+      const result = res.done ? finish() : null;
+      if (animated) stopTrick = celebrate(answers, item, growth);
+      later(() => {
+        stopTrick?.();
+        stopTrick = null;
+        if (result) go('result', result);
+        else nextQuestion();
+      }, animated ? duration(item) : NEXT_DELAY);
       return;
     }
 
@@ -228,13 +243,14 @@ export function playScreen(root, { moduleId, levelId, review }) {
   function finish() {
     const result = round.result();
     const saved = review ? { firstCompletion: false } : recordRound(mod.id, level.id, result);
-    go('result', {
+    return {
+      reward: finale(mod, level, saved.firstCompletion),
       moduleId: mod.id,
       levelId: level?.id || null,
       review: !!review,
       stars: result.stars,
       firstCompletion: saved.firstCompletion,
-    });
+    };
   }
 
   function onKey(e) {
@@ -251,6 +267,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
 
   return () => {
     document.removeEventListener('keydown', onKey);
+    stopTrick?.();
     timers.forEach(clearTimeout);
     clearTimeout(nudgeTimer);
   };

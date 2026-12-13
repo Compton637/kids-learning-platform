@@ -134,6 +134,8 @@ function settingsCard() {
       applyTheme(v);
     })),
     row(t('sounds'), toggle(s.sound, (on) => { storage.setSetting('sound', on); setSoundEnabled(on); })),
+    row(t('celebrations'), toggle(s.celebrations, on => storage.setSetting('celebrations', on)), t('celebrationNote')),
+    h('button', { class: 'btn white', onclick: () => go('tricks', { preview: true }) }, '🎬 ', t('previewTricks')),
     canSpeak() && row(t('speech'), h('span', { class: 'row' },
       h('button', {
         class: 'btn white small', type: 'button',

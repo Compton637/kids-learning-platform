@@ -7,7 +7,10 @@ import { t } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
 import { stickerFor } from '../core/progress.js';
-import { getModule } from '../modules/index.js';
+import { showMovie, stillMode } from '../rewards/player.js';
+import { collection } from '../rewards/catalog.js';
+import { getSettings } from '../core/storage.js';
+import { getModule, modules } from '../modules/index.js';
 
 export function resultScreen(root, p) {
   const mod = getModule(p.moduleId);
@@ -41,16 +44,22 @@ export function resultScreen(root, p) {
         h('button', { class: `btn ${next ? 'white' : 'big'}`, onclick: () => { sfx.tap(); toMap(); } }, '🗺️ ', t('map')),
         h('button', { class: 'btn white', onclick: () => { sfx.tap(); playAgain(); } }, '🔁 ', t('again'))))));
 
-  sfx.win();
-  confetti(theme.confetti, finishedAll ? 70 : 36);
-  for (let i = 0; i < p.stars; i++) {
-    later(() => {
-      stars[i].classList.add('on');
-      sfx.star(i);
-      burstFrom(stars[i], theme.sparkles, 6);
-    }, 500 + i * 450);
+  function reveal() {
+    sfx.win();
+    confetti(theme.confetti, finishedAll ? 70 : 36);
+    for (let i = 0; i < p.stars; i++) {
+      later(() => {
+        stars[i].classList.add('on');
+        sfx.star(i);
+        burstFrom(stars[i], theme.sparkles, 6);
+      }, 500 + i * 450);
+    }
+    if (sticker) later(() => { sticker.classList.add('show'); sfx.sticker(); }, 700 + p.stars * 450);
   }
-  if (sticker) later(() => { sticker.classList.add('show'); sfx.sticker(); }, 700 + p.stars * 450);
+  let dispose;
+  if (p.reward && getSettings().celebrations && !stillMode() && typeof HTMLDialogElement !== 'undefined') {
+    dispose = showMovie(p.reward, collection(modules).growth, { round: true, onExit: reveal });
+  } else reveal();
 
   const onKey = (e) => {
     if (e.key === 'Enter') { e.preventDefault(); primary(); }
@@ -59,6 +68,7 @@ export function resultScreen(root, p) {
   document.addEventListener('keydown', onKey);
   return () => {
     document.removeEventListener('keydown', onKey);
+    dispose?.();
     timers.forEach(clearTimeout);
   };
 }

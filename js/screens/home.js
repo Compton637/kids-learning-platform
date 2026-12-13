@@ -8,6 +8,8 @@ import { THEMES, getTheme, applyTheme } from '../core/themes.js';
 import { getSettings, setSetting } from '../core/storage.js';
 import { sfx, setSoundEnabled } from '../core/audio.js';
 import { moduleStars } from '../core/progress.js';
+import { collection } from '../rewards/catalog.js';
+import { companion } from '../rewards/player.js';
 import { modules } from '../modules/index.js';
 
 export function homeScreen(root) {
@@ -24,7 +26,7 @@ export function homeScreen(root) {
       mascot.classList.add('spin');
       burstFrom(mascot, theme.sparkles, 14);
     },
-  }, theme.mascot);
+  }, theme.id === 'unicorn' ? companion(collection(modules).growth) : theme.mascot);
 
   const subjectCard = (mod) => {
     const stars = moduleStars(mod);
@@ -74,6 +76,7 @@ export function homeScreen(root) {
     h('div', { class: 'theme-row', role: 'group', 'aria-label': t('theme') }, THEMES.map(themeButton)),
     h('footer', { class: 'home-tools' },
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, '📒 ', t('stickers')),
+      h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, '🎬 ', t('trickBook')),
       soundBtn,
       h('button', {
         class: 'icon-btn quiet', 'aria-label': t('parents'), title: t('parents'),
