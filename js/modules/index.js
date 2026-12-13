@@ -7,4 +7,12 @@ import arithmetic from './arithmetic/index.js';
 
 export const modules = [arithmetic];
 
+// A path is a view into a subject. All progress still belongs to the subject.
+export function course(mod, id) {
+  if (!mod.categories) return mod;
+  const category = mod.categories.find(c => c.id === id) || mod.categories[0];
+  return { ...mod, category, title:category.title, icon:category.sign,
+    levels:category.levels.map(key => mod.levels.find(l => l.id === key)) };
+}
+
 export const getModule = (id) => modules.find((m) => m.id === id) || modules[0];

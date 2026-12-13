@@ -1,0 +1,191 @@
+/* Game shelf and independent game boards */
+.games .op-symbol svg { width:1.55em; transform:rotate(-12deg); }
+.hangar,.arcade-board {
+  width:min(100%,55rem,118dvh);
+  margin:auto; padding:.86rem 1rem 1.24rem; display:flex; flex-direction:column; gap:1.15rem;
+}
+.game-bar { display:flex; align-items:center; gap:1rem; }
+.game-bar .icon-btn,.game-question .icon-btn:first-child { font-size:2.6rem; line-height:.9; font-weight:800; min-width:44px; min-height:44px; }
+.game-bar h1,.game-question h1 { flex:1; font-size:1.78rem; font-weight:900; letter-spacing:-.03em; }
+.game-settings,.game-subject { display:flex; align-items:center; gap:.3rem; }
+.game-settings { background:#ffffffdc; border-radius:1.42rem; padding:.48rem .7rem; gap:.8rem; box-shadow:0 .2rem var(--shade); }
+.game-settings select.game-speed { flex:0 0 8.6rem; }
+.game-subject button { font-size:1.89rem; border-radius:.9rem; font-weight:900; width:max(44px,2.95rem); height:max(44px,2.95rem); background:var(--bg2); }
+.game-subject button[aria-pressed=true] { background:var(--primary-dark); color:#fff; }
+.game-settings select { flex:1; min-width:0; font:inherit; font-weight:730; padding:.5rem; border:2px solid var(--bg2); color:var(--ink); background:white; border-radius:.9rem; min-height:44px; }
+.tickets { display:grid; gap:1.28rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.game-ticket { position:relative; border:.29rem solid white; box-shadow:0 .34rem #56308440,0 .56rem 1.1rem #28135018; background:white;
+  border-radius:1.7rem; overflow:hidden; transition:transform .15s; }
+@media(hover:hover) { .game-ticket:hover { transform:translateY(-.14rem); } }
+.game-ticket:active { transform:translateY(.16rem); }
+.game-art { display:block; overflow:hidden; border-radius:1.42rem; }
+.game-ticket .game-art { aspect-ratio:2.26; }
+.game-art svg,.game-icon svg,.flight-view svg,.pair-card svg { width:100%; height:100%; display:block; pointer-events:none; }
+.game-ticket .game-art>svg { height:auto; transform:translateY(-12%); }
+.flight-number { position:absolute; top:.6rem; left:.6rem; width:2.06rem; height:2.06rem; line-height:2.06rem; background:#fff;
+  border-radius:50%; font-size:1.26rem; font-weight:920; box-shadow:0 .16rem .24rem #20184538; }
+.game-caption { display:flex; align-items:center; justify-content:space-between; text-align:left; padding:.46rem .8rem .35rem; gap:.34rem; }
+.game-caption strong { font-size:1.33rem; font-weight:900; letter-spacing:-.03em; line-height:1.08; }
+.game-caption small { display:block; font-size:.96rem; font-weight:650; color:var(--ink-soft); }
+.memory-cover { display:flex; width:100%; height:100%; justify-content:center; align-items:center; gap:3%; background:radial-gradient(ellipse at 32% 30%,#74edcf,#0bada8 58%,#226e86); }
+.memory-cover span { width:23%; aspect-ratio:.86; background:#fffbed; border:.19rem solid white; border-radius:15%; box-shadow:0 .2rem .2rem #22427366; transform:rotate(-10deg); }
+.memory-cover span:nth-child(2) { transform:translateY(-5%); display:grid; place-items:center; color:white; background:#7044c8; font-size:clamp(2rem,4.6vw,4rem); font-weight:900; }
+.memory-cover span:last-child { transform:rotate(10deg); }
+
+/* Flight. The SVG viewBox height is fixed in world coordinates. */
+.flight-board { width:min(100%,80rem,calc((100dvh - 11.6rem) * 1.92)); min-width:min(100%,26rem); gap:.84rem; }
+.flight-board .game-bar { font-weight:850; font-size:1.22rem; }
+.game-bar .pause-btn { font-size:1.4rem; }
+.pause-btn:disabled { visibility:hidden; }
+.gauge,.tally { display:flex; align-items:center; gap:.35rem; background:#ffffffed; padding:.24rem .75rem .24rem .5rem; border-radius:2rem; white-space:nowrap; }
+.leg { white-space:nowrap; }
+.game-icon { width:2.1rem; height:2.1rem; }
+.tally strong { display:block; }
+.fuel { width:min(18vw,13rem); height:1.16rem; padding:.14rem; border-radius:.8rem; background:#36294e; }
+.fuel i { display:block; width:100%; height:100%; border-radius:.65rem; background:linear-gradient(#b1fc75,#3fd58a); transform-origin:left; }
+.fuel.low i { background:#ff935a; }
+.flight-view { width:100%; aspect-ratio:1000/520; touch-action:none; cursor:ns-resize; position:relative;
+  border-radius:1.8rem; overflow:hidden; box-shadow:0 0 0 .28rem white,0 .47rem 0 var(--shade); background:#93dbfa; }
+.flight-countdown:not([hidden]) {
+  pointer-events:none; position:absolute; inset:0; margin:auto; display:grid; place-items:center;
+  width:clamp(4.5rem,15vmin,8.5rem); aspect-ratio:1; height:auto; max-height:80%;
+  border-radius:50%; border:.32rem solid white; color:#fff; font-size:clamp(3rem,10vmin,5.6rem);
+  font-weight:950; line-height:1; background:radial-gradient(circle at 42% 18%,#9270ee,#5025a5 78%);
+  box-shadow:0 .35rem 0 #36196d,0 .65rem 1.4rem #2523524d; text-shadow:0 .2rem 0 #402174;
+}
+.flight-view.paused::after { content:'Ⅱ'; position:absolute; inset:0; background:#23134973; display:grid; place-items:center; color:white; font-size:5rem; font-weight:900; }
+.cockpit { display:flex; gap:.5rem; padding:.46rem .84rem; align-items:center; justify-content:space-between; min-height:4.7rem; background:#fffc; border-radius:1.5rem; }
+.cockpit strong,.game-guide { display:block; font-size:1.28rem; font-weight:880; }
+.flight-help { font-size:1.03rem; font-weight:650; }
+.btn.launch { min-height:48px; color:#fff; background:linear-gradient(#f57929,#d24318); box-shadow:0 .28rem #a63513; font-size:1.4rem; white-space:nowrap; font-weight:900; }
+.btn.launch:active { box-shadow:0 .12rem #a63513; }
+@media (orientation:portrait) {
+  .flight-board { width:100%; }
+  .flight-view { aspect-ratio:1.28; }
+}
+.game-guide { text-align:center; }
+.pair-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1rem; }
+.pair-card { background:radial-gradient(ellipse at top,#aa83ef,#6636c0); border:.26rem solid white;
+  border-radius:1.2rem; box-shadow:0 .32rem #452b7d63; aspect-ratio:.82; color:white; font-size:3.3rem; font-weight:900; }
+.pair-card.open { background:#fffcef; }
+.pair-card:disabled { background:#b9ffdf; border-color:#38c198; }
+.game-question { max-width:58rem; justify-content:center; }
+.task-picture { display:flex; align-items:center; justify-content:center; gap:1rem; }
+.task-picture .game-art { width:17dvh; height:12dvh; border-radius:0; }
+.task-picture .game-art + .game-art { width:8dvh; height:8dvh; }
+.task-picture .game-art:only-child { width:24dvh; border-radius:1.1rem; }
+.task-picture .memory-cover span:nth-child(2) { font-size:2rem; }
+.game-question .play-main { max-height:29rem; }
+.task-picture .fuel i { transform:scaleX(0); }
+.solved .task-picture .fuel i { transform:scaleX(1); transition:transform .65s ease-out; }
+.game-end { margin:auto; width:min(100%,28rem); padding:.48rem .48rem 1.6rem; display:grid; justify-items:center; gap:.8rem; text-align:center; border-radius:2rem; box-shadow:0 .46rem var(--shade); background:#fff; }
+.game-end .game-art { width:100%; aspect-ratio:740/420; }
+.game-end .stars { font-size:3.3rem; }
+.game-end strong { font-size:1.4rem; }
+.game-end>div { display:flex; gap:.65rem; flex-wrap:wrap; justify-content:center; }
+.game-end .btn { font-size:1.15rem; }
+.game-end .white { background:var(--bg2); }
+
+@media(max-width:760px) {
+  .game-settings { flex-wrap:wrap; gap:.4rem; justify-content:center; }
+  .game-settings select { min-width:9rem; }
+  .flight-board h1 { font-size:1.24rem; }
+  .game-bar { gap:.45rem; }
+  .tickets { gap:1rem .75rem; }
+  .game-caption { flex-direction:column; text-align:center; }
+  .game-caption strong { font-size:1.04rem; }
+  .game-caption small { font-size:.86rem; }
+  .flight-number { top:.28rem; left:.28rem; font-size:1rem; line-height:1.65rem; width:1.65rem; height:1.65rem; }
+  .pair-grid { gap:.65rem; }
+}
+@media(max-width:605px) {
+  .hangar,.arcade-board { padding:.76rem; }
+  .game-settings select { min-width:0; }
+  .game-subject { width:100%; justify-content:center; }
+  .game-settings { gap:.25rem .65rem; }
+  .flight-board .game-bar h1 { display:none; }
+  .flight-board .game-bar { font-size:1.02rem; justify-content:space-between; }
+  .gauge,.tally { padding:.22rem .45rem; gap:.12rem; }
+  .game-icon { width:1.7rem; height:1.7rem; }
+  .game-question h1 { font-size:1.34rem; }
+  .cockpit { min-height:9.4rem; flex-direction:column; justify-content:center; text-align:center; gap:.64rem; padding:.88rem .4rem; }
+  .cockpit strong { font-size:1.14rem; }
+  .pair-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .pairs-5 .pair-card:nth-child(9) { grid-column:2; }
+  .game-end .btn { padding:.65rem; }
+}
+@media (max-height:530px) and (orientation:landscape) {
+  .hangar,.arcade-board { width:100%; }
+  .flight-board { width:min(100%,calc((100dvh - 7.7rem) * 1.92)); gap:.5rem; padding:.24rem .55rem; }
+  .flight-board .game-bar h1,.flight-help,.task-picture { display:none; }
+  .flight-board .game-bar { justify-content:space-between; font-size:1rem; gap:.28rem; }
+  .flight-board .icon-btn { width:44px; height:44px; }
+  .cockpit { min-height:44px; padding:.2rem .5rem; flex-direction:row; }
+  .cockpit strong { font-size:1rem; }
+  .btn.launch { padding:.25rem .6rem; font-size:1.1rem; min-height:44px; }
+  .pair-grid { width:min(100%,108dvh); margin:auto; }
+}
+/* One mini-game difficulty applies both to direct play and to campaign rewards. */
+.home { gap:clamp(.65rem,1.8dvh,1.32rem); }
+.difficulty-switch {
+  width:min(94vw,36rem); display:flex; align-items:center; justify-content:space-between;
+  gap:.25rem; padding:.36rem; background:#fffefbfa; border:2px solid white;
+  border-radius:1.35rem; box-shadow:0 .24rem #48246a33,0 .35rem .7rem #34236917;
+}
+.difficulty-switch>span { font-size:1rem; text-align:left; font-weight:850; line-height:1.09; margin:0 .52rem; max-width:6.9rem; }
+.difficulty-switch button { display:flex; align-items:center; justify-content:center; gap:.3rem;
+  font-weight:820; flex:1; min-height:44px; background:#f1ebfa; color:#4c386c; border-radius:1rem; font-size:1rem; padding:0 .32rem; }
+.difficulty-switch button[aria-pressed=true] { background:var(--primary-dark); color:#fff; box-shadow:inset 0 -.16rem #24124744; }
+.speed-bars { display:inline-flex; gap:.1rem; align-items:end; }
+.speed-bars i { width:.23rem; height:.5rem; background:currentColor; opacity:.2; border-radius:.14rem; }
+.speed-bars i:nth-child(2) {height:.8rem;}
+.speed-bars i:last-child {height:1.1rem;}
+.speed-bars .lit { opacity:1; }
+[aria-pressed=true] .speed-bars .lit { background:#ffdf71; }
+.game-settings select { appearance:none; padding-right:1.65rem; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%23584371' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right .4rem center / 1rem no-repeat; }
+.bonus-meter { display:flex; align-items:center; gap:.42rem; font-size:1.02rem; font-weight:800; }
+.bonus-meter i { width:.95rem; height:.95rem; background:#e2d9ed; border-radius:50%; }
+.bonus-meter .lit { background:var(--gold); box-shadow:inset 0 -.12rem #d39126; }
+.bonus-ticket { display:flex; align-items:center; justify-content:space-between; gap:.8rem; color:#fff;
+  background:linear-gradient(125deg,#a63c0d,#ce440b 60%,#ae370d); border-radius:1.42rem; padding:.4rem 1rem;
+  min-height:4.5rem; width:min(100%,26rem); font-size:1.36rem; font-weight:900;
+  box-shadow:inset 0 .16rem #ffb34e,0 .28rem #842908; text-align:left; }
+.bonus-ticket small { display:block; font-size:.94rem; font-weight:780; color:#fff1b6; }
+.bonus-ticket b { margin-left:auto; }
+.bonus-ticket .ticket-icon { flex:none; width:5.5rem; height:3.2rem; }
+.ticket-icon>svg { width:100%; height:100%; transform:rotate(-9deg); }
+.ticket-icon .memory-cover { border-radius:.67rem; }
+.ticket-icon .memory-cover span:nth-child(2) { font-size:1.2rem; }
+.hangar .bonus-ticket { align-self:center; min-height:3.7rem; width:min(100%,34rem); }
+.result-card.has-bonus { gap:.7rem; }
+.result-card.has-bonus .btn { font-size:1.12rem; }
+.pairs-8 { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:58dvh; }
+.pairs-10 { max-width:78dvh; }
+.pairs-8,.pairs-10 { width:100%; margin:auto; }
+.pairs-8 .pair-card,.pairs-10 .pair-card { aspect-ratio:1; font-size:min(3.1rem,7dvh); }
+@media(orientation:landscape) and (min-width:655px) {
+  .pairs-8 { grid-template-columns:repeat(8,minmax(0,1fr)); max-width:100%; }
+  .pairs-8 .pair-card { aspect-ratio:.86; }
+}
+@media(max-height:530px) and (orientation:landscape) {
+  .pairs-10 { grid-template-columns:repeat(10,minmax(0,1fr)); max-width:138dvh; gap:.4rem; }
+}
+@media(max-width:600px) {
+  .difficulty-switch { flex-wrap:wrap; }
+  .difficulty-switch>span { text-align:center; width:100%; max-width:none; padding:.16rem; }
+  .difficulty-switch button { font-size:clamp(12px,3.54vw,16px); }
+  .pairs-8 .pair-card { aspect-ratio:.84; }
+  .game-settings select.game-speed { flex-basis:7.8rem; }
+}
+@media(max-height:725px) {
+  .home { gap:.68rem; }
+  .difficulty-switch { margin-top:.08rem; padding:.25rem; }
+  .crew .pony-art:nth-child(n) { max-width:14dvh; }
+  .result-card { gap:.6rem; padding:1rem 1rem 1.5rem; }
+  .result-mascot { font-size:3.8rem; }
+}
+@media(max-height:470px) and (orientation:landscape) {
+  .difficulty-switch { grid-column:2; grid-row:4; width:100%; }
+  .difficulty-switch>span { display:none; }
+  .home { gap:.48rem; }
+}

@@ -1,5 +1,7 @@
 # Architecture
 
+See [the development handoff](../CLAUDE.md) for the current branch, decisions and playtest steps.
+
 ## Goals and constraints
 
 - A child of about six plays alone on an iPad. A parent checks on a laptop.
@@ -12,10 +14,11 @@
 
 ```
 main.js
-  loads saved state, applies language and theme, registers screens
+  loads saved state, applies language, registers screens
 
 core/app.js            go('map', { moduleId })  ->  calls the screen function
 screens/*.js           build DOM for one screen, return a cleanup function
+core/config.js         development access, bonus interval and difficulty presets
 core/session.js        runs one round of questions (subject-agnostic)
 core/progress.js       reads saved progress: unlocks, stickers, tricky facts
 core/storage.js        the only file that touches localStorage
@@ -25,8 +28,9 @@ modules/<subject>/     supplies levels and questions; knows nothing about screen
 Screens are plain functions `(root, params) => cleanup`. There is no framework and
 no virtual DOM; `core/dom.js` has one helper, `h(tag, props, ...children)`.
 
-Screen flow: `home -> map -> play -> result -> (next level | map)`, plus `stickers`
-and `parent`. The browser Back button means "up one level" (see `core/app.js`).
+The main path runs from home to map, play and result. The result can lead
+to the next level, the map or an earned bonus. Direct play goes from home
+through games to arcade. Other screens include stickers, tricks and parent. The browser Back button means "up one level" (see `core/app.js`).
 
 ## Module contract
 
@@ -78,27 +82,26 @@ This is all the play screen needs, and it is not specific to arithmetic:
 A reading subject could, for example, use tokens `[{ text: '🐱' }, { blank: true }]`
 with choices `[{ value: 'kissa', label: 'kissa' }, ...]`. A subject that needs a
 different kind of interaction (dragging, tracing) would need a new input type in
-`screens/play.js`.
+`screens/question.js`.
 
 ## Round rules (`core/session.js`)
 
 - A round is 8 questions (5, 8 or 10 in settings), without duplicates where possible.
 - Think first: a question appears as numbers only. The picture is help. It opens
-  from the lightbulb, which starts to wiggle after 12 seconds without an answer,
+  from the lightbulb, which wiggles after a miss or 12 seconds of hesitation,
   or by itself after 2 misses. After 3 misses the answer is shown to copy.
 - The one exception is a worked example: the first question of an `intro` level
   that has not been finished yet shows its picture.
 - A wrong answer is never punished: the choice fades and the child tries again.
 - An answer is "unaided" when it is right on the first try with the picture closed.
-- A question that was not unaided returns once, three questions later
-  (at most 3 such repeats per round).
+- Each correct answer clears exactly one maths obstacle. Assisted facts are saved for review.
 - Stars count unaided answers among the original questions:
   85 % or more gives 3, 60 % or more gives 2, anything else gives 1.
   So counting counters gets a child through a level, but three stars need thinking.
-- Finishing a level unlocks the next one, whatever the stars.
+- In release mode, finishing a level unlocks the next one regardless of stars.
 - A fact becomes "tricky" when it was not unaided, and stops being tricky after two
   unaided answers in a row. Three or more tricky facts make a "tricky ones" button
-  appear on the map; that round mixes them with questions from the last levels played.
+  appear on that path. Reviews include only operations from the selected path.
 
 ## Saved data (`core/storage.js`)
 
@@ -107,8 +110,11 @@ One JSON object in `localStorage` under `starTrail.v1`:
 ```js
 {
   version: 1,
-  settings: { lang, theme, sound, speech, childName, unlockAll, answerMode, roundLength },
+  campaign: { clears: 3, pending: { number: 1, category: 'add', levelId: 'add10' } },
+  settings: { lang, gameDifficulty, journey, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
+  rewards: ['bow', 'catch'], // shared scene IDs, most recent last
   progress: {
+    arcade: { levels: {}, facts: {} },
     arithmetic: {
       levels: { add10: { stars: 3, plays: 2, bestUnaided: 0.875, lastPlayed: 1765600000000 } },
       facts:  { '8+5|r': { r: 2, w: 1, s: 2, t: 1765600000000 } },
@@ -121,6 +127,59 @@ One JSON object in `localStorage` under `starTrail.v1`:
 If `localStorage` is unavailable the game runs without saving. The parent corner
 can export this object as text and import it on another device. Level ids and
 module ids are the keys, so renaming one loses its progress; adding levels is safe.
+
+## Adventures and progress
+
+`course()` projects a module into an ordered path. Its stable module ID and
+level IDs still address the same save. `DEVELOPMENT_OPEN_LEVELS` currently opens
+all maps and the level picker without changing any saved record. Setting it to
+`false` restores the first level, previously completed levels and their immediate
+successors on each path. The parent override can still open all levels.
+Paths are optional for other modules. The original flat list determines the
+parent report and sticker slots, while path order controls the map and Next.
+
+The saved journey counter rotates the five travellers on entering play.
+Loading or importing an old save discards the obsolete theme preference.
+`adventure/route.js` plans one crossing per question. There is no mini-game
+state in a regular route.
+A route saves on the last correct answer before the landing finishes.
+The optional trick book renders all three variations of each discovered
+scene. Nothing plays automatically from the book.
+
+## Campaign bonuses and direct mini-games
+
+The final correct answer calls `recordRound` with the category. This saves the
+level and increments `campaign.clears` atomically. Every `LEVELS_PER_BONUS`
+completions, it stores the most recent invitation with its ordinal, category and
+level ID. A reload keeps the invitation. Completing that bonus clears it. An
+unrelated direct game leaves it alone. The invitation starts the same arcade
+screen as direct play. `screens/bonus.js` validates the saved location, selects
+from `games/catalog.js` and sends Back to the correct map. Review practice
+does not call this save path. Legacy saves start at zero campaign clears.
+
+The home and mini-game menus share one saved difficulty. This setting changes
+the game controls and challenge while leaving the question generator untouched.
+
+The games screen offers every game plus an operation
+and an unlocked level. Each game asks for two short pauses. The arcade screen
+uses `screens/question.js` and `createRound` to handle the same inputs, hints
+and fact records as a regular route. Only a correct answer resumes play.
+The game saves its own stars under `progress.arcade.levels` at completion.
+These stars cannot unlock maths levels or advance the adventure cast.
+
+- `games/flight.js` owns the flight state. Its small time steps cap travel
+  after a delay. A collision rewinds the plane with its occupied seats intact.
+  A landing with no rescues requires another attempt at the same leg.
+- `games/art.js` draws a retained SVG from the same world coordinates and
+  wall samples used for collisions. Resizing changes the visible horizon.
+  The two animal records store pickup time and position relative to the cabin.
+  A short parabolic hop ends at the assigned seat even when the pilot moves.
+- `games/pilot.js` handles pointer capture, keyboard steering, the frame
+  loop, pause on tab changes and the transition from landing to maths.
+  During 3 → 2 → 1 the simulation stays ready. Steering can set the initial
+  target. No frames advance until the third 500 ms interval has elapsed.
+- `games/pairs.js` locks the board while resolving pairs and at two maths
+  stops. Both games release their timers and listeners on exit.
 
 ## The arithmetic curriculum (`modules/arithmetic/levels.js`)
 
@@ -151,33 +210,38 @@ bonds to cross ten, then extend the same ideas to tens and ones.
 | 18 | add100 | 23 + 4 | ones onto a two-digit number | choices | no |
 | 19 | sub100 | 27 − 4 | ones off a two-digit number | choices | no |
 | 20 | tens100 | 34 + 20 | tens on and off a two-digit number | choices | no |
-| 21 | mix100 | 45 + 3 | everything so far | number pad | no |
+| 21 | mix100 | 45 + 3 | mixed addition and subtraction | number pad | no |
+| 22–24 | groups3, groups4, groups5 | 2 × 3 | count every dot in equal groups | choices | yes |
+| 25–27 | share3, share4, share5 | 6 ÷ 2 | count one equal share | choices | yes |
 
 Patterns behind the table:
 
 - **New idea: choices and one worked example. Practice: number pad.** Choosing is
   easier than recalling, so levels that teach a new idea offer choices and show the
   picture on their first question. The mixed levels ask for recall.
-- **Pictures are help, and they resist counting.** Up to 20 the picture is a
-  ten-frame, which makes "how many more to ten" visible; this is what turns 8 + 5
-  into 10 + 3. In a sum the first number is a solid block labelled with its
-  numeral and only the second number is single counters, so the child counts on
-  from the first number and cannot count the total from one. Above 20 the picture
-  is base-ten blocks. The numbers have the same colours in the equation and in the
-  picture; red means taken away.
+- **One unit, one counter.** Addition and subtraction up to 20 use
+  ten-frames with unnumbered dots. Each known addend uses its equation
+  colour. Grey outlines mark missing parts and red crosses show removals.
+  Above 20, use rods of ten and loose units. Multiplication and division
+  use unnumbered dots in equal groups.
 - **Wrong choices** are the mistakes children make: off by one, the wrong sign, a
   number copied from the question, and for two-digit numbers a slip in the tens.
-  Choices are shown in ascending order.
+  Choose a feasible rank for the answer first, then fill positions on either
+  side and sort numerically. Choosing both neighbours first made the middle
+  button correct on every three-choice addition in level 1.
+- The arithmetic visual can show two signed jumps via ten alongside the frames.
+  Only use this for a missing result, since the jumps would give away a missing
+  operand. The shared play screen marks the solved stage for any subject.
 - Levels 16 to 21 avoid regrouping (27 + 5, 32 − 7). That is the natural next world.
 
 ## Design decisions for a six-year-old
 
 - Almost no reading is needed: numbers, icons and a few short words.
-- Large touch targets, no drag gestures, no double taps, no timers.
+- Maths uses large touch targets and untimed questions. Flights support dragging or arrow keys and pause when the tab loses focus.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
 - Rewards are for finishing and for improving, not for speed.
-- Counting every counter should never be the easy route: pictures are closed by
-  default, do not earn stars, and hide the first number inside a block.
+- Children can count picture hints one unit at a time. Track independent
+  first tries separately so parents can see when a fact becomes familiar.
 - The read-aloud button is off by default. It uses the device's text-to-speech
   voice, which can sound robotic; there are no recorded voices yet.
 - The parent corner is behind a multiplication question.
@@ -187,6 +251,5 @@ Patterns behind the table:
 - Progress lives in one browser. There is no sync between devices, only export/import.
 - No offline support yet (a service worker would add it).
 - Not tested on old browsers; it needs a browser from about 2022 or later.
-- Ideas: regrouping within 100, a number-line picture, multiplication as repeated
-  addition, telling the time, a reading subject, recorded Finnish voice clips,
-  a daily "three rounds" goal, more sticker rewards, more themes.
+- Ideas: regrouping within 100, a number-line picture, telling the time, a reading subject, recorded Finnish voice clips,
+  a daily "three rounds" goal, more sticker rewards, more routes.

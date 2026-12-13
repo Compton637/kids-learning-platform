@@ -2,13 +2,17 @@
 // Nothing is sent anywhere. If localStorage is unavailable (private mode,
 // sandboxed frames) the game still works, it just forgets on reload.
 
+import { LEVELS_PER_BONUS, difficultyFor } from './config.js';
+
 const KEY = 'starTrail.v1';
 
 const freshState = () => ({
   version: 1,
   settings: {
     lang: 'fi',          // 'fi' | 'en' (see js/core/i18n.js)
-    theme: 'unicorn',
+    gameDifficulty: 'normal',
+    journey: 0,       // rotate the cast even across reloads
+    celebrations: true, // animate travel between stops
     sound: true,         // sound effects
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
@@ -22,7 +26,9 @@ const freshState = () => ({
   //                                          w = needed tries or the picture,
   //                                          s = current unaided streak, t = last seen
   // }
+  campaign: { clears:0, pending:null },
   progress: {},
+  rewards: [],
 });
 
 let state = freshState();
@@ -31,9 +37,23 @@ let persistent = true;
 function merge(saved) {
   const base = freshState();
   if (!saved || typeof saved !== 'object') return base;
+  const settings = { ...base.settings, ...(saved.settings || {}) };
+  delete settings.theme;
+  settings.gameDifficulty=difficultyFor(settings.gameDifficulty).id;
+  const {clears,pending}=saved.campaign || {};
+  const campaign=base.campaign;
+  if(Number.isSafeInteger(clears) && clears>=0) campaign.clears=clears;
+  if(pending && Number.isSafeInteger(pending.number) && pending.number>0 &&
+      pending.number<=Math.floor(campaign.clears/LEVELS_PER_BONUS) &&
+      typeof pending.levelId==='string' && typeof pending.category==='string') {
+    campaign.pending={number:pending.number,category:pending.category,levelId:pending.levelId};
+  }
+  if (!Number.isSafeInteger(settings.journey) || settings.journey < 0) settings.journey = 0;
+  if (![5,8,10].includes(settings.roundLength)) settings.roundLength = 8;
   return {
     version: 1,
-    settings: { ...base.settings, ...(saved.settings || {}) },
+    settings, campaign,
+    rewards: Array.isArray(saved.rewards) ? [...new Set(saved.rewards.filter(id => typeof id === 'string'))] : [],
     progress: saved.progress && typeof saved.progress === 'object' ? saved.progress : {},
   };
 }
@@ -78,7 +98,7 @@ export const getModuleProgress = (moduleId) => moduleProgress(moduleId);
 export const getLevelProgress = (moduleId, levelId) => moduleProgress(moduleId).levels[levelId] || null;
 
 /** Save the outcome of one finished round. Returns what was new about it. */
-export function recordRound(moduleId, levelId, { stars, unaided, total }) {
+export function recordRound(moduleId, levelId, { stars, unaided, total }, {category,bonusNumber}={}) {
   const levels = moduleProgress(moduleId).levels;
   const before = levels[levelId];
   const ratio = total ? unaided / total : 0; // share answered first time without the picture
@@ -88,8 +108,20 @@ export function recordRound(moduleId, levelId, { stars, unaided, total }) {
     bestUnaided: Math.max(ratio, before?.bestUnaided || 0),
     lastPlayed: Date.now(),
   };
+  // Save the level and the bonus in one write. Only completed campaign
+  // rounds pass a category. Replays count, review and arcade practice don't.
+  const campaign=state.campaign;
+  let bonus=null;
+  if(category && moduleId==='arithmetic') {
+    campaign.clears++;
+    if(campaign.clears%LEVELS_PER_BONUS===0) {
+      bonus={number:campaign.clears/LEVELS_PER_BONUS,category,levelId};
+      campaign.pending=bonus;
+    }
+  }
+  if(moduleId==='arcade' && campaign.pending?.number===bonusNumber) campaign.pending=null;
   save();
-  return { firstCompletion: !before, improved: !!before && stars > before.stars };
+  return { bonus, firstCompletion: !before, improved: !!before && stars > before.stars };
 }
 
 /** Remember how one question went, so tricky facts can come back later. */
@@ -116,7 +148,18 @@ export function importData(text) {
   save();
 }
 
+export const getRewards = () => [...state.rewards];
+
+export function saveRewards(ids) {
+  state.rewards = ids;
+  save();
+}
+
+export const getCampaign = () => state.campaign;
+
 export function resetProgress() {
+  state.campaign=freshState().campaign;
+  state.rewards = [];
   state.progress = {};
   save();
 }

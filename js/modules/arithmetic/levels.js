@@ -140,3 +140,44 @@ export const LEVELS = [
   { id: 'mix100', world: 'w100', example: '45 + 3', gen: G.mix100, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Everything within 100', fi: 'Kaikki laskut 0–100' } },
 ];
+// Inverse pairs use the same picture. Start with small, countable sets.
+function groupedLevel(op, maxGroups, maxSize, example, fi, en) {
+  const multiply = op === '*';
+  const world = multiply ? 'groups' : 'share';
+  return {
+    id: world + maxGroups, world, example, title: {fi,en},
+    input: 'choice', choices: maxGroups < 5 ? 3 : 4, visual: 'intro',
+    gen() {
+      const groups = R(2,maxGroups), size = R(1,maxSize);
+      return multiply ? {a:groups, b:size, op, c:groups*size, blank:'r'}
+        : {a:groups*size, b:groups, op, c:size, blank:'r'};
+    },
+  };
+}
+
+WORLDS.push(
+  {id:'groups', icon:'🍒', range:'×', title:{fi:'Yhtä suuret ryhmät',en:'Equal groups'}},
+  {id:'share', icon:'🍊', range:'÷', title:{fi:'Jaetaan tasan',en:'Fair shares'}},
+);
+LEVELS.push(
+  groupedLevel('*',3,5,'2 × 3','Kaksi tai kolme ryhmää','Two or three groups'),
+  groupedLevel('*',4,6,'4 × 3','Neljään ryhmään asti','Up to four groups'),
+  groupedLevel('*',5,8,'5 × 6','Viiteen ryhmään asti','Up to five groups'),
+  groupedLevel('/',3,5,'6 ÷ 2','Jaa kahdelle tai kolmelle','Share between two or three'),
+  groupedLevel('/',4,6,'12 ÷ 4','Jaa enintään neljälle','Share with up to four'),
+  groupedLevel('/',5,8,'30 ÷ 5','Jaa enintään viidelle','Share with up to five'),
+);
+
+// Keep the original order and IDs for saved stars, stickers and reports.
+export const categories = [
+  { id:'add', sign:'+', ops:['+'], title:{fi:'Plus',en:'Addition'},
+    levels:['add10','bonds10','doubles','add20','make10','addcross','add100'] },
+  { id:'sub', sign:'−', ops:['-'], title:{fi:'Miinus',en:'Subtraction'},
+    levels:['sub10','sub20','subcross','sub100'] },
+  { id:'mul', sign:'×', ops:['*'], title:{fi:'Kertolasku',en:'Multiplication'},
+    levels:['groups3','groups4','groups5'] },
+  { id:'div', sign:'÷', ops:['/'], title:{fi:'Jakolasku',en:'Division'},
+    levels:['share3','share4','share5'] },
+  { id:'mixed', sign:'±', ops:['+','-'], title:{fi:'Plus ja miinus',en:'Mixed addition and subtraction'},
+    levels:['mix10','missing10','tenplus','mix20a','mix20','missing20','tens','tensones','tens100','mix100'] },
+];

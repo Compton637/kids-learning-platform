@@ -1,7 +1,7 @@
 // The arithmetic subject. This object is everything the engine knows about it;
 // see docs/ARCHITECTURE.md ("Module contract") for what each field means.
 
-import { LEVELS, WORLDS } from './levels.js';
+import { LEVELS, WORLDS, categories } from './levels.js';
 import { makeQuestion, parseKey, formatFact, speech } from './questions.js';
 import { renderVisual } from './visuals.js';
 
@@ -10,6 +10,8 @@ export default {
   icon: '🔢',
   title: { en: 'Maths', fi: 'Matikka' },
   worlds: WORLDS,
+  categories,
+  matchesCategory(key,category) { return category.ops.includes(parseKey(key)?.op); },
   levels: LEVELS.map((level) => ({
     ...level,
     generate: () => makeQuestion(level.gen(), level),

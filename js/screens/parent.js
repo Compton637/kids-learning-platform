@@ -5,11 +5,11 @@ import { h } from '../core/dom.js';
 import { randInt } from '../core/random.js';
 import { go, refresh } from '../core/app.js';
 import { t, tl, LANGS, getLang, setLang, speechLang } from '../core/i18n.js';
-import { THEMES, applyTheme } from '../core/themes.js';
 import * as storage from '../core/storage.js';
 import { setSoundEnabled, speak, canSpeak } from '../core/audio.js';
 import { levelStars, trickyKeys } from '../core/progress.js';
 import { modules } from '../modules/index.js';
+import { DEVELOPMENT_OPEN_LEVELS } from '../core/config.js';
 import { starRow } from './map.js';
 
 let unlocked = false; // stays open until the page is reloaded
@@ -129,11 +129,9 @@ function settingsCard() {
       setLang(v);
       refresh();
     })),
-    row(t('theme'), select(s.theme, THEMES.map((th) => [th.id, `${th.mascot} ${tl(th.name)}`]), (v) => {
-      storage.setSetting('theme', v);
-      applyTheme(v);
-    })),
     row(t('sounds'), toggle(s.sound, (on) => { storage.setSetting('sound', on); setSoundEnabled(on); })),
+    row(t('celebrations'), toggle(s.celebrations, on => storage.setSetting('celebrations', on)), t('celebrationNote')),
+    h('button', { class: 'btn white', onclick: () => go('tricks', { preview: true }) }, '🎬 ', t('previewTricks')),
     canSpeak() && row(t('speech'), h('span', { class: 'row' },
       h('button', {
         class: 'btn white small', type: 'button',
@@ -145,6 +143,7 @@ function settingsCard() {
       (v) => storage.setSetting('answerMode', v))),
     row(t('roundLength'), select(s.roundLength, [[5, '5'], [8, '8'], [10, '10']],
       (v) => storage.setSetting('roundLength', Number(v)))),
+    DEVELOPMENT_OPEN_LEVELS ? h('p',{class:'note'},t('openLevels')) :
     row(t('unlockAll'), toggle(s.unlockAll, (on) => storage.setSetting('unlockAll', on))));
 }
 
@@ -204,7 +203,6 @@ function dataCard() {
             storage.importData(area.value);
             const s = storage.getSettings();
             setLang(s.lang);
-            applyTheme(s.theme);
             setSoundEnabled(s.sound);
             refresh();
           } catch {

@@ -1,9 +1,9 @@
 // Turns an arithmetic fact `{ a, b, op, c, blank }` into the generic question
 // object the engine understands (see docs/ARCHITECTURE.md, "Question contract").
 
-import { shuffle } from '../../core/random.js';
+import { randInt, shuffle } from '../../core/random.js';
 
-const SIGN = { '+': '+', '-': '−' }; // show a real minus sign
+const SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' }; // show a real minus sign
 
 export const answerOf = (d) => (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : d.b);
 
@@ -11,10 +11,15 @@ export const answerOf = (d) => (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : 
 export const keyOf = (d) => `${d.a}${d.op}${d.b}|${d.blank}`;
 
 export function parseKey(key) {
-  const m = /^(\d+)([+-])(\d+)\|([abr])$/.exec(key);
+  const m = /^(\d+)([+*\/-])(\d+)\|([abr])$/.exec(key);
   if (!m) return null;
   const a = Number(m[1]); const b = Number(m[3]); const op = m[2];
-  return { a, b, op, c: op === '+' ? a + b : a - b, blank: m[4] };
+  const c = { '+':a+b, '-':a-b, '*':a*b, '/':a/b }[op];
+  if (op === '*' || op === '/') {
+    const groups = op === '*' ? a : b, size = op === '*' ? b : c;
+    if (m[4] !== 'r' || groups < 2 || groups > 5 || !Number.isInteger(size) || size < 1 || size > 8) return null;
+  }
+  return { a, b, op, c, blank:m[4] };
 }
 
 function tokens(d) {
@@ -50,21 +55,29 @@ export function makeChoices(d, count = 4) {
   const limit = top > 20 ? 100 : top > 10 ? 22 : 12; // a little above the level's range
   const wholeTens = top > 20 && d.a % 10 === 0 && d.b % 10 === 0;
   const step = wholeTens ? 10 : 1;
-  const tensSlips = top > 20 && !wholeTens ? [answer - 10, answer + 10] : [];
-  const pool = [
-    ...shuffle([answer - step, answer + step, ...tensSlips]),
-    ...shuffle([answer - 2 * step, answer + 2 * step, d.op === '+' ? Math.abs(d.a - d.b) : d.a + d.b]),
-    ...shuffle([d.a, d.b, d.c, swapDigits(answer)]),
-  ];
-  const out = new Set([answer]);
-  for (const n of pool) {
-    if (out.size >= count) break;
-    if (Number.isInteger(n) && n >= 0 && n <= limit && (!wholeTens || n % 10 === 0)) out.add(n);
+  // Choose the correct answer's position first. Always taking both neighbours
+  // used to make the middle button correct on every first-level addition.
+  const below = Math.floor(answer / step);
+  const above = Math.floor((limit - answer) / step);
+  const left = randInt(Math.max(0, count - 1 - above), Math.min(count - 1, below));
+  const otherSign = d.op === '+' ? Math.abs(d.a - d.b) : d.op === '/' ? d.b : d.a + d.b;
+  const slips = [otherSign, d.a, d.b, d.c, swapDigits(answer)];
+  if (top > 20 && !wholeTens) slips.push(answer - 10, answer + 10);
+
+  function side(direction, needed) {
+    if (!needed) return [];
+    const nearest = answer + direction * step;
+    const pool = [nearest + direction * step, ...slips];
+    const options = new Set([nearest]);
+    for (const n of shuffle(pool)) {
+      if (options.size === needed) break;
+      if (n >= 0 && n <= limit && (n - answer) * direction > 0 && n % step === 0) options.add(n);
+    }
+    // The rank bounds guarantee enough valid steps on each side.
+    for (let k = 2; options.size < needed; k++) options.add(answer + direction * k * step);
+    return [...options];
   }
-  for (let k = 3; out.size < count; k++) { // top up if the pool ran dry
-    for (const n of [answer + k * step, answer - k * step]) if (n >= 0 && out.size < count) out.add(n);
-  }
-  return [...out].sort((x, y) => x - y);
+  return [...side(-1, left), answer, ...side(1, count - 1 - left)].sort((x, y) => x - y);
 }
 
 export function makeQuestion(d, level) {
@@ -86,7 +99,7 @@ export function makeQuestion(d, level) {
  */
 export function speech(d, lang) {
   const fi = lang === 'fi';
-  const op = d.op === '+' ? 'plus' : fi ? 'miinus' : 'minus';
+  const op = { '+':'plus', '-':fi?'miinus':'minus', '*':fi?'kertaa':'times', '/':fi?'jaettuna luvulla':'divided by' }[d.op];
   if (d.blank === 'r') return fi ? `Paljonko on ${d.a} ${op} ${d.b}?` : `What is ${d.a} ${op} ${d.b}?`;
   const left = d.blank === 'a'
     ? `${fi ? 'Jotain' : 'Something'} ${op} ${d.b}`
