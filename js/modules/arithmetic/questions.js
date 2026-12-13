@@ -41,7 +41,8 @@ export function formatFact(key) {
   return `${show('a', d.a)} ${SIGN[d.op]} ${show('b', d.b)} = ${show('r', d.c)}`;
 }
 
-const swapDigits = (n) => (n >= 10 && n < 100 ? (n % 10) * 10 + Math.floor(n / 10) : -1);
+// 40 backwards would be "04". Only two real digits can be swapped by mistake.
+const swapDigits = (n) => (n >= 10 && n < 100 && n % 10 ? (n % 10) * 10 + Math.floor(n / 10) : -1);
 
 /**
  * The right answer plus believable wrong ones, most tempting first:
@@ -62,7 +63,11 @@ export function makeChoices(d, count = 4) {
   const left = randInt(Math.max(0, count - 1 - above), Math.min(count - 1, below));
   const otherSign = d.op === '+' ? Math.abs(d.a - d.b) : d.op === '/' ? d.b : d.a + d.b;
   const slips = [otherSign, d.a, d.b, d.c, swapDigits(answer)];
-  if (top > 20 && !wholeTens) slips.push(answer - 10, answer + 10);
+  // With equal groups the tempting mistake is one group or one row too many
+  // or too few (4 × 5 = 16, 24, 15 or 25), not a slip in the tens.
+  if (d.op === '*') slips.push(d.c - d.a, d.c + d.a, d.c - d.b, d.c + d.b);
+  else if (d.op === '/') slips.push(d.c + d.b, d.a - d.b);
+  else if (top > 20 && !wholeTens) slips.push(answer - 10, answer + 10);
 
   function side(direction, needed) {
     if (!needed) return [];

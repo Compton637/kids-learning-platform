@@ -78,11 +78,14 @@ export const G = {
   mix100: () => oneOf(G.tens, G.tensones, G.add100, G.sub100, G.tens100),
 };
 
+// `about` says in words what the sums of a world have in common. It sits under
+// the world's name on the map. A bare range such as "0–10" beside an example
+// such as "9 − 4" read like two sums.
 export const WORLDS = [
-  { id: 'w10', icon: '🌸', range: '0–10', title: { en: 'Flower Meadow', fi: 'Kukkaniitty' } },
-  { id: 'w20', icon: '☁️', range: '10–20', title: { en: 'Cloud Hills', fi: 'Pilvikukkulat' } },
-  { id: 'bridge', icon: '🌈', range: '9 + 4', title: { en: 'Rainbow Bridge', fi: 'Sateenkaarisilta' } },
-  { id: 'w100', icon: '🏰', range: '20–100', title: { en: 'Castle of Big Numbers', fi: 'Suurten lukujen linna' } },
+  { id: 'w10', icon: '🌸', about: { en: 'Numbers 0–10', fi: 'Luvut 0–10' }, title: { en: 'Flower Meadow', fi: 'Kukkaniitty' } },
+  { id: 'w20', icon: '☁️', about: { en: 'Numbers 10–20', fi: 'Luvut 10–20' }, title: { en: 'Cloud Hills', fi: 'Pilvikukkulat' } },
+  { id: 'bridge', icon: '🌈', about: { en: 'Crossing ten', fi: 'Kymmenylitys' }, title: { en: 'Rainbow Bridge', fi: 'Sateenkaarisilta' } },
+  { id: 'w100', icon: '🏰', about: { en: 'Numbers 20–100', fi: 'Luvut 20–100' }, title: { en: 'Castle of Big Numbers', fi: 'Suurten lukujen linna' } },
 ];
 
 // input:   'choice' = tap one of a few answers (new ideas), 'pad' = type the number (practice)
@@ -92,52 +95,53 @@ export const WORLDS = [
 //          'intro' = this level teaches a new idea, so the very first question of a
 //                    level not finished yet shows the picture as an example
 //          'hint'  = no example
-// example: shown under the level on the map, so no reading is needed
+// example: one sum of the level, shown under it on the map so no reading is needed.
+//          It is written as a question ("9 − 4 = ?") so it cannot be taken for a range.
 export const LEVELS = [
-  { id: 'add10', world: 'w10', example: '6 + 2', gen: G.add10, input: 'choice', choices: 3, visual: 'hint',
+  { id: 'add10', world: 'w10', example: '6 + 2 = ?', gen: G.add10, input: 'choice', choices: 3, visual: 'hint',
     title: { en: 'Adding up to 10', fi: 'Yhteenlasku 0–10' } },
-  { id: 'sub10', world: 'w10', example: '9 − 4', gen: G.sub10, input: 'choice', choices: 3, visual: 'hint',
+  { id: 'sub10', world: 'w10', example: '9 − 4 = ?', gen: G.sub10, input: 'choice', choices: 3, visual: 'hint',
     title: { en: 'Taking away within 10', fi: 'Vähennyslasku 0–10' } },
-  { id: 'mix10', world: 'w10', example: '7 − 3', gen: G.mix10, input: 'pad', choices: 4, visual: 'hint',
+  { id: 'mix10', world: 'w10', example: '7 − 3 = ?', gen: G.mix10, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Plus and minus within 10', fi: 'Plus ja miinus 0–10' } },
   { id: 'bonds10', world: 'w10', example: '6 + ? = 10', gen: G.bonds10, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Friends of 10', fi: 'Kymppiparit' } },
   { id: 'missing10', world: 'w10', example: '3 + ? = 8', gen: G.missing10, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Missing numbers within 10', fi: 'Puuttuva luku 0–10' } },
 
-  { id: 'doubles', world: 'w20', example: '6 + 6', gen: G.doubles, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'doubles', world: 'w20', example: '6 + 6 = ?', gen: G.doubles, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Doubles', fi: 'Tuplat' } },
-  { id: 'tenplus', world: 'w20', example: '10 + 4', gen: G.tenplus, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'tenplus', world: 'w20', example: '10 + 4 = ?', gen: G.tenplus, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Ten and some more', fi: 'Kymmenen ja lisää' } },
-  { id: 'add20', world: 'w20', example: '12 + 5', gen: G.add20, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'add20', world: 'w20', example: '12 + 5 = ?', gen: G.add20, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Adding within 20', fi: 'Yhteenlasku 10–20' } },
-  { id: 'sub20', world: 'w20', example: '17 − 4', gen: G.sub20, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'sub20', world: 'w20', example: '17 − 4 = ?', gen: G.sub20, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Taking away within 20', fi: 'Vähennyslasku 10–20' } },
-  { id: 'mix20a', world: 'w20', example: '15 + 3', gen: G.mix20a, input: 'pad', choices: 4, visual: 'hint',
+  { id: 'mix20a', world: 'w20', example: '15 + 3 = ?', gen: G.mix20a, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Plus and minus within 20', fi: 'Plus ja miinus 10–20' } },
 
-  { id: 'make10', world: 'bridge', example: '9 + 4', gen: G.make10, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'make10', world: 'bridge', example: '9 + 4 = ?', gen: G.make10, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Over ten with 9 and 8', fi: 'Kympin yli luvuilla 9 ja 8' } },
-  { id: 'addcross', world: 'bridge', example: '7 + 6', gen: G.addcross, input: 'choice', choices: 4, visual: 'hint',
+  { id: 'addcross', world: 'bridge', example: '7 + 6 = ?', gen: G.addcross, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Adding over ten', fi: 'Yhteenlasku kympin yli' } },
-  { id: 'subcross', world: 'bridge', example: '13 − 5', gen: G.subcross, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'subcross', world: 'bridge', example: '13 − 5 = ?', gen: G.subcross, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Taking away over ten', fi: 'Vähennyslasku kympin yli' } },
-  { id: 'mix20', world: 'bridge', example: '8 + 7', gen: G.mix20, input: 'pad', choices: 4, visual: 'hint',
+  { id: 'mix20', world: 'bridge', example: '8 + 7 = ?', gen: G.mix20, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Everything within 20', fi: 'Kaikki laskut 0–20' } },
   { id: 'missing20', world: 'bridge', example: '8 + ? = 14', gen: G.missing20, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Missing numbers within 20', fi: 'Puuttuva luku 0–20' } },
 
-  { id: 'tens', world: 'w100', example: '20 + 30', gen: G.tens, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'tens', world: 'w100', example: '20 + 30 = ?', gen: G.tens, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Whole tens', fi: 'Täydet kympit' } },
-  { id: 'tensones', world: 'w100', example: '30 + 4', gen: G.tensones, input: 'choice', choices: 4, visual: 'intro',
+  { id: 'tensones', world: 'w100', example: '30 + 4 = ?', gen: G.tensones, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Tens and ones', fi: 'Kympit ja ykköset' } },
-  { id: 'add100', world: 'w100', example: '23 + 4', gen: G.add100, input: 'choice', choices: 4, visual: 'hint',
+  { id: 'add100', world: 'w100', example: '23 + 4 = ?', gen: G.add100, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Adding ones to big numbers', fi: 'Ykkösten lisääminen' } },
-  { id: 'sub100', world: 'w100', example: '27 − 4', gen: G.sub100, input: 'choice', choices: 4, visual: 'hint',
+  { id: 'sub100', world: 'w100', example: '27 − 4 = ?', gen: G.sub100, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Taking ones from big numbers', fi: 'Ykkösten vähentäminen' } },
-  { id: 'tens100', world: 'w100', example: '34 + 20', gen: G.tens100, input: 'choice', choices: 4, visual: 'hint',
+  { id: 'tens100', world: 'w100', example: '34 + 20 = ?', gen: G.tens100, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Adding and taking tens', fi: 'Kymppien lisääminen ja vähentäminen' } },
-  { id: 'mix100', world: 'w100', example: '45 + 3', gen: G.mix100, input: 'pad', choices: 4, visual: 'hint',
+  { id: 'mix100', world: 'w100', example: '45 + 3 = ?', gen: G.mix100, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Everything within 100', fi: 'Kaikki laskut 0–100' } },
 ];
 // Inverse pairs use the same picture. Start with small, countable sets.
@@ -145,7 +149,7 @@ function groupedLevel(op, maxGroups, maxSize, example, fi, en) {
   const multiply = op === '*';
   const world = multiply ? 'groups' : 'share';
   return {
-    id: world + maxGroups, world, example, title: {fi,en},
+    id: world + maxGroups, world, example: example + ' = ?', title: {fi,en},
     input: 'choice', choices: maxGroups < 5 ? 3 : 4, visual: 'intro',
     gen() {
       const groups = R(2,maxGroups), size = R(1,maxSize);
@@ -156,8 +160,8 @@ function groupedLevel(op, maxGroups, maxSize, example, fi, en) {
 }
 
 WORLDS.push(
-  {id:'groups', icon:'🍒', range:'×', title:{fi:'Yhtä suuret ryhmät',en:'Equal groups'}},
-  {id:'share', icon:'🍊', range:'÷', title:{fi:'Jaetaan tasan',en:'Fair shares'}},
+  {id:'groups', icon:'🍒', about:{fi:'2–5 ryhmää',en:'2 to 5 groups'}, title:{fi:'Yhtä suuret ryhmät',en:'Equal groups'}},
+  {id:'share', icon:'🍊', about:{fi:'Jaetaan 2–5 osaan',en:'Into 2 to 5 shares'}, title:{fi:'Jaetaan tasan',en:'Fair shares'}},
 );
 LEVELS.push(
   groupedLevel('*',3,5,'2 × 3','Kaksi tai kolme ryhmää','Two or three groups'),

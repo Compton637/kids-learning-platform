@@ -3,7 +3,7 @@
 
 import { h, confetti, burstFrom } from '../core/dom.js';
 import { go } from '../core/app.js';
-import { bonusMeter, invitation } from './bonus.js';
+import { bonusMeter, invitation, gemReward } from './bonus.js';
 import { levelStars } from '../core/progress.js';
 import { t } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
@@ -44,6 +44,7 @@ export function resultScreen(root, p) {
       h('h1', { class: 'result-title' }, finishedAll ? t('pathDone') : t('levelDone')),
       h('div', { class: 'big-stars', 'aria-label': `${p.stars} / 3` }, stars),
       sticker,
+      gemReward(p),
       ticket || (!p.review && mod.id==='arithmetic' && bonusMeter()),
       h('div', { class: 'result-actions' },
         next && h('button', { class: ticket?'btn white':'btn big', onclick: () => { sfx.tap(); playNext(); } }, t('next'), ' ▶'),

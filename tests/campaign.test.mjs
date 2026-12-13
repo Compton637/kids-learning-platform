@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { DEVELOPMENT_OPEN_LEVELS, difficultyOptions, LEVELS_PER_BONUS } from '../js/core/config.js';
-import { isUnlocked, moduleStars } from '../js/core/progress.js';
+import { isUnlocked, moduleStars, stickerFor } from '../js/core/progress.js';
 import * as store from '../js/core/storage.js';
 import { course, getModule } from '../js/modules/index.js';
 import { arcadeParent } from '../js/screens/bonus.js';
@@ -67,4 +67,7 @@ store.importData(JSON.stringify(old));
 assert.equal(store.getSettings().gameDifficulty,'normal');
 assert.equal(store.getLevelProgress(mod.id,'add10').stars,2);
 assert.deepEqual(store.getCampaign(),{clears:0,pending:null});
+// Every level has its own sticker.
+const stickers=getModule('arithmetic').levels.map((_,i)=>stickerFor(i));
+assert.equal(new Set(stickers).size,stickers.length,'two levels share a sticker');
 console.log('Campaign bonuses, development access, release locks, migration and save checks passed.');

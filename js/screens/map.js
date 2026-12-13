@@ -68,8 +68,8 @@ export function mapScreen(root, { moduleId, category }) {
     if (!mod.levels.some(l=>l.world===world.id)) continue;
     body.append(h('div', { class: 'world-head' },
       h('span', { class: 'world-icon' }, world.icon),
-      h('span', { class: 'world-title' }, tl(world.title)),
-      h('span', { class: 'world-range' }, world.range)));
+      h('span', { class: 'world-title' }, tl(world.title),
+        world.about && h('small', { class: 'world-about' }, tl(world.about)))));
     mod.levels.forEach((level, index) => { if (level.world === world.id) body.append(stop(level, index)); });
   }
   if (now === -1) body.append(h('div', { class: 'map-finish' }, '🏆 ', t('pathDone')));
@@ -80,11 +80,12 @@ export function mapScreen(root, { moduleId, category }) {
       h('h1', { class: 'topbar-title' }, mod.icon, ' ', tl(mod.title)),
       h('span', { class: 'chip' }, `⭐ ${total.earned}`),
       h('button', { class: 'icon-btn', 'aria-label': t('stickers'), title: t('stickers'), onclick: () => { sfx.tap(); go('stickers', { from: 'map', moduleId: mod.id, category }); } }, '📒')),
-    h('main', { class: 'map' }, body),
-    reviewAvailable(mod) && h('button', {
-      class: 'btn review-btn',
-      onclick: () => { sfx.tap(); go('play', { moduleId: mod.id, category, review: true }); },
-    }, '🔁 ', t('tricky')));
+    h('main', { class: 'map' }, body));
+  // `root.append(false)` would print the word "false" under the map.
+  if (reviewAvailable(mod)) root.append(h('button', {
+    class: 'btn review-btn',
+    onclick: () => { sfx.tap(); go('play', { moduleId: mod.id, category, review: true }); },
+  }, '🔁 ', t('tricky')));
 
   // Draw the dotted trail through the middle of every level button.
   function drawTrail() {

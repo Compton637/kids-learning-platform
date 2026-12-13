@@ -144,7 +144,12 @@ function settingsCard() {
     row(t('roundLength'), select(s.roundLength, [[5, '5'], [8, '8'], [10, '10']],
       (v) => storage.setSetting('roundLength', Number(v)))),
     DEVELOPMENT_OPEN_LEVELS ? h('p',{class:'note'},t('openLevels')) :
-    row(t('unlockAll'), toggle(s.unlockAll, (on) => storage.setSetting('unlockAll', on))));
+    row(t('unlockAll'), toggle(s.unlockAll, (on) => storage.setSetting('unlockAll', on))),
+    // Lets a parent see the planes without collecting for a week.
+    row(t('testGems'), h('button', {
+      class: 'btn white small', type: 'button',
+      onclick: (e) => { storage.addGems(100); e.target.textContent = '💎 ' + storage.getWallet().gems; },
+    }, '💎 ', storage.getWallet().gems, ' + 100')));
 }
 
 // ---------- backup ----------

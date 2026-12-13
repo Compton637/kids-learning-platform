@@ -35,5 +35,10 @@ defineScreen('parent', parentScreen, toHome);
 // iOS Safari only applies :active (the pressed look of buttons) when a touch
 // listener exists somewhere on the page.
 document.addEventListener('touchstart', () => {}, { passive: true });
+// Older iPads ignore `touch-action` for a two-finger pinch. This is their own
+// event for it. The parent corner keeps its zoom.
+document.addEventListener('gesturestart', (e) => {
+  if (document.body.dataset.screen !== 'parent') e.preventDefault();
+});
 
 start('home');

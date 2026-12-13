@@ -27,10 +27,22 @@ export function moduleStars(mod) {
 }
 
 // The full subject index is stable even when the map shows a single category.
+// The themed sets share a few pictures (a crown is both a unicorn and a
+// princess sticker), so a slot whose picture is already taken by an earlier
+// level gets the next unused one instead. Earlier slots never change.
+const stickerSlots = [];
 export function stickerFor(index) {
   const sets = [...THEMES.map(theme=>theme.stickers), ['🦊','🐧','🐊','🦜','🐚','🗺️','🧭']];
-  const set = sets[index % sets.length];
-  return set[Math.floor(index / sets.length) % set.length];
+  const raw = i => { const set = sets[i % sets.length]; return set[Math.floor(i / sets.length) % set.length]; };
+  const all = sets.flat();
+  for (let i = stickerSlots.length; i <= index; i++) {
+    const taken = new Set(stickerSlots);
+    const later = new Set(Array.from({length:all.length}, (_, k) => raw(i + 1 + k)));
+    stickerSlots.push(taken.has(raw(i))
+      ? all.find(s => !taken.has(s) && !later.has(s)) || all.find(s => !taken.has(s)) || raw(i)
+      : raw(i));
+  }
+  return stickerSlots[index];
 }
 
 // A fact is "tricky" once it has needed more than one try or the picture, until

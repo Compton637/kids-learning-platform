@@ -134,6 +134,9 @@ check(practice.progress === 1 && !practice.answer(1).correct,'duplicate completi
 check(starsFor(8, 8) === 3 && starsFor(7, 8) === 3 && starsFor(6, 8) === 2 && starsFor(5, 8) === 2 && starsFor(4, 8) === 1 && starsFor(0, 8) === 1, 'star thresholds changed');
 check(new Set(arithmetic.levels.map((l) => l.id)).size === arithmetic.levels.length, 'level ids must be unique');
 check(arithmetic.levels.every((l) => arithmetic.worlds.some((w) => w.id === l.world)), 'every level needs a known world');
+// The map shows a world's subject in words and each level's example as a question.
+check(arithmetic.worlds.every((w) => w.about?.fi && w.about?.en), 'every world says what its sums share');
+check(arithmetic.levels.every((l) => /=/.test(l.example) && /\?/.test(l.example)), 'every example reads as a question');
 
 if (failures) { console.error(`\n${failures} check(s) failed`); process.exit(1); }
 console.log('\nAll arithmetic checks passed.');
