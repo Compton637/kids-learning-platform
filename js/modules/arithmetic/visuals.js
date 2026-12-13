@@ -1,14 +1,6 @@
-// Pictures of a fact. They are help, not the default: the play screen only
-// shows one when the child asks for it or has missed twice.
-//
-//   up to 20:  ten-frames (two rows of five).
-//              In a sum the first number is one solid block with its numeral on
-//              it, and only the second number is drawn as single counters. So the
-//              total cannot be found by counting everything: the child has to
-//              start from the first number and count on, or see how the
-//              counters fill the ten. Things taken away are red dashed outlines; the unknown
-//              part is grey dashed outlines.
-//   above 20:  base-ten blocks (rods of ten and single ones).
+// Use one unnumbered counter per unit in the ten-frames, with the
+// equation's colours for the two operands. Dashed counters mark an unknown
+// or a removal. Larger quantities use rods of ten and loose units.
 
 import { t } from '../../core/i18n.js';
 import { h } from '../../core/dom.js';
@@ -17,9 +9,9 @@ const many = (kind, count) => Array(Math.max(0, count)).fill(kind);
 
 function cellsFor(d) {
   if (d.op === '+') {
-    if (d.blank === 'b') return [...many('block', d.a), ...many('ghost', d.b)];
+    if (d.blank === 'b') return [...many('A', d.a), ...many('ghost', d.b)];
     if (d.blank === 'a') return [...many('ghost', d.a), ...many('B', d.b)];
-    return [...many('block', d.a), ...many('B', d.b)];
+    return [...many('A', d.a), ...many('B', d.b)];
   }
   // a − b = c: c counters stay, b are taken away
   if (d.blank === 'b') return [...many('A', d.c), ...many('ghost', d.b)];
@@ -57,17 +49,7 @@ function tenFrames(d) {
     const frame = h('div', { class: 'tf' });
     for (let i = 0; i < 10; i++) {
       const kind = part[i];
-      frame.append(kind === 'block'
-        ? h('div', { class: 'cell block' })
-        : h('div', { class: 'cell' }, kind && h('span', { class: `dot ${kind}` })));
-    }
-    // The numeral sits on the block: "10" on a full frame, "2" on the two cells beside it.
-    const blocks = part.filter((kind) => kind === 'block').length;
-    if (blocks) {
-      frame.append(h('span', {
-        class: 'block-label',
-        style: { width: `${Math.min(blocks, 5) * 20}%`, height: blocks === 10 ? '100%' : '50%' },
-      }, String(blocks)));
+      frame.append(h('div', { class: 'cell' }, kind && h('span', { class: `dot ${kind}` })));
     }
     wrap.append(frame);
   }

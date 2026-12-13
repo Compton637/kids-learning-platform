@@ -18,7 +18,7 @@ for(const c of flights) for(const index of [0,1,2]) {
   tick(r,1);
   assert.equal(r.d,0);
 
-  // The launch and retry buttons alone must never solve a flight.
+  // Repeated retries without steering must never solve a flight.
   for(let attempt=0;attempt<6;attempt++) {
     launch(r);
     untilStopped(r);
@@ -36,7 +36,11 @@ for(const c of flights) for(const index of [0,1,2]) {
   }
 
   const durations=difficultyOptions.map(d=>RANGE/speedOf(createFlight(c,index,d)));
-  assert.ok(durations[0]>durations[1] && durations[1]>durations[2] && durations[2]>24);
+  assert.equal(durations[0],5670/(c.speed*.78));
+  assert.equal(durations[1],(8100*.70)/(c.speed*1.28));
+  assert.equal(durations[2],5670/(c.speed*1.6));
+  assert.equal(speedOf(createFlight(c,index)),c.speed*1.28);
+  assert.ok(difficultyOptions[2].room<difficultyOptions[1].room);
   for(const difficulty of difficultyOptions) for(const keyboard of [true,false]) {
     const flight=createFlight(c,index,difficulty);
     assert.equal(assisted(flight),difficulty.id==='easy');

@@ -4,11 +4,54 @@
 
 import arithmetic from '../js/modules/arithmetic/index.js';
 import { parseKey, keyOf, formatFact } from '../js/modules/arithmetic/questions.js';
-import { bridgeSteps } from '../js/modules/arithmetic/visuals.js';
+import { bridgeSteps, renderVisual } from '../js/modules/arithmetic/visuals.js';
 import { buildQuestions, createRound, starsFor } from '../js/core/session.js';
 
 let failures = 0;
 const check = (ok, message) => { if (!ok) { failures += 1; console.error('FAIL', message); } };
+
+// Small DOM surface for testing the same visual tree that a child sees.
+class HintNode {
+  constructor() { this.children = []; this.style = {}; this.className = ''; }
+  append(...children) { this.children.push(...children); }
+  setAttribute(key, value) { this[key] = value; }
+  get text() { return this.children.map(c => c instanceof HintNode ? c.text : c).join(''); }
+  find(cls) {
+    return [ ...(this.className.split(' ').includes(cls) ? [this] : []),
+      ...this.children.flatMap(c => c instanceof HintNode ? c.find(cls) : []) ];
+  }
+}
+globalThis.Node = HintNode;
+globalThis.document = {createElement: () => new HintNode(), createTextNode: String};
+
+function checkHint(d, where) {
+  const visual = renderVisual(d);
+  const {a, b, c, op, blank} = d;
+  if (op === '*' || op === '/') {
+    const groups = visual.find('basket');
+    check(groups.length === (op === '*' ? a : b), where + ' wrong group count');
+    check(groups.every(g => !g.text && g.children.length === (op === '*' ? b : c)), where + ' wrong group contents');
+  } else if (Math.max(a, b, c) > 20) {
+    const units = visual.find('unit').length;
+    const removed = visual.find('gone').reduce((n, node) => n + node.find('unit').length, 0);
+    check(!/\d/.test(visual.text) && units - removed === c, where + ' wrong base-ten blocks');
+  } else {
+    const frames = visual.find('tf');
+    check(frames.length === (Math.max(a, c) > 10 ? 2 : 1), where + ' wrong frame count');
+    check(frames.every(f => !f.text && f.children.length === 10), where + ' labelled or incomplete frame');
+    const dots = visual.find('dot');
+    const first = op === '+' ? a : c;
+    check(dots.length === first + b, where + ' wrong counter total');
+    check(dots.every((dot, i) => {
+      const expected = i < first ? (op === '+' && blank === 'a' ? 'ghost' : 'A')
+        : blank === 'b' ? 'ghost' : op === '+' ? 'B' : 'gone';
+      return dot.className === 'dot ' + expected;
+    }), where + ' wrong counter colour or style');
+  }
+}
+for (const key of ['1+2|r','0+4|r','10+2|b','7+5|a','8+5|r','13-5|r','8-2|b','6-6|r','4*3|r','12/3|r']) {
+  checkHint(parseKey(key), key);
+}
 
 // What each level promises about its numbers: [largest number allowed, may the ones cross a ten?]
 const LIMITS = {
@@ -28,6 +71,7 @@ for (const level of arithmetic.levels) {
     const q = level.generate();
     const d = q.data;
     const where = `${level.id}: ${formatFact(q.key)}`;
+    if (!seen.has(q.key)) checkHint(d, where);
     seen.add(q.key);
     positions[q.choices.indexOf(q.answer)]++;
     const bridge = bridgeSteps(d);

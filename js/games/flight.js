@@ -2,7 +2,7 @@ import { difficultyFor } from '../core/config.js';
 
 // The renderer and simulation use the same world coordinates. Distances are
 // measured from the aircraft, so screen size never changes collision rules.
-export const HEIGHT = 520, PILOT_X = 198, RANGE = 8100, RUNWAY = RANGE + 310, GROUND = 424;
+export const HEIGHT = 520, PILOT_X = 198, RANGE = 5670, RUNWAY = RANGE + 310, GROUND = 424;
 export const legs = 3, seats = 2, maxRescues = legs*seats;
 
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
@@ -13,9 +13,9 @@ export const count = run => run.saved.filter(Boolean).length;
 // One centre line drives the tunnel, the optional guide and the placement of
 // the two floating islands. Each row has a different rhythm and rescue points.
 const routes=[
-  { bends:[540,1340,2080,2900,3680,4450,5260,6090,6810,7570], islands:[0,6] },
-  { bends:[510,1250,2050,2780,3630,4350,5190,5990,6760,7510], islands:[2,7] },
-  { bends:[480,1180,1890,2680,3520,4290,5110,5900,6680,7470], islands:[1,8] },
+  { bends:[540,1340,2080,2900,3680,4450,5260], islands:[0,4] },
+  { bends:[510,1250,2050,2780,3630,4350,5190], islands:[2,5] },
+  { bends:[480,1180,1890,2680,3520,4290,5110], islands:[1,5] },
 ];
 
 export function makeLeg(course, index, challenge=difficultyFor('normal')) {
@@ -131,7 +131,7 @@ function advance(run,dt,axis,emit) {
     run.elapsed=0;
     run.bumpX=run.d;
     run.bumpY=run.y;
-    run.rewind=Math.min(run.d,Math.max(345,speed*1.5));
+    run.rewind=Math.min(run.d,420,Math.max(345,speed*1.5));
     const back=run.d-run.rewind;
     // Never rewind inside a wall or an adjacent cloud.
     run.safeY=run.course.gap ? run.guideY(back) : 260;

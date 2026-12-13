@@ -23,7 +23,7 @@ for(const category of mod.categories) {
   assert.equal(moduleStars(view).earned,0);
 }
 assert.equal(store.getSettings().gameDifficulty,'normal');
-assert.deepEqual(difficultyOptions.map(d=>d.pairs),[5,6,8]);
+assert.deepEqual(difficultyOptions.map(d=>d.pairs),[5,8,10]);
 store.setSetting('gameDifficulty','hard');
 store.load();
 assert.equal(store.getSettings().gameDifficulty,'hard');

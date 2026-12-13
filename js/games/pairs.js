@@ -2,13 +2,16 @@ import { h } from '../core/dom.js';
 import { t, tl } from '../core/i18n.js';
 import { shuffle } from '../core/random.js';
 import { sfx } from '../core/audio.js';
-import { critterPortrait } from './art.js';
+import { critterPortrait, icons } from './art.js';
 import { cast, portrait } from '../adventure/cast.js';
 
 export function pairsGame({board,game,backBtn,ask,finish,challenge}) {
   const roster=[...cast,...[
     {fi:'Pupu',en:'Bunny'},{fi:'Karhu',en:'Bear'},{fi:'Kissa',en:'Kitten'}
-  ].map((title,kind)=>({title,kind}))].slice(0,challenge.pairs);
+  ].map((title,kind)=>({title,kind})),
+    {title:{fi:'Lentokone',en:'Plane'},icon:'plane'},
+    {title:{fi:'Tähti',en:'Star'},icon:'star'},
+  ].slice(0,challenge.pairs);
   const target=roster.length;
   const stops=[Math.ceil(target/3),Math.ceil(2*target/3)];
   const deck=shuffle([...roster,...roster]);
@@ -24,7 +27,8 @@ export function pairsGame({board,game,backBtn,ask,finish,challenge}) {
     if(waiting || first===i || cards[i].disabled) return;
     sfx.tap();
     cards[i].classList.add('open');
-    cards[i].innerHTML=deck[i].id ? portrait(deck[i].id) : critterPortrait(deck[i].kind);
+    const {id,icon,kind}=deck[i];
+    cards[i].innerHTML=id ? portrait(id) : icon ? icons(icon) : critterPortrait(kind);
     cards[i].setAttribute('aria-label',tl(deck[i].title));
     if(first===null) { first=i; return; }
     const a=first;

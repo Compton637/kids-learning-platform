@@ -12,6 +12,7 @@ const up=['ArrowUp','w','W'], down=['ArrowDown','s','S'];
 export function flightGame({board,game,challenge,ask,finish,backBtn}) {
   const quiet=stillMode();
   let run, scene, rescued=0, frame, last, timer, pointer=null, paused=false, bump;
+  let counting=false, countTimer;
   const keys=new Set();
   const leg=h('span',{class:'leg'});
   const tally=h('strong',{'aria-live':'polite'});
@@ -20,6 +21,7 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
     'aria-valuemin':'0','aria-valuemax':'100'},bar);
   const pauseBtn=h('button',{class:'icon-btn pause-btn',onclick:pause,'aria-label':label('Tauko','Pause')},'Ⅱ');
   const view=h('div',{class:'flight-view'});
+  const countdown=h('div',{class:'flight-countdown',hidden:true,'aria-live':'polite'});
   const message=h('strong',{'aria-live':'polite'});
   const action=h('button',{class:'btn launch',onclick:start});
   const instructions=label('Ohjaa vetämällä ylös ja alas tai nuolilla ↑ ↓','Drag up and down or use ↑ ↓');
@@ -35,7 +37,7 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
     guide.hidden=run.phase==='landing' || run.phase==='refuel' || run.phase==='finished';
     action.hidden=!button;
     action.textContent=button ? '▶  '+button : '';
-    pauseBtn.disabled=paused || run.phase!=='flying';
+    pauseBtn.disabled=paused || (!counting && run.phase!=='flying');
     view.classList.toggle('paused',paused);
   }
   function updateScore() {
@@ -54,11 +56,11 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
     scene?.dispose();
     run=createFlight(game,index,challenge);
     scene=mount(view,run,quiet);
+    view.append(countdown);
     leg.textContent=(index+1)+' / '+legs;
     updateScore();
     draw();
-    show(challenge.id==='easy' ? label('Seuraa pisteitä ja pelasta eläimet!','Follow the dots to rescue the animals!')
-      : label('Pelasta kaksi eläintä!','Rescue two animals!'),label('Lennä','Fly'));
+    start();
   }
   function clearInput() {
     keys.clear();
@@ -66,15 +68,42 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
   }
   function pause() {
     clearInput();
-    if(paused || run.phase!=='flying') return;
+    if(paused || (!counting && run.phase!=='flying')) return;
+    clearTimeout(countTimer);
+    counting=false;
+    countdown.hidden=true;
     paused=true;
     cancelAnimationFrame(frame);
     show(label('Tauko','Paused'),label('Jatka','Resume'));
   }
   function start() {
-    if(run.phase==='missed') prepare(run.index);
-    if(run.phase!=='ready' && !paused) return;
+    if(run.phase==='missed') return prepare(run.index);
+    if(counting || (run.phase!=='ready' && !paused)) return;
     paused=false;
+    // A fresh takeoff gets a countdown. A checkpoint resumes immediately.
+    if(run.phase!=='ready' || run.hits>0) return fly();
+    counting=true;
+    show(challenge.id==='easy' ? label('Seuraa pisteitä ja pelasta eläimet!','Follow the dots to rescue the animals!')
+      : label('Pelasta kaksi eläintä!','Rescue two animals!'));
+    if(document.hidden) return pause();
+    countdown.hidden=false;
+    let digit=3;
+    function next() {
+      if(!digit) {
+        counting=false;
+        countdown.hidden=true;
+        fly();
+        return;
+      }
+      countdown.textContent=String(digit--);
+      if(!quiet) countdown.animate([{transform:'scale(1.13)'},{transform:'scale(1)'}],
+        {duration:280,easing:'ease-out'});
+      sfx.tap();
+      countTimer=setTimeout(next,500);
+    }
+    next();
+  }
+  function fly() {
     launch(run);
     sfx.tap();
     show(game.gap ? label('Pysy tunnelissa. Pelasta eläimet!','Stay in the tunnel. Rescue the animals!')
@@ -142,12 +171,12 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
     if(up.includes(e.key) || down.includes(e.key)) {
       e.preventDefault();
       if(!e.repeat && (run.phase==='ready' || paused)) start();
-      if(run.phase==='flying' && !paused) keys.add(e.key);
+      if(counting || (run.phase==='flying' && !paused)) keys.add(e.key);
     } else if(e.key===' ' || e.key==='Enter') {
       if(e.target?.tagName==='BUTTON' && !e.target.hidden && !e.target.disabled) return;
       e.preventDefault();
       if(e.repeat) return;
-      if(run.phase==='flying' && !paused) pause();
+      if(counting || (run.phase==='flying' && !paused)) pause();
       else start();
     }
   }
@@ -163,6 +192,7 @@ export function flightGame({board,game,challenge,ask,finish,backBtn}) {
     document.removeEventListener('keyup',release);
     cancelAnimationFrame(frame);
     clearTimeout(timer);
+    clearTimeout(countTimer);
     scene.dispose();
   }};
 }

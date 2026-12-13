@@ -277,7 +277,6 @@ body[data-screen="home"] .twinkle { animation: twinkle 3s ease-in-out infinite a
   .play .choice {font-size:min(5.5dvh,3rem);}
   .play .choices {gap:.65rem;}
   .play .tf {grid-template-columns:repeat(5,3.5dvh);grid-template-rows:repeat(2,3.5dvh);}
-  .play .block-label {font-size:1.3rem;}
 }
 @media(max-width:680px) {
   .play { padding:.66rem .65rem 1rem; }
@@ -288,7 +287,6 @@ body[data-screen="home"] .twinkle { animation: twinkle 3s ease-in-out infinite a
   .cleared {font-size:.96rem;}
   .play-top .icon-btn { width:44px; height:44px; }
   .play .tf {grid-template-columns:repeat(5,7.2vw);grid-template-rows:repeat(2,7.2vw);}
-  .play .block-label {font-size:1.3rem;}
   .play .eq {font-size:9.55vw;}
   .play .choice {padding:.78rem .2rem;}
 }
@@ -335,12 +333,8 @@ body[data-screen="home"] .twinkle { animation: twinkle 3s ease-in-out infinite a
 
 /* ten-frames */
 .tenframes { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
-.tf { position: relative; display: grid; grid-template-columns: repeat(5, 2.9rem); grid-template-rows: repeat(2, 2.9rem); border: 0.16rem solid var(--ink-soft); border-radius: 0.6rem; overflow: hidden; background: #fff; }
+.tf { display: grid; grid-template-columns: repeat(5, 2.9rem); grid-template-rows: repeat(2, 2.9rem); border: 0.16rem solid var(--ink-soft); border-radius: 0.6rem; overflow: hidden; background: #fff; }
 .cell { display: flex; align-items: center; justify-content: center; border: 0.05rem solid rgba(90, 70, 120, 0.3); }
-/* the first number of a sum: one solid block with its numeral, not countable one by one */
-.cell.block { background: var(--a); border-color: transparent; border-width: 0;
-  background: color-mix(in srgb, var(--a) 72%, var(--ink)); }
-.block-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1; text-shadow: 0 0.08rem 0.1rem rgba(0, 0, 0, 0.25); pointer-events: none; }
 .dot { width: 74%; height: 74%; border-radius: 50%; position: relative; }
 .dot.A { background: var(--a); }
 .dot.B { background: var(--b); }

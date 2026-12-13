@@ -256,6 +256,7 @@ export function cover(game) {
 export function icons(key) {
   const s=stage();
   const shapes={
+    star:()=>s.compose(star(0,0,1.1),'-22 -22 44 44'),
     plane:()=>s.compose(aircraft(s),'-136 -58 217 104'),
     pet:()=>s.compose(critter(s,1),'-50 -92 98 97'),
     fuel:()=>s.compose(panel(-16,-19,23,37,4,'#22897b',dark)

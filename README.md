@@ -7,7 +7,7 @@ addition and subtraction. More subjects can be plugged in later.
 
 **Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
 
-**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) contains the campaign rewards and longer rescue flights. All 27 levels are open while the family tests the game. The [GitHub Pages site](https://compton637.github.io/kids-learning-platform/) can show an earlier release until the branch is merged. [Run this branch locally](#run-it-locally) to test these changes.
+**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) includes consistent picture hints, campaign rewards and shorter rescue flights with a takeoff countdown. All 27 levels are open while the family tests the game. The [GitHub Pages site](https://compton637.github.io/kids-learning-platform/) can show an earlier release until the branch is merged. [Run this branch locally](#run-it-locally) to test these changes.
 
 - Works with touch (iPad), mouse and keyboard.
 - Finnish by default, English available in the parent corner.
@@ -33,12 +33,11 @@ Maths questions are untimed. A wrong answer only means "try again",
 the picture appears by itself after two misses, the answer is shown after three, and
 finishing a round always earns at least one star.
 
-It also rewards thinking over counting. A question usually starts without a picture. Route stars
-count only the answers that were right the first time without opening the picture,
-and assisted facts are saved for review on the relevant paths. In the picture of a
-sum, the first number is one solid block with its numeral on it, so the total cannot
-be found by counting every counter: the child has to count on from the first number
-or see how the counters fill the ten.
+A question usually starts without a picture. Route stars reflect how often the
+child answers correctly on the first try without a hint. Assisted facts are saved
+for review. In addition hints up to 20, each unit has its own unnumbered dot.
+For 1 + 2 the child sees one dot in the first colour and two in the second.
+Dashed outlines show missing units. Red crosses show units taken away.
 
 The answer buttons stay in numerical order, but the correct number can occupy
 different positions.  The bulb
@@ -77,12 +76,14 @@ stars are saved separately from the maps.
 
 | Home setting | Flight time per leg | Flight help | Memory |
 | --- | --- | --- | --- |
-| Helppo / Easy | 41–51 s | Wider openings and a dotted guide | 5 pairs |
-| Normaali / Normal | 32–40 s | Standard route | 6 pairs |
-| Vaikea / Hard | 25–31 s | Faster and tighter | 8 pairs |
+| Helppo / Easy | 29–36 s | Wider openings and a dotted guide | 5 pairs |
+| Normaali / Normal | 17–22 s | Former Hard speed and openings | 8 pairs |
+| Vaikea / Hard | 14–18 s | 25% faster than Normal, tighter openings | 10 pairs |
 
-These are approximate times before landing, without collisions. Normal is the
-default. The browser remembers the setting for both campaign and direct play.
+These are approximate flying times before landing, without collisions. Normal is the
+default. The browser remembers your choice for both campaign and direct play.
+Each takeoff starts with a 1.5-second **3 → 2 → 1** countdown. You can already
+aim during the countdown. The plane starts moving and using fuel after “1”.
 
 - **Pilvipartio / Cloud patrol** has storm clouds with alternating openings.
 - **Kidekanjoni / Crystal canyon** has a winding tunnel.

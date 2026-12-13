@@ -176,6 +176,8 @@ These stars cannot unlock maths levels or advance the adventure cast.
   A short parabolic hop ends at the assigned seat even when the pilot moves.
 - `games/pilot.js` handles pointer capture, keyboard steering, the frame
   loop, pause on tab changes and the transition from landing to maths.
+  During 3 → 2 → 1 the simulation stays ready. Steering can set the initial
+  target. No frames advance until the third 500 ms interval has elapsed.
 - `games/pairs.js` locks the board while resolving pairs and at two maths
   stops. Both games release their timers and listeners on exit.
 
@@ -217,13 +219,11 @@ Patterns behind the table:
 - **New idea: choices and one worked example. Practice: number pad.** Choosing is
   easier than recalling, so levels that teach a new idea offer choices and show the
   picture on their first question. The mixed levels ask for recall.
-- **Pictures are help, and they resist counting.** Up to 20 the picture is a
-  ten-frame, which makes "how many more to ten" visible; this is what turns 8 + 5
-  into 10 + 3. In a sum the first number is a solid block labelled with its
-  numeral and only the second number is single counters, so the child counts on
-  from the first number and cannot count the total from one. Above 20 the picture
-  is base-ten blocks. The numbers have the same colours in the equation and in the
-  picture; red means taken away.
+- **One unit, one counter.** Addition and subtraction up to 20 use
+  ten-frames with unnumbered dots. Each known addend uses its equation
+  colour. Grey outlines mark missing parts and red crosses show removals.
+  Above 20, use rods of ten and loose units. Multiplication and division
+  use unnumbered dots in equal groups.
 - **Wrong choices** are the mistakes children make: off by one, the wrong sign, a
   number copied from the question, and for two-digit numbers a slip in the tens.
   Choose a feasible rank for the answer first, then fill positions on either
@@ -240,8 +240,8 @@ Patterns behind the table:
 - Maths uses large touch targets and untimed questions. Flights support dragging or arrow keys and pause when the tab loses focus.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
 - Rewards are for finishing and for improving, not for speed.
-- Counting every counter should never be the easy route: pictures are closed by
-  default, do not earn stars, and hide the first number inside a block.
+- Children can count picture hints one unit at a time. Track independent
+  first tries separately so parents can see when a fact becomes familiar.
 - The read-aloud button is off by default. It uses the device's text-to-speech
   voice, which can sound robotic; there are no recorded voices yet.
 - The parent corner is behind a multiplication question.
