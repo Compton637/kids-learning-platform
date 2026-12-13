@@ -12,6 +12,7 @@ const check = (ok, message) => { if (!ok) { failures += 1; console.error('FAIL',
 
 // What each level promises about its numbers: [largest number allowed, may the ones cross a ten?]
 const LIMITS = {
+  groups3:15,groups4:24,groups5:40,share3:15,share4:24,share5:40,
   add10: 10, sub10: 10, mix10: 10, bonds10: 10, missing10: 10,
   doubles: 20, tenplus: 20, add20: 20, sub20: 20, mix20a: 20,
   make10: 20, addcross: 20, subcross: 20, mix20: 20, missing20: 20,
@@ -31,14 +32,14 @@ for (const level of arithmetic.levels) {
     positions[q.choices.indexOf(q.answer)]++;
     const bridge = bridgeSteps(d);
     const crosses = (d.a < 10 && d.c > 10) || (d.a > 10 && d.c < 10);
-    const needsBridge = d.blank === 'r' && d.b < 10 && crosses && Math.max(d.a, d.c) <= 20;
+    const needsBridge = ['+','-'].includes(d.op) && d.blank === 'r' && d.b < 10 && crosses && Math.max(d.a, d.c) <= 20;
     check(!!bridge === needsBridge, where + ' incorrect hint type');
     if (bridge) {
       check(d.a + bridge[0] === 10 && 10 + bridge[1] === d.c, where + ' wrong steps via ten');
       check(Math.abs(bridge[0]) + Math.abs(bridge[1]) === d.b, where + ' jumps change direction');
     }
 
-    check(d.op === '+' ? d.a + d.b === d.c : d.a - d.b === d.c, `${where} arithmetic is wrong`);
+    check(({'+':d.a+d.b, '-':d.a-d.b, '*':d.a*d.b, '/':d.a/d.b})[d.op] === d.c, `${where} arithmetic is wrong`);
     check([d.a, d.b, d.c].every((n) => Number.isInteger(n) && n >= 0), `${where} has a negative or non-integer number`);
     check(Math.max(d.a, d.b, d.c) <= LIMITS[level.id], `${where} goes above ${LIMITS[level.id]}`);
     check(q.answer === (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : d.b), `${where} answer does not match the blank`);
@@ -75,7 +76,7 @@ for (const level of arithmetic.levels) {
   console.log(`${level.id.padEnd(10)} ${String(seen.size).padStart(4)} different questions, e.g. ${[...seen].slice(0, 4).map(formatFact).join('   ')}`);
 }
 
-// A retry can refresh the choices. Help and instant recall stay distinct.
+// Help and instant recall stay distinct, with a fixed number of stops.
 const practice = createRound('test', [
   { key: 'first', answer: 4, choices: [3,4,5], repeatChoices: () => [4,5,6] },
   { key: 'second', answer: 2 },
@@ -83,9 +84,8 @@ const practice = createRound('test', [
 ]);
 check(!practice.answer(4, true).unaided, 'help was counted as independent recall');
 practice.answer(2);
-practice.answer(1);
-check(practice.current.key === 'first' && practice.current.choices.join() === '4,5,6', 'retry choices not refreshed');
-check(practice.answer(4).done && practice.result().unaided === 2, 'repeat changed scoring');
+check(practice.answer(1).done && practice.result().unaided === 2, 'assisted answers moved the finish line');
+check(practice.progress === 1 && !practice.answer(1).correct,'duplicate completion');
 
 check(starsFor(8, 8) === 3 && starsFor(7, 8) === 3 && starsFor(6, 8) === 2 && starsFor(5, 8) === 2 && starsFor(4, 8) === 1 && starsFor(0, 8) === 1, 'star thresholds changed');
 check(new Set(arithmetic.levels.map((l) => l.id)).size === arithmetic.levels.length, 'level ids must be unique');

@@ -3,7 +3,7 @@
 
 import { randInt, shuffle } from '../../core/random.js';
 
-const SIGN = { '+': '+', '-': '−' }; // show a real minus sign
+const SIGN = { '+': '+', '-': '−', '*': '×', '/': '÷' }; // show a real minus sign
 
 export const answerOf = (d) => (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : d.b);
 
@@ -11,10 +11,15 @@ export const answerOf = (d) => (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : 
 export const keyOf = (d) => `${d.a}${d.op}${d.b}|${d.blank}`;
 
 export function parseKey(key) {
-  const m = /^(\d+)([+-])(\d+)\|([abr])$/.exec(key);
+  const m = /^(\d+)([+*\/-])(\d+)\|([abr])$/.exec(key);
   if (!m) return null;
   const a = Number(m[1]); const b = Number(m[3]); const op = m[2];
-  return { a, b, op, c: op === '+' ? a + b : a - b, blank: m[4] };
+  const c = { '+':a+b, '-':a-b, '*':a*b, '/':a/b }[op];
+  if (op === '*' || op === '/') {
+    const groups = op === '*' ? a : b, size = op === '*' ? b : c;
+    if (m[4] !== 'r' || groups < 2 || groups > 5 || !Number.isInteger(size) || size < 1 || size > 8) return null;
+  }
+  return { a, b, op, c, blank:m[4] };
 }
 
 function tokens(d) {
@@ -55,7 +60,7 @@ export function makeChoices(d, count = 4) {
   const below = Math.floor(answer / step);
   const above = Math.floor((limit - answer) / step);
   const left = randInt(Math.max(0, count - 1 - above), Math.min(count - 1, below));
-  const otherSign = d.op === '+' ? Math.abs(d.a - d.b) : d.a + d.b;
+  const otherSign = d.op === '+' ? Math.abs(d.a - d.b) : d.op === '/' ? d.b : d.a + d.b;
   const slips = [otherSign, d.a, d.b, d.c, swapDigits(answer)];
   if (top > 20 && !wholeTens) slips.push(answer - 10, answer + 10);
 
@@ -82,7 +87,6 @@ export function makeQuestion(d, level) {
     tokens: tokens(d),
     input: level.input || 'choice',
     choices: makeChoices(d, level.choices || 4),
-    repeatChoices: () => makeChoices(d, level.choices || 4),
     maxLength: 3,
     visual: level.visual || 'hint',
     data: d,
@@ -95,7 +99,7 @@ export function makeQuestion(d, level) {
  */
 export function speech(d, lang) {
   const fi = lang === 'fi';
-  const op = d.op === '+' ? 'plus' : fi ? 'miinus' : 'minus';
+  const op = { '+':'plus', '-':fi?'miinus':'minus', '*':fi?'kertaa':'times', '/':fi?'jaettuna luvulla':'divided by' }[d.op];
   if (d.blank === 'r') return fi ? `Paljonko on ${d.a} ${op} ${d.b}?` : `What is ${d.a} ${op} ${d.b}?`;
   const left = d.blank === 'a'
     ? `${fi ? 'Jotain' : 'Something'} ${op} ${d.b}`

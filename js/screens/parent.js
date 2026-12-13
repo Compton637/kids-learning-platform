@@ -5,7 +5,6 @@ import { h } from '../core/dom.js';
 import { randInt } from '../core/random.js';
 import { go, refresh } from '../core/app.js';
 import { t, tl, LANGS, getLang, setLang, speechLang } from '../core/i18n.js';
-import { THEMES, applyTheme } from '../core/themes.js';
 import * as storage from '../core/storage.js';
 import { setSoundEnabled, speak, canSpeak } from '../core/audio.js';
 import { levelStars, trickyKeys } from '../core/progress.js';
@@ -129,10 +128,6 @@ function settingsCard() {
       setLang(v);
       refresh();
     })),
-    row(t('theme'), select(s.theme, THEMES.map((th) => [th.id, `${th.mascot} ${tl(th.name)}`]), (v) => {
-      storage.setSetting('theme', v);
-      applyTheme(v);
-    })),
     row(t('sounds'), toggle(s.sound, (on) => { storage.setSetting('sound', on); setSoundEnabled(on); })),
     row(t('celebrations'), toggle(s.celebrations, on => storage.setSetting('celebrations', on)), t('celebrationNote')),
     h('button', { class: 'btn white', onclick: () => go('tricks', { preview: true }) }, '🎬 ', t('previewTricks')),
@@ -206,7 +201,6 @@ function dataCard() {
             storage.importData(area.value);
             const s = storage.getSettings();
             setLang(s.lang);
-            applyTheme(s.theme);
             setSoundEnabled(s.sound);
             refresh();
           } catch {

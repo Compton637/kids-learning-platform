@@ -8,8 +8,8 @@ const freshState = () => ({
   version: 1,
   settings: {
     lang: 'fi',          // 'fi' | 'en' (see js/core/i18n.js)
-    theme: 'unicorn',
-    celebrations: true, // show the active character after correct answers and rounds
+    journey: 0,       // rotate the cast even across reloads
+    celebrations: true, // animate travel between stops
     sound: true,         // sound effects
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
@@ -34,10 +34,9 @@ function merge(saved) {
   const base = freshState();
   if (!saved || typeof saved !== 'object') return base;
   const settings = { ...base.settings, ...(saved.settings || {}) };
-  // Migrate old device settings and imported backups without touching scores.
-  if (settings.theme === 'ocean') settings.theme = 'princess';
-  if (settings.theme === 'space') settings.theme = 'robot';
-  if (!['unicorn','princess','robot'].includes(settings.theme)) settings.theme = 'unicorn';
+  delete settings.theme;
+  if (!Number.isSafeInteger(settings.journey) || settings.journey < 0) settings.journey = 0;
+  if (![5,8,10].includes(settings.roundLength)) settings.roundLength = 8;
   return {
     version: 1,
     settings,

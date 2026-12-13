@@ -1,16 +1,14 @@
-// Home: the mascot, one big card per subject, theme picker, sticker book,
-// sound switch and the (gated) parent corner.
-
-import { h, burstFrom } from '../core/dom.js';
-import { go, refresh } from '../core/app.js';
+import { h } from '../core/dom.js';
+import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
-import { THEMES, getTheme, applyTheme } from '../core/themes.js';
+import { applyTheme } from '../core/themes.js';
+import { cast } from '../adventure/cast.js';
 import { getSettings, setSetting } from '../core/storage.js';
 import { sfx, setSoundEnabled } from '../core/audio.js';
 import { moduleStars } from '../core/progress.js';
 import { collection } from '../rewards/catalog.js';
 import { companion } from '../rewards/player.js';
-import { modules } from '../modules/index.js';
+import { modules, course } from '../modules/index.js';
 
 import { star, path, line, oval, glint, turn, group, repeat } from '../rewards/stage.js';
 
@@ -36,47 +34,24 @@ function icon(key) {
 
 export function homeScreen(root) {
   const settings = getSettings();
-  const theme = getTheme();
-
+  // Rotate the backdrop too. The full team is always visible.
+  applyTheme(['unicorn','princess','robot'][settings.journey%3]);
   const growth = collection(modules).growth;
-  const mascot = h('button', {
-    class: 'hero-mascot',
-    'aria-label': tl(theme.name) + ' ✨',
-    onclick: () => {
-      sfx.correct();
-      mascot.classList.remove('spin');
-      void mascot.offsetWidth; // restart the animation
-      mascot.classList.add('spin');
-      burstFrom(mascot, theme.sparkles, 14);
-    },
-  }, companion(growth));
+  const crew = h('div',{class:'crew','aria-hidden':'true'},
+    ...[4,3,0,1,2].map(i=>companion({...growth,friend:false},cast[i].id)));
 
-  const subjectCard = (mod) => {
-    const stars = moduleStars(mod);
-    return h('button', {
-      class: 'subject',
-      onclick: () => { sfx.tap(); go('map', { moduleId: mod.id }); },
-    },
-      h('span', { class: 'subject-go' }, icon('play')),
-      h('span', { class: 'subject-text' },
-        h('span', { class: 'subject-title' }, tl(mod.title)),
-        h('span', { class: 'subject-stars' }, icon('star'), `${stars.earned} / ${stars.max}`)));
-  };
-
-  const themeButton = (th) => h('button', {
-    class: `theme-chip${th.id === theme.id ? ' on' : ''}`,
-    'aria-label': tl(th.name),
-    'aria-pressed': String(th.id === theme.id),
-    title: tl(th.name),
-    onclick: () => {
-      setSetting('theme', th.id);
-      applyTheme(th.id);
-      sfx.tap();
-      refresh();
-      root.querySelector?.('.theme-chip.on')?.focus({preventScroll:true});
-    },
-  }, companion({},th.id), h('span',{ class:'theme-label' },tl(th.name)),
-    th.id === theme.id && h('span',{class:'selected-mark'},icon('check')));
+  function paths(subject) {
+    return (subject.categories || [null]).map(category=>{
+      const mod = course(subject,category?.id);
+      const stars = moduleStars(mod);
+      return h('button', {class:'operation '+(category?.id || ''),
+        onclick:()=>{sfx.tap(); go('map',{moduleId:subject.id,category:category?.id});}},
+        h('span',{class:'op-symbol'},mod.icon),
+        h('span',{class:'op-text'},tl(mod.title),
+          h('span',{class:'op-stars'},icon('star'),stars.earned+' / '+stars.max)),
+        icon('play'));
+    });
+  }
 
   const soundBtn = h('button', {
     class: 'icon-btn',
@@ -100,9 +75,8 @@ export function homeScreen(root) {
     h('header', { class: 'home-head' },
       h('h1', { class: 'title' }, icon('shine'), t('appName'), icon('shine')),
       settings.childName && h('p', { class: 'hello' }, t('hello', { name: settings.childName }))),
-    mascot,
-    h('div', { class: 'subjects' }, modules.map(subjectCard)),
-    h('div', { class: 'theme-row', role: 'group', 'aria-label': t('theme') }, THEMES.map(themeButton)),
+    crew,
+    h('div',{class:'operations'},modules.flatMap(paths)),
     h('footer', { class: 'home-tools' },
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, icon('sticker'), t('stickers')),
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, icon('book'), t('trickBook')))));

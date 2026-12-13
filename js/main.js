@@ -4,7 +4,6 @@
 import { defineScreen, start } from './core/app.js';
 import * as storage from './core/storage.js';
 import { setLang } from './core/i18n.js';
-import { applyTheme } from './core/themes.js';
 import { setSoundEnabled } from './core/audio.js';
 import { homeScreen } from './screens/home.js';
 import { mapScreen } from './screens/map.js';
@@ -16,12 +15,11 @@ import { parentScreen } from './screens/parent.js';
 
 const { settings } = storage.load();
 setLang(settings.lang);
-applyTheme(settings.theme);
 setSoundEnabled(settings.sound);
 
 // The third argument says which screen is "up" from here (used by browser Back).
 const toHome = () => ['home', {}];
-const toMap = (p) => ['map', { moduleId: p.moduleId }];
+const toMap = (p) => ['map', { moduleId: p.moduleId, category:p.category }];
 defineScreen('home', homeScreen);
 defineScreen('map', mapScreen, toHome);
 defineScreen('play', playScreen, toMap);

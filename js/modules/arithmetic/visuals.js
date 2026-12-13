@@ -10,6 +10,7 @@
 //              part is grey dashed outlines.
 //   above 20:  base-ten blocks (rods of ten and single ones).
 
+import { t } from '../../core/i18n.js';
 import { h } from '../../core/dom.js';
 
 const many = (kind, count) => Array(Math.max(0, count)).fill(kind);
@@ -104,5 +105,13 @@ function blocks(d) {
 }
 
 export function renderVisual(d) {
+  if (d.op === '*' || d.op === '/') {
+    const divide = d.op === '/';
+    const groups = divide ? d.b : d.a, size = divide ? d.c : d.b;
+    return h('div', { class: 'equal-groups' }, h('strong',null,t(divide?'shareHint':'groupsHint')),Array.from({length:groups}, (_,i) =>
+      h('span', { class: 'basket' + (divide && i===0 ? ' count-this' : ''),
+        style:{gridTemplateColumns:'repeat('+Math.min(2,size)+',1fr)'} },
+        Array.from({length:size}, () => h('i')))));
+  }
   return Math.max(d.a, d.b, d.c) > 20 ? blocks(d) : tenFrames(d);
 }

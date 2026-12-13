@@ -12,7 +12,7 @@
 
 ```
 main.js
-  loads saved state, applies language and theme, registers screens
+  loads saved state, applies language, registers screens
 
 core/app.js            go('map', { moduleId })  ->  calls the screen function
 screens/*.js           build DOM for one screen, return a cleanup function
@@ -68,7 +68,6 @@ This is all the play screen needs, and it is not specific to arithmetic:
   ],
   input: 'choice',         // 'choice' = tap an answer, 'pad' = type digits
   choices: [11, 12, 13, 14],   // values, or { value, label } objects for non-numbers
-  repeatChoices: () => [13, 14, 15, 16], // optional fresh alternatives for the same answer on a retry
   maxLength: 3,            // most digits the pad accepts
   visual: 'intro',         // 'intro' = show the picture once as a worked example on a new level;
                            // 'hint' = never by itself. Either way the lightbulb opens it.
@@ -91,15 +90,14 @@ different kind of interaction (dragging, tracing) would need a new input type in
   that has not been finished yet shows its picture.
 - A wrong answer is never punished: the choice fades and the child tries again.
 - An answer is "unaided" when it is right on the first try with the picture closed.
-- A question that was not unaided returns once, three questions later
-  (at most 3 such repeats per round).
+- Each correct answer clears exactly one maths obstacle. Assisted facts are saved for review.
 - Stars count unaided answers among the original questions:
   85 % or more gives 3, 60 % or more gives 2, anything else gives 1.
   So counting counters gets a child through a level, but three stars need thinking.
 - Finishing a level unlocks the next one, whatever the stars.
 - A fact becomes "tricky" when it was not unaided, and stops being tricky after two
   unaided answers in a row. Three or more tricky facts make a "tricky ones" button
-  appear on the map; that round mixes them with questions from the last levels played.
+  appear on that path. Reviews include only operations from the selected path.
 
 ## Saved data (`core/storage.js`)
 
@@ -108,7 +106,7 @@ One JSON object in `localStorage` under `starTrail.v1`:
 ```js
 {
   version: 1,
-  settings: { lang, theme, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
+  settings: { lang, journey, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
   rewards: ['bow', 'catch'], // shared scene IDs, most recent last
   progress: {
     arithmetic: {
@@ -124,18 +122,20 @@ If `localStorage` is unavailable the game runs without saving. The parent corner
 can export this object as text and import it on another device. Level ids and
 module ids are the keys, so renaming one loses its progress; adding levels is safe.
 
-## Themes and progress
+## Adventures and progress
 
-The home picker changes only `settings.theme`. Older saves and imports map
-`ocean` to `princess` and `space` to `robot`. An unknown ID defaults to `unicorn`.
-The module, level and fact IDs stay the same. The map can override a world's
-display name and icon while retaining its range and level order. Each theme
-supplies a sticker for the same completed level.
+`course()` projects a module into an ordered path. Its stable module ID and
+level IDs still address the same save. The first level on each path is open.
+Paths are optional for other modules. The original flat list determines the
+parent report and sticker slots, while path order controls the map and Next.
 
-`rewards/catalog.js` chooses a shared scene ID. The book, round player and
-parent preview resolve that ID to the selected character, scenery and title.
-Stories come from world completion. Neither replay nor switching characters
-updates the discovery order.
+The saved journey counter rotates the five travellers on entering play.
+Loading or importing an old save discards the obsolete theme preference.
+`adventure/route.js` plans one obstacle per question and inserts optional
+star hops and matching bridges. Mini-games have no access to scoring.
+A route saves on the last correct answer before the landing finishes.
+The optional trick book renders all three variations of each discovered
+scene. Nothing plays automatically from the book.
 
 ## The arithmetic curriculum (`modules/arithmetic/levels.js`)
 
@@ -166,7 +166,9 @@ bonds to cross ten, then extend the same ideas to tens and ones.
 | 18 | add100 | 23 + 4 | ones onto a two-digit number | choices | no |
 | 19 | sub100 | 27 − 4 | ones off a two-digit number | choices | no |
 | 20 | tens100 | 34 + 20 | tens on and off a two-digit number | choices | no |
-| 21 | mix100 | 45 + 3 | everything so far | number pad | no |
+| 21 | mix100 | 45 + 3 | mixed addition and subtraction | number pad | no |
+| 22–24 | groups3, groups4, groups5 | 2 × 3 | count every dot in equal groups | choices | yes |
+| 25–27 | share3, share4, share5 | 6 ÷ 2 | count one equal share | choices | yes |
 
 Patterns behind the table:
 
@@ -207,6 +209,5 @@ Patterns behind the table:
 - Progress lives in one browser. There is no sync between devices, only export/import.
 - No offline support yet (a service worker would add it).
 - Not tested on old browsers; it needs a browser from about 2022 or later.
-- Ideas: regrouping within 100, a number-line picture, multiplication as repeated
-  addition, telling the time, a reading subject, recorded Finnish voice clips,
-  a daily "three rounds" goal, more sticker rewards, more themes.
+- Ideas: regrouping within 100, a number-line picture, telling the time, a reading subject, recorded Finnish voice clips,
+  a daily "three rounds" goal, more sticker rewards, more routes.

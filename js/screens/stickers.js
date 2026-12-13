@@ -1,6 +1,6 @@
 // The sticker book: one sticker per finished level, a golden frame for three
 // stars. Stickers not yet earned show as shadows, so there is something to
-// look forward to. Each theme has its own set.
+// look forward to. All characters share the book.
 
 import { h, burstFrom } from '../core/dom.js';
 import { go } from '../core/app.js';
@@ -10,9 +10,9 @@ import { sfx } from '../core/audio.js';
 import { levelStars, stickerFor } from '../core/progress.js';
 import { modules } from '../modules/index.js';
 
-export function stickersScreen(root, { from, moduleId }) {
+export function stickersScreen(root, { from, moduleId, category }) {
   const theme = getTheme();
-  const back = () => go(from === 'map' ? 'map' : 'home', { moduleId });
+  const back = () => go(from === 'map' ? 'map' : 'home', { moduleId, category });
 
   const page = (mod) => {
     const earned = mod.levels.filter((level) => levelStars(mod, level) > 0).length;

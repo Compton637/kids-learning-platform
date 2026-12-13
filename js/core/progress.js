@@ -2,7 +2,7 @@
 // stars, which sticker, which facts are tricky.
 
 import { getSettings, getLevelProgress, getModuleProgress } from './storage.js';
-import { getTheme } from './themes.js';
+import { THEMES } from './themes.js';
 import { shuffle, pick } from './random.js';
 import { buildQuestions } from './session.js';
 
@@ -10,7 +10,7 @@ export const levelStars = (mod, level) => getLevelProgress(mod.id, level.id)?.st
 
 /** A level opens when the one before it has been finished once. */
 export function isUnlocked(mod, index) {
-  if (index === 0 || getSettings().unlockAll) return true;
+  if (index === 0 || levelStars(mod,mod.levels[index]) || getSettings().unlockAll) return true;
   return levelStars(mod, mod.levels[index - 1]) > 0;
 }
 
@@ -24,10 +24,11 @@ export function moduleStars(mod) {
   return { earned, max: mod.levels.length * 3 };
 }
 
-/** The sticker for level N comes from the current theme, so each theme has its own set. */
+// The full subject index is stable even when the map shows a single category.
 export function stickerFor(index) {
-  const stickers = getTheme().stickers;
-  return stickers[index % stickers.length];
+  const sets = [...THEMES.map(theme=>theme.stickers), ['🦊','🐧','🐊','🦜','🐚','🗺️','🧭']];
+  const set = sets[index % sets.length];
+  return set[Math.floor(index / sets.length) % set.length];
 }
 
 // A fact is "tricky" once it has needed more than one try or the picture, until
@@ -41,21 +42,28 @@ export function trickyKeys(moduleId) {
 
 export const REVIEW_MIN = 3;
 
+function courseKeys(mod) {
+  return trickyKeys(mod.id).filter(key => !mod.category || mod.matchesCategory(key,mod.category));
+}
+
 export function reviewAvailable(mod) {
-  return typeof mod.questionFromKey === 'function' && trickyKeys(mod.id).length >= REVIEW_MIN;
+  return typeof mod.questionFromKey === 'function' && courseKeys(mod).length >= REVIEW_MIN;
 }
 
 /** A round made of tricky facts, topped up from levels already played. */
 export function buildReviewQuestions(mod, length) {
-  const questions = shuffle(trickyKeys(mod.id)).slice(0, length)
+  const questions = shuffle(courseKeys(mod)).slice(0, length)
     .map((key) => mod.questionFromKey(key)).filter(Boolean);
   const played = mod.levels.filter((level) => levelStars(mod, level) > 0);
-  if (questions.length < length && played.length) {
-    const seen = new Set(questions.map((q) => q.key));
-    for (let guard = 0; questions.length < length && guard < 200; guard++) {
-      const q = buildQuestions(pick(played.slice(-3)), 1)[0];
-      if (!seen.has(q.key)) { seen.add(q.key); questions.push(q); }
+  // Even with only a few tricky facts available, each route has a fixed length.
+  const source = played.length ? played.slice(-3) : [mod.levels[0]];
+  if (questions.length < length) {
+    const pool = buildQuestions(pick(source),length);
+    for(const q of pool) {
+      if(questions.length===length) break;
+      if(!questions.some(other=>other.key===q.key)) questions.push(q);
     }
+    while(questions.length<length) questions.push(pick(source).generate());
   }
   return shuffle(questions);
 }

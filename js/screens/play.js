@@ -13,23 +13,26 @@
 //   or type the number and press Enter (Backspace deletes, Escape leaves)
 
 import { h, burstFrom } from '../core/dom.js';
-import { pick } from '../core/random.js';
+import { pick, shuffle } from '../core/random.js';
 import { go } from '../core/app.js';
-import { t, getLang, speechLang } from '../core/i18n.js';
+import { t, tl, getLang, speechLang } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { getSettings, getLevelProgress, recordRound } from '../core/storage.js';
 import { sfx, speak, canSpeak, stopSpeaking } from '../core/audio.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
-import { celebrate, companion, stillMode } from '../rewards/player.js';
+import { stillMode } from '../rewards/player.js';
 import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
-import { getModule, modules } from '../modules/index.js';
+import { depart, cast, portrait } from '../adventure/cast.js';
+import { plan, routeScene, destination } from '../adventure/route.js';
+import { getModule, modules, course } from '../modules/index.js';
 
 const STILL_DELAY = 1150;  // leave the solved equation up when motion is off
 const NUDGE_AFTER = 12000; // ms of hesitation before the lightbulb starts to wiggle
 
-export function playScreen(root, { moduleId, levelId, review }) {
-  const mod = getModule(moduleId);
+export function playScreen(root, { moduleId, levelId, category, review }) {
+  const subject = getModule(moduleId);
+  const mod = course(subject,category);
   const level = review ? null : mod.levels.find((l) => l.id === levelId) || mod.levels[0];
   const settings = getSettings();
   const theme = getTheme();
@@ -40,12 +43,14 @@ export function playScreen(root, { moduleId, levelId, review }) {
   const { growth } = collection(modules);
   const animated = settings.celebrations && !stillMode();
   const surpriseAt = Math.max(2, Math.ceil(questions.length / 2));
-  let stopTrick;
+  const hero = depart();
+  const segments = plan(hero,questions.length,review ? 0 : mod.levels.indexOf(level));
+  let step = 0, stopTravel, hopping = false, matching = false;
 
   let q = null;          // current question
   let mode = 'choice';   // 'choice' | 'pad' for the current question
   let typed = '';        // digits typed so far
-  let busy = false;      // true while celebrating a right answer
+  let busy = false;      // lock input while moving or resolving a pair
   let ghost = false;     // true once the answer is being shown as a model to copy
   let helped = false;    // true once the picture was opened as help for this question
   let asked = 0;         // questions shown so far
@@ -55,14 +60,25 @@ export function playScreen(root, { moduleId, levelId, review }) {
   const firstVisit = !review && !getLevelProgress(mod.id, level.id);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-  const quit = () => go('map', { moduleId: mod.id });
+  const quit = () => go('map', { moduleId: mod.id, category });
 
   // ---------- skeleton ----------
-  const fill = h('div', { class: 'track-fill' });
-  const runner = h('span', { class: 'track-mascot' },
-    companion({ ...growth, friend: false }));
-  const track = h('div', { class: 'track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' },
-    fill, runner, h('span', { class: 'track-goal' }, theme.goal));
+  const landscape = h('div',{class:'landscape','aria-hidden':'true'});
+  const counter = h('span',{class:'cleared'});
+  const dots = questions.map(()=>h('i'));
+  const track = h('div',{class:'checkpoints',role:'progressbar','aria-label':t('steps'),
+    'aria-valuemin':'0','aria-valuemax':String(questions.length)},...dots);
+  const jumpButton = h('button',{class:'jump-target','aria-label':t('hop'),hidden:true,
+    onclick:()=>hop()}, '★');
+  const courseView = h('div',{class:'course-view'},landscape,jumpButton);
+  const skip = h('button',{class:'btn white small', onclick:()=>{
+    if(!hopping || busy) return;
+    while(['hop','match'].includes(segments[step])) step++;
+    arrive();
+  }},t('skipHops'));
+  const task = h('strong',{'aria-live':'polite'});
+  const cards = h('div',{class:'pairs'});
+  const instructions = h('div',{class:'jump-instructions',hidden:true},task,cards,skip);
   const hintBtn = h('button', {
     class: 'icon-btn hint-btn', 'aria-label': t('hint'), title: t('hint'),
     onclick: () => { if (!busy) { sfx.tap(); showVisual(true); } },
@@ -77,18 +93,108 @@ export function playScreen(root, { moduleId, levelId, review }) {
   const stage = h('section', { class: 'stage' }, bubble, eq, visual);
   const answers = h('section', { class: 'answers' });
 
-  root.append(h('main', { class: 'play' },
+  const prompt = h('div', { class: 'play-main' }, stage, answers);
+  root.append(h('main', { class: 'play',style:{'--route':hero.color} },
     h('header', { class: 'play-top' },
       h('button', { class: 'icon-btn quiet', 'aria-label': t('close'), title: t('close'), onclick: quit }, '✕'),
-      track, hintBtn, listenBtn),
-    h('div', { class: 'play-main' }, stage, answers)));
+      h('h1',{class:'route-title'},tl(hero.title)),track,counter,hintBtn,listenBtn),
+    courseView, instructions, prompt));
 
-  // ---------- drawing ----------
+  // The camera follows the same route during both maths and hands-on sections.
   function updateTrack() {
-    const pct = Math.round(round.progress * 100);
-    fill.style.width = `${pct}%`;
-    runner.style.left = `${pct}%`;
-    track.setAttribute('aria-valuenow', String(pct));
+    const cleared = Math.round(round.progress*questions.length);
+    counter.textContent = cleared+' / '+questions.length;
+    track.setAttribute('aria-valuenow',String(cleared));
+    dots.forEach((dot,i)=>dot.classList.toggle('filled',i<cleared));
+  }
+
+  function travel(done) {
+    const clip = routeScene(hero,segments,step,growth);
+    const isHop = segments[step]==='hop';
+    const land = () => {
+      step++;
+      stopTravel = null;
+      later(done,step===segments.length ? 1050 : isHop ? 45 : 245);
+    };
+    if(animated) stopTravel = clip.play(landscape,isHop?630:1750,land);
+    else {
+      landscape.innerHTML = clip.still(1);
+      later(land,isHop?140:STILL_DELAY-245);
+    }
+  }
+
+  function hop() {
+    if(!hopping || matching || busy) return;
+    busy=true;
+    jumpButton.hidden=true;
+    skip.disabled=true;
+    sfx.star(step%3);
+    travel(arrive);
+  }
+
+  function deal() {
+    // All four cards stay in place. A mismatch simply turns back over.
+    const [a,b]=shuffle(cast);
+    let first=null, pairs=0;
+    const deck=shuffle([a,a,b,b]);
+    cards.replaceChildren(...deck.map((friend,i)=>{
+      const label=t('card')+' '+(i+1);
+      const card=h('button',{class:'pair-card','aria-label':label,onclick:()=>{
+        if(busy || card.disabled || !matching) return;
+        card.disabled=true;
+        card.innerHTML=portrait(friend.id);
+        card.setAttribute('aria-label',label+' · '+tl(friend.title));
+        if(!first) { first={card,friend}; sfx.tap(); return; }
+        const previous=first;
+        first=null;
+        if(previous.friend===friend) {
+          pairs++;
+          sfx.star(pairs);
+          previous.card.classList.add('found');
+          card.classList.add('found');
+          if(pairs===2) {
+            skip.disabled=true;
+            busy=true;
+            later(()=>travel(arrive),350);
+          }
+        } else {
+          busy=true;
+          skip.disabled=true;
+          later(()=>{
+            for(const tile of [previous.card,card]) {
+              tile.textContent='?';
+              tile.disabled=false;
+              tile.setAttribute('aria-label',tile.dataset.label);
+            }
+            skip.disabled=false;
+            busy=false;
+          },950);
+        }
+      }},'?');
+      card.dataset.label=label;
+      return card;
+    }));
+  }
+
+  function arrive() {
+    matching = segments[step]==='match';
+    hopping = matching || segments[step]==='hop';
+    busy=false;
+    landscape.innerHTML = routeScene(hero,segments,step,growth).still(0);
+    instructions.hidden=!hopping;
+    prompt.hidden=hopping;
+    jumpButton.hidden=!hopping || matching;
+    updateTrack();
+    if(!hopping) { nextQuestion(); return; }
+    hintBtn.disabled=true;
+    if(listenBtn) listenBtn.disabled=true;
+    skip.disabled=false;
+    cards.hidden=!matching;
+    task.textContent=t(matching?'match':'collect');
+    if(matching) { deal(); return; }
+    const dest = destination(step,segments.length);
+    jumpButton.style.left=dest.x*100+'%';
+    jumpButton.style.top=dest.y*100+'%';
   }
 
   function say(text, kind) {
@@ -226,21 +332,11 @@ export function playScreen(root, { moduleId, levelId, review }) {
       say(pick(t('praise')), 'good');
       burstFrom(blankEl, theme.sparkles, 12);
       updateTrack();
-      runner.classList.remove('hop');
-      void runner.offsetWidth;
-      runner.classList.add('hop');
-      const item = draw(asked === surpriseAt && !res.done ? surprises : tricks);
-      // Commit the round before the last celebration, even if the player exits early.
+      // The book remains optional. No movie interrupts the journey.
+      draw(asked === surpriseAt && !res.done ? surprises : tricks);
+      // Save synchronously on the final answer, even if the tab closes during landing.
       const result = res.done ? finish() : null;
-      // Let the player finish drawing before swapping the question.
-      const advance = () => {
-        stopTrick?.();
-        stopTrick = null;
-        if (result) go('result', result);
-        else nextQuestion();
-      };
-      if (animated) stopTrick = celebrate(answers, item, growth, () => later(advance, 160));
-      else later(advance, STILL_DELAY);
+      travel(() => result ? go('result',result) : arrive());
       return;
     }
 
@@ -265,8 +361,9 @@ export function playScreen(root, { moduleId, levelId, review }) {
   function finish() {
     const result = round.result();
     const saved = review ? { firstCompletion: false } : recordRound(mod.id, level.id, result);
+    finale(subject,level,saved.firstCompletion);
     return {
-      reward: finale(mod, level, saved.firstCompletion),
+      category, hero:hero.id,
       moduleId: mod.id,
       levelId: level?.id || null,
       review: !!review,
@@ -278,6 +375,14 @@ export function playScreen(root, { moduleId, levelId, review }) {
   function onKey(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { quit(); return; }
+    if(matching) return;
+    if(hopping) {
+      if((e.key===' ' || e.key==='Enter') && e.target!==skip && e.target?.tagName!=='BUTTON') {
+        e.preventDefault();
+        if(!e.repeat) hop();
+      }
+      return;
+    }
     if (busy) return;
     if (/^[0-9]$/.test(e.key)) { type(e.key); e.preventDefault(); }
     else if (e.key === 'Backspace') { erase(); e.preventDefault(); }
@@ -285,11 +390,11 @@ export function playScreen(root, { moduleId, levelId, review }) {
   }
 
   document.addEventListener('keydown', onKey);
-  nextQuestion();
+  arrive();
 
   return () => {
     document.removeEventListener('keydown', onKey);
-    stopTrick?.();
+    stopTravel?.();
     timers.forEach(clearTimeout);
     clearTimeout(nudgeTimer);
   };

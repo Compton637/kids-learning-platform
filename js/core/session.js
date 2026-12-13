@@ -6,12 +6,9 @@
 //   - After 2 misses the screen shows the picture, after 3 it shows the answer.
 //   - An answer is "unaided" when it is right on the first try and the picture
 //     was not open. Only unaided answers count toward stars.
-//   - A question that was not unaided comes back once, a few questions later,
-//     giving a second chance to do it mentally while it is fresh.
+//   - Keep the finish line fixed. Assisted facts return in review practice.
 
 import { recordFact } from './storage.js';
-
-const MAX_REPEATS = 3;
 
 /** Ask a level for `length` questions, avoiding duplicates where it can. */
 export function buildQuestions(level, length) {
@@ -19,7 +16,7 @@ export function buildQuestions(level, length) {
   const out = [];
   while (out.length < length) {
     let q = level.generate();
-    for (let tries = 0; tries < 30 && seen.has(q.key); tries++) q = level.generate();
+    for (let tries = 0; tries < 100 && seen.has(q.key); tries++) q = level.generate();
     seen.add(q.key);
     out.push(q);
   }
@@ -32,12 +29,12 @@ export function starsFor(unaided, total) {
 }
 
 export function createRound(moduleId, questions) {
-  const queue = questions.map((q) => ({ ...q, repeat: false }));
+  const queue = questions;
   const total = queue.length;
   let index = 0;
   let tries = 0;
   let unaided = 0;
-  let repeats = 0;
+  if (!total) throw Error('A route needs at least one question');
 
   return {
     get current() { return queue[index]; },
@@ -47,21 +44,14 @@ export function createRound(moduleId, questions) {
     /** `helped` = the picture was open when she answered. */
     answer(value, helped = false) {
       const q = queue[index];
+      if (!q) return { correct:false, done:true };
       if (String(value) !== String(q.answer)) {
         tries += 1;
         return { correct: false, tries, showVisual: tries >= 2, showAnswer: tries >= 3 };
       }
       const alone = tries === 0 && !helped;
-      if (!q.repeat) {
-        if (alone) unaided += 1;
-        recordFact(moduleId, q.key, alone);
-        if (!alone && repeats < MAX_REPEATS) {
-          const repeat = { ...q, repeat: true };
-          if (q.repeatChoices) repeat.choices = q.repeatChoices();
-          queue.splice(Math.min(queue.length, index + 3), 0, repeat);
-          repeats += 1;
-        }
-      }
+      if (alone) unaided += 1;
+      recordFact(moduleId, q.key, alone);
       index += 1;
       tries = 0;
       return { correct: true, unaided: alone, done: index >= queue.length };
