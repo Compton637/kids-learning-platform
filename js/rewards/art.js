@@ -25,20 +25,18 @@ export function sky(scene, kind = 'garden') {
     dream: ['#a8a6ff','#efcbff','#ffe7db'], sea: ['#94faef','#57c8ed','#3668c9'],
     night: ['#24265d','#6748ad','#d67eb5'],
   };
-  const backdrop = path('M0 0H480V300H0Z', scene.gradient(palettes[kind]));
+  const backdrop = path('M0 0H480V300H0Z', scene.gradient(palettes[kind].map(c=>c+(kind==='sea'?'ed':kind==='night'?'bf':'35'))));
   if (kind === 'night') return backdrop + repeat(54, i => dot((i * 197) % 481, (i * 89) % 299, i%3*.65+.6,'#fffede'));
   if (kind === 'sea') return backdrop
     + repeat(4, i => path('M' + (i*144) + ' 0 l-165 300 h110 l86 -300Z', '#ffffff20'))
     + path('M0 232 Q109 194 255 256 Q381 283 480 215 V300 H0Z','#3c9bcb')
     + path('M0 258 Q127 310 284 259 Q387 217 480 253 V300 H0Z','#ffdfac');
-  return backdrop + dot(381,57,38,'#fff6b8') + dot(381,57,31,'#ffdf84')
-    + scene.move(t => at(52+32*t, 78,.91),cloud)
-    + scene.move(t => at(441-34*t, 94,.81),cloud)
-    + group(at(134,35,.47),cloud)
-    + path('M0 181 Q95 120 230 225 Q370 133 480 162 V300 H0Z', kind === 'garden' ? '#95e7ce' : '#ead2ff')
-    + path('M0 224 Q139 164 280 218 Q422 269 480 204 V300 H0Z', kind === 'garden' ? '#69cbb5' : '#bfa5ea')
-    + path('M0 241 Q120 205 250 227 T480 235 V300 H0Z',kind === 'garden' ? '#b5efad' : '#f6deff')
-    + repeat(14,i => group(at((i*71)%480, 268+i%5*7, .33+i%3*.14, i*11), flower(['#fff','#ff8ebc','#fff4a8'][i%3])));
+  const mist=scene.gradient(['#ffffff00','#fff6e652','#ffffff00']);
+  return backdrop + scene.move(t=>at(34*t,0),oval(147,154,223,20,mist))
+    +path('M0 253 Q123 209 259 241 T480 226 V300 H0Z',
+      scene.gradient(['#18345932','#0e244bbe']))
+    +repeat(12,i=>group(at((i*71)%480,276+i%4*7,.16+i%3*.08,i*11),
+      flower(['#fff9e8','#df8597','#e5ad6e'][i%3])));
 }
 
 export function sparkles(scene, count = 10) {

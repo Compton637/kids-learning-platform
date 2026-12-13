@@ -24,14 +24,14 @@ const pair = draw => [-1,1].map(side=>group(at(0,0,side,0,1),draw(side))).join('
 // An explorer fox with a compass, and a little penguin in a knitted cap.
 // Independent pivots for the feet, paws, tail and face.
 function animal(s, fox, gait, lift) {
-  const outline = fox ? '#653347' : '#153064';
-  const fur = s.gradient(fox?['#ffcc63','#f77a26','#cb4528']:['#487fb5','#18437d','#122557']);
+  const outline = fox ? '#4a271f' : '#0a213c';
+  const fur = s.gradient(fox?['#ffcd83','#ca6027','#743124']:['#456485','#0e2443','#091325']);
   const cream = s.gradient(['#fff','#ffedc5']);
-  const scarf = fox ? '#1fae94' : '#f54364';
-  const trim = fox ? '#176660' : '#ae235d';
+  const scarf = fox ? '#107065' : '#ad3444';
+  const trim = fox ? '#144645' : '#652839';
   const tail = fox ? s.move(t=>turn(gait(t)*11+lift(t)*20,-28,-42),
-    path('M-25 -26 Q-100 -15 -92 -97 Q-69 -74 -48 -76 Q-22 -80 -25 -26Z',fur,outline,4)
-    +path('M-88 -89 L-57 -74 L-65 -66 L-54 -64 L-75 -51Z',cream)) : '';
+    path('M-25 -25 Q-115 -9 -94 -122 Q-87 -95 -49 -86 Q-17 -71 -25 -25Z',fur,outline,3)
+    +path('M-93 -112 Q-79 -92 -60 -88 L-75 -83 L-65 -78 L-82 -73 L-93 -65Z',cream)) : '';
   const legs=pair(side=>s.move(t=>turn(32*gait(t)*side+lift(t)*20,17,-29),
     panel(7,-36,22,32,8,fur,outline)+oval(23,-8,21,9,fox?'#73394a':'#ffa832',outline,3)));
   const body=oval(0,-58,fox?39:51,51,fur,outline,4)+oval(2,-54,fox?28:40,41,cream)
@@ -44,7 +44,8 @@ function animal(s, fox, gait, lift) {
   const face=oval(0,-144,72,61,fur,outline,4)
     +pair(()=>oval(25,fox?-124:-139,39,fox?31:44,cream))
     +oval(0,-118,37,23,cream)
-    +pair(()=>oval(27,-138,9,12,'#271d46')+dot(25,-143,4,'white')+oval(43,-120,9,4,'#ff9b83'))
+    +pair(()=>path('M16 -141 Q26 -151 39 -144 Q32 -128 16 -141','#37242a')+dot(27,-141,5,'#161524')+dot(25,-143,2.4,'white')
+      +line('M16 -153 Q26 -160 36 -154',outline,2.4))
     +(fox?path('M-10 -126 Q0 -131 10 -126 Q0 -111 -10 -126','#48213a')
       +line('M-9 -115 Q0 -106 9 -115',outline,3):path('M-17 -122 Q0 -140 17 -122 Q0 -101 -17 -122','#ffad31','#c55a20',3));
   const hat=fox?group(at(-8,-189,1,-9),
@@ -53,8 +54,11 @@ function animal(s, fox, gait, lift) {
     :group(at(-5,-181,1,-8),path('M-59 0 Q-58 -50 -9 -50 Q47 -54 57 0',scarf,outline,4)
       +dot(-9,-54,14,'#fff6b8',outline,3)+panel(-63,-14,126,24,11,'#ff7382',outline)
       +repeat(9,i=>line('M'+(-49+i*12)+' -7v10','#db3d69',4)));
-  return tail+legs+body+arms+path('M-36 -90 Q0 -77 34 -92 L37 -75 Q-7 -61 -37 -76 L-67 -62 L-57 -86Z',scarf,trim,4)
-    +s.move(t=>turn(4*gait(t)-6*lift(t),0,-94),ears+face+hat);
+  const torso=body+arms+path('M-36 -90 Q0 -77 34 -92 L37 -75 Q-7 -61 -37 -76 L-67 -62 L-57 -86Z',scarf,trim,4)
+    +s.move(t=>turn(4*gait(t)-6*lift(t),0,-94),
+      group(at(0,-29,.69),ears+face+hat));
+  return group(at(0,0,1.08,0,1.29),tail+legs)
+    +group(at(0,-21,1.05),torso);
 }
 
 export function actor(s, id, growth={}, gait=()=>0, lift=()=>0, aim=()=>0) {
@@ -62,7 +66,7 @@ export function actor(s, id, growth={}, gait=()=>0, lift=()=>0, aim=()=>0) {
   if(id==='unicorn') return group(at(0,0,1.14),pony(s,{...growth,lift,stride:t=>30*gait(t),nod:t=>6*gait(t)}));
   const draw = id==='princess' ? princess : robot;
   return draw(s,{growth, arms:(t,d)=>24+45*lift(t)+d*24*gait(t)+(d===1?52:0)*aim(t),
-    step:t=>27*gait(t),tilt:t=>6*gait(t)+5*aim(t),happy:t=>t>.91 && t<.974});
+    step:t=>24*gait(t),tilt:t=>4*gait(t)+5*aim(t),happy:t=>t>.928 && t<.965});
 }
 
 export function portrait(id, growth={}) {

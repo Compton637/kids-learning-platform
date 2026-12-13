@@ -169,6 +169,16 @@ and save handlers. Reduced motion uses a still at 49% in preview and the
 landing pose in play. The parent celebrations switch controls travel in
 rounds independently of the preview.
 
+The title and panoramic paintings in `art/` sit behind the interface.
+`css/starlight.css` positions one of three bands from each landscape
+using `data-place`. The two atlases have different band heights. Check
+the crop at both edges if replacing either image. Keep painted surfaces
+behind the SVG so their coordinates never affect collisions or controls.
+The flight and rocket views, their covers and the trick book set the same
+attribute. `adventure/vistas.js` moves foreground layers with the camera.
+Weather uses CSS only when the system permits motion. Disabling travel
+in the parent settings also stops the weather during a round.
+
 Loading or importing an old save discards the obsolete theme preference.
 `adventure/route.js` plans one crossing per question. There is no mini-game
 state in a regular route.

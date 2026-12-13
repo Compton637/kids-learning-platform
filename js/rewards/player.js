@@ -25,8 +25,12 @@ export function companion(growth, theme = getTheme().id) {
   return icon;
 }
 
+function filmFrame(tag,theme) {
+  return h(tag,{class:'film',dataset:{place:theme || 'unicorn'}});
+}
+
 export function picture(item, growth, theme) {
-  const host = h('span', { class: 'film' });
+  const host = filmFrame('span',theme);
   host.innerHTML = film(item, growth, theme).still(item.poster);
   return host;
 }
@@ -36,7 +40,7 @@ export function picture(item, growth, theme) {
 export function showMovie(item, growth, { theme }) {
   const ms = duration(item);
   const scene = film(item, growth, theme);
-  const host = h('div', { class: 'film' });
+  const host = filmFrame('div',theme);
   const replay = h('button', { class: 'btn white', onclick: play }, '↻ ', t('again'));
   const close = h('button', { class: 'btn', onclick: leave }, t('close'));
   const title = tl(performanceTitle(item,theme));

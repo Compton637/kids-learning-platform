@@ -165,59 +165,29 @@ const bubbleArt=oval(-28,-3,118,62,'#bff6ff3b','#f2ffff',3.4)+line('M-118 -22 Q-
 const auraArt='<ellipse cx="-28" cy="-3" rx="132" ry="76" fill="#ff8fb814" stroke="#ff7fae" stroke-width="3.4" stroke-dasharray="5 15"/>'
   +place(-28,-92,.82,magnetArt());
 
-// The same three places at three times of day. A flight moves through them
-// leg by leg. Order: sky top, middle and horizon, then peak, mountain shadow,
-// hill, tree line, water and the grass of the nearest slopes.
-const environments={
-  meadow:[
-    ['#48b9ef','#a1eaff','#fff4ba','#77bed1','#549dc3','#35ae91','#207f78','#61d8bc','#76cd70'],
-    ['#5a6fd8','#f5a5c2','#ffdf9c','#b68bc5','#8463ad','#3f9987','#27686d','#f3b5a0','#70bd78'],
-    ['#10164d','#333a96','#8279d0','#4e5cab','#323d88','#1f6676','#143f58','#3d5fb3','#2f8d83'],
-  ],
-  canyon:[
-    ['#8363d9','#ff9e97','#ffdb95','#d88299','#b05978','#cd6158','#834369','#ffae76','#f7936c'],
-    ['#3f3394','#bd5da6','#ff9d7a','#9d5c9f','#6e4084','#a84b63','#61305f','#e37d6f','#d66f66'],
-    ['#140f3d','#432f86','#9b60b0','#5a3f8e','#3a2a6d','#6b3a6e','#3d244f','#7a59b6','#8a4a7a'],
-  ],
-  arctic:[
-    ['#122f6e','#4664b4','#80e6dc','#5784c9','#345baa','#417cc4','#344d91','#b6fcff','#c3eeff'],
-    ['#5a6cd3','#f0a5c6','#ffe7b9','#9fb5e5','#6e8dce','#6aa5d7','#4d70b2','#d9f6ff','#e3f6ff'],
-    ['#060c38','#1e2e78','#3fc7b5','#3f5ea5','#26407e','#2e5d9d','#223875','#8de7ef','#a6dcf3'],
-  ],
-};
-const dusk=index=>index===1, night=index=>index===2;
-
+// Each leg changes the tint over the panorama.
+// The continuous foreground tiles span the exact wrap distances used by draw().
+export const flightPlaces={meadow:'unicorn',canyon:'fox',arctic:'penguin'};
 function scenery(s,id,index=0) {
   const ice=id==='arctic';
-  const [a,b,c,peak,shadow,hill,edge,water,grass]=environments[id][index];
-  const dark=night(index), aurora=ice && !dusk(index);
-  const haze=s.gradient(dark?['#ffffff5c','#ffffff1c']:['#fff','#ffffff60']);
-  const light=dark
-    ? dot(723,123,112,'#dfe6ff16')+dot(723,123,66,'#f6f2dc')+dot(703,109,11,'#dedac0')+dot(744,141,15,'#dedac0')+dot(735,98,6,'#dedac0')
-    : dot(723,123,128,'#fff9ce20')+dot(723,123,92,'#fffae43a')+dot(723,123,68,dusk(index)?'#ffe2ae':'#fff8cd');
-  const sky=panel(0,0,1360,HEIGHT,0,s.gradient([a,b,c,c]))+light
-    +(aurora?repeat(3,i=>place(i*174,18,1,path('M-200 62 Q0 -30 194 83 T623 38 L611 170 Q413 214 183 136 T-200 160Z',s.gradient(['#8bffef73','#83ebff00'])))):'')
-    +(dark||aurora?repeat(75,i=>glint(i*173%1360,11+i*71%294,.15+i%4*.11)):'');
-  const clouds=repeat(15,i=>place(i*158-50,74+(i%5)*97%213,.45+(i%5)*.24,cloud(haze)));
-  const mountain=s.gradient([peak,c]);
-  const ridges=repeat(18,i=>place(i*141-100,452,.68+(i*29%7)*.078,
-    path('M-272 27 L-24 -244 Q1 -270 23 -243 L259 24Z',mountain)
-    +path('M0 -253 L24 -244 L246 11 L51 20 L15 -106 L46 -101 L-8 -174 L12 -174Z',shadow+'87')
-    +path('M-121 -121 L-61 -169 -82 -111 -40 -161 -50 -96 -193 -11Z','#effbff29')
-    +path('M-86 -177 L-19 -249 Q0 -271 23 -243 L86 -173 L35 -190 L39 -168 L-10 -201 L-26 -179 L-35 -195Z',ice?'#e1fdff':dark?'#e6e4ffa8':'#fff6e3bc')));
-  const tree=path('M-17 0 L-9 -16 H-14 L-6 -29 H-10 L0 -53 L10 -29 H6 L14 -16 H9 L17 0Z',edge);
-  const hills=repeat(11,i=>place(240*i,475,1,oval(0,0,233,62+i%3*29,hill)
-    +repeat(8,j=>place(j*28-125,-50-(i%3)*26+Math.abs(j-4)*5,.5+j%4*.18,tree))))
-    +panel(0,444,2700,82,0,s.gradient([water,shadow]))
-    +repeat(8,i=>place(i*317,444,.62+i%3*.16,
-      path('M-16 -32h32l7 34H-22Z',dark?'#313564':'#d7ad87')
-      +path('M-20 -32L0 -47 20 -32Z',edge)+panel(-4,-24,8,11,2,dark?'#ffde84':edge)
-      +line('M-5 -43L12 -78 M-5 -43L-22 -8 M-5 -43L-39 -60 M-5 -43L30 -26',ice?'#c2f6ff':'#eee0ce',5)))
-    +repeat(54,i=>stripe(Math.floor(i/18)*720+(i%18)*311%720,452+(i%18)*63%66,8+i%6*12,'#ffffff7d'));
-  const foreground=repeat(16,i=>place(i*234,535,.7+i%4*.21,
-    oval(0,0,185,52,edge)+oval(0,-12,134,48,grass)
-    +repeat(5,j=>place(-95+j*31,-35-j%2*13,.68,tree))));
-  return sky+tag('clouds',clouds)+tag('ridges',ridges)+tag('hills',hills)+tag('trees',foreground);
+  const shadow=ice?'#102f50':'#102f3a';
+  const hues=[['#14335514','#d9efff20'],['#77353f49','#ffc07e44'],['#09163f99','#1c376486']];
+  const sky=panel(0,0,1360,HEIGHT,0,s.gradient(hues[index]))
+    +(index===2 ? repeat(40,i=>glint(i*173%1360,11+i*71%294,.12+i%4*.09)):'');
+  const haze=s.gradient(['#ffffff00','#ffffff3d','#ffffff00']);
+  const clouds=repeat(3,i=>place(i*790,0,1,
+    repeat(5,j=>oval(76+j*158,89+j*47%145,139,17+j%3*7,haze))));
+  const ridges=repeat(3,i=>place(i*987,0,1,
+    path('M0 427L113 377 142 395 239 327 335 386 480 433 706 354 814 397 987 427V520H0Z',
+      s.gradient([shadow+'18',shadow+'a9']))));
+  const pine=path('M-16 0L-8 -15H-13L-6 -26H-9L0 -47L9 -26H6L13 -15H8L16 0Z',shadow);
+  const hills=repeat(3,i=>place(i*720,0,1,
+    path('M0 452Q162 383 358 448T720 452V520H0Z',shadow+'cb')
+    +panel(0,457,720,63,0,s.gradient([ice?'#638fab':'#44787e',shadow]))
+    +repeat(18,j=>stripe(j*311%679,462+j*61%60,6+j%5*7,'#ffffff3d'))));
+  const trees=repeat(3,i=>place(i*936,0,1,
+    repeat(25,j=>place(j*37+9,524,.55+(j*13%9)*.13,pine))));
+  return sky+tag('clouds',clouds)+tag('ridges',ridges)+tag('hills',hills)+tag('trees',trees);
 }
 
 function tunnel(s,run) {
@@ -290,6 +260,7 @@ export function passengerPose(run,pick,quiet=false) {
 
 // A single retained SVG. Reposition layers and actors without rebuilding paths.
 export function mount(view,run,quiet,plane=planes[0]) {
+  view.dataset.place=flightPlaces[run.course.id];
   view.innerHTML=scene(run,plane);
   const svg=view.querySelector('svg');
   const nodes=Object.fromEntries([...svg.querySelectorAll('[data-part]')].map(el=>[el.dataset.part,el]));

@@ -153,7 +153,7 @@ function backdrop(s,index) {
       'M-321 83 C-254 -74 -204 53 -106 -45 S16 -2 89 -66 Q171 -134 278 -28 Q162 -53 98 18 C24 103 -17 32 -126 108 Q-232 181 -321 83Z',
       s.gradient([color+'00',color+'29',color+'07',color+'00'])),j*9-28))
     +repeat(14,j=>glint(j*117%306-142,j*53%132-83,j%3===0 ? .34 : .17,color+'ad')),-27);
-  return panel(0,0,WIDTH,HEIGHT,0,s.gradient(sky))
+  return panel(0,0,WIDTH,HEIGHT,0,s.gradient(sky.map(c=>c+'82')))
     +cloud(150,210,230,haze[0])+cloud(450,470,250,haze[1])+cloud(90,640,170,haze[1])
     +tag('far',tile(field(46,1+index,1.5,'#ffffffb8')))
     +tag('mid',bodies(s,index))
@@ -193,6 +193,7 @@ export function scene(run,plane=planes[0]) {
 // One retained SVG with a fixed viewBox. Only transforms and visibility of
 // things on screen are written on each frame.
 export function mount(view,run,quiet,plane=planes[0]) {
+  view.dataset.place='space';
   view.innerHTML=scene(run,plane);
   const svg=view.querySelector('svg');
   const nodes=Object.fromEntries([...svg.querySelectorAll('[data-part]')].map(el=>[el.dataset.part,el]));
@@ -352,7 +353,7 @@ export function rocketCover() {
   const paints={rock:s.gradient(['#d2c4ea','#917db9','#584681']), boulder:s.gradient(['#c0add9','#7a659f','#463568']),
     saucer:s.gradient(['#d6b8ff','#8453d6','#4a2c93'])};
   const rock=(x,y,k,i,angle)=>place(x,y,k,stone(i,i%2?paints.boulder:paints.rock,'#33244f','#4d3c78'),angle);
-  return s.compose(panel(0,0,740,420,0,s.gradient(spaces[1].sky))
+  return s.compose(panel(0,0,740,420,0,s.gradient(spaces[1].sky.map(c=>c+'75')))
     +oval(190,130,260,130,'#ff86c81c')+oval(560,330,280,150,'#ffb87020')
     +repeat(60,i=>i%7 ? dot(i*197%740,i*89%420,.8+i%3*.6,'#ffffffc4') : glint(i*197%740,i*89%420,.34,'#ffe6f5'))
     +place(-338,-96,1,bodies(s,1))

@@ -74,8 +74,8 @@ export function braid(s,p,x,y,mid) {
     return at(x(t)-20,y(t)-80,1,Math.atan2(dx,dy)*180/Math.PI,Math.hypot(dx,dy)*extent(t)/162);
   };
   return place(mid,30,1,line('M0 -46V-9','#774268',6)+oval(0,0,13,13,'none','#ffe38a',6)+lock)
-    +s.move(twist,line('M0 0 V-162','#692548',11)
-      +repeat(16,i=>place(0,-i*10-5,1,oval(0,0,4.6,8.5,i%2?'#ee8a47':'#ffa964','#9b4143',1),i%2?34:-34))
+    +s.move(twist,line('M0 0 V-162','#0f1524',11)
+      +repeat(16,i=>place(0,-i*10-5,1,oval(0,0,4.6,8.5,i%2?'#594558':'#3e2e46','#15142b',1),i%2?34:-34))
       +repeat(4,i=>place(1,-10-40*i,.38,flower('#fff4bb'))));
 }
 

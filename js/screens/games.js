@@ -10,7 +10,7 @@ import { createRound, buildQuestions } from '../core/session.js';
 import { course, getModule } from '../modules/index.js';
 import { games, flights, memory, rocket, planes, planeFor, nextPlane } from '../games/catalog.js';
 import { icons, planeArt } from '../games/art.js';
-import { cover, craft } from '../games/covers.js';
+import { cover, craft, coverPlace } from '../games/covers.js';
 import { flightGame } from '../games/pilot.js';
 import { rocketGame } from '../games/rocketpilot.js';
 import { pairsGame } from '../games/pairs.js';
@@ -18,7 +18,7 @@ import { questionPanel } from './question.js';
 import { starRow } from './map.js';
 
 const label=(fi,en)=>tl({fi,en});
-const art=html=>h('span',{class:'game-art','aria-hidden':'true',innerHTML:html});
+const art=(html,place)=>h('span',{class:'game-art',dataset:place?{place}:null,'aria-hidden':'true',innerHTML:html});
 const back=(fn,name)=>h('button',{class:'icon-btn','aria-label':name,title:name,onclick:fn},'‹');
 const subject=getModule('arithmetic');
 
@@ -68,7 +68,7 @@ export function gamesScreen(root, params) {
       sfx.tap();
       go('arcade',{gameId:g.id,category,levelId:difficulty.value});
     }},
-      art(cover(g)),
+      art(cover(g),coverPlace(g)),
       flights.includes(g) && h('span',{class:'flight-number'},i+1),
       h('span',{class:'game-caption'},
         h('span',{},h('strong',{},tl(g.title)),h('small',{},tl(g.hint))),
@@ -153,7 +153,7 @@ export function arcadeScreen(root, params) {
     const again=h('button',{class:'btn',onclick:()=>go('arcade',params)},'↻ ',t('again'));
     const resume=next && h('button',{class:'btn',onclick:()=>go('play',{
       moduleId:mod.id,levelId:next.id,category:params.category})},t('next'));
-    board.replaceChildren(h('section',{class:'game-end'},art(cover(game)),
+    board.replaceChildren(h('section',{class:'game-end'},art(cover(game),coverPlace(game)),
       h('h1',{},t('levelDone')),starRow(stars),h('strong',{},score),
       saved.record && h('strong',{class:'record'},'🏆 ',label('Uusi ennätys!','New record!')),
       gemReward(saved),

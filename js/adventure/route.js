@@ -17,49 +17,61 @@ const camera=(i,n)=>Math.max(0,Math.min(worldX(i)-306,worldX(n)-762));
 const floor=i=>[249,233,251,242,235,257][i%6];
 const place=(x,y,k,shape,rotation=0)=>group(at(x,y,k,rotation),shape);
 const rockColors={
-  fox:['#c78045','#69403b','#41263b','#9edf55','#318650'],
-  princess:['#ffce99','#c86a80','#682e62','#ffecad','#d99052'],
-  penguin:['#c7ffff','#5cc5eb','#3c5aab','#f4ffff','#80dffc'],
-  unicorn:['#f5c2e9','#b985d2','#693794','#fff7fa','#efabe2'],
+  fox:['#998663','#464c40','#192a2f','#adbf79','#3d6846'],
+  princess:['#ffdfb4','#b67864','#502d48','#fff0bb','#c79055'],
+  penguin:['#d4f7ff','#508fba','#123758','#f4ffff','#80dffc'],
+  unicorn:['#c0c6d9','#596582','#263254','#fff9ec','#bba678'],
 };
 function island(s,id,i) {
   if(id==='robot') return pad(s,i);
   const [light,mid,shadow,top,rim]=rockColors[id];
-  const ice=id==='penguin', palace=id==='princess';
-  const face=s.gradient([light,mid,shadow]),cap=s.gradient([top,rim]);
-  let body=path('M-86 11L-75 64 -61 78 -58 120 -31 152 51 149 64 84 78 71 86 13Z',face,shadow,3)
-    +path('M-86 14L-76 64 -61 78 -58 120 -31 152 -39 78 -52 24 -19 78 -25 24Z M22 22L5 81 34 58 16 132 53 89 47 60 70 27Z','#39225544')
-    +path('M-67 31L-53 72 -54 27Z M42 27L27 57 53 32Z M57 35L47 77 63 58 76 24Z','#ffffff59')
-    +path('M-91 1Q-102 21 -73 26 L-37 25 -17 31 16 28 41 21 68 25 Q99 26 92 3Z',cap,shadow,2.4)
-    +panel(-91,-3,182,12,6,top)+line('M-81 0H82','#fffcee',3);
-  if(palace) body+=panel(-82,16,164,29,3,face,'#8e4764',2)
-    +repeat(6,j=>place(j*28-70,32,.9,path('M-9 0L0 -11 9 0 0 10Z','#9a4c73','#ffdc78',2)+dot(0,0,3,'#ffecaa')));
-  if(ice) return body+repeat(7,j=>place(-72+j*23,18,1,path('M-11 0L0 '+(18+((i+j)*13)%30)+' 11 0Z',cap)));
-  if(id==='unicorn') body+=place(-55,40,.64,cloud)+place(58,51,.42,cloud);
-  const vine=(x,k)=>place(x,12,k,line('M0 0 q-12 16 0 68','#386756',3)+repeat(6,j=>
-    place(j%2?-11:1,j*9+9,.8,oval(0,0,5,11,j%2?'#228667':'#6db954'),j%2?-39:39)));
-  return body+vine(-65,1)+vine(61,.68)
-    +repeat(3,j=>place(-80+j*14,3,.44+(j%2)*.25,flower(j===1?'#ffcd58':i%2?'#ff6587':'#effaff')));
+  const ice=id==='penguin', grove=id==='fox';
+  const face=s.gradient([light,mid,shadow]),cap=s.gradient([top,rim,mid]);
+  if(ice) return path('M-94 4L-64 61 -58 120 -12 143 52 132 64 84 78 71 94 4Z',face,shadow,1.6)
+    +repeat(10,j=>place(-75+j*16,9,1,
+      path('M-14 0L-4 '+(37+(j*19+i)%58)+'L17 0Z',j%3?'#173a6a55':'#bcf4ff85')
+      +path('M-10 0L0 '+(15+(j*13+i)%42)+' L9 0Z',cap)))
+    +path('M-95 2L-72 -4 -33 -1 35 -3 87 -2 96 6 76 16 45 12 13 20 -15 12 -51 17 -83 14Z',cap)
+    +line('M-85 1L-35 -1 18 2 81 0','#fff',3);
+  const stone=s.gradient([shadow,mid,light,mid,shadow],true);
+  const column=panel(-17,41,34,104,2,stone,shadow,1.4)
+    +repeat(4,j=>line('M'+(-11+j*7)+' 47V127',shadow+'82',2))
+    +panel(-22,30,44,13,2,cap,shadow,1)+panel(-19,44,38,4,1,rim);
+  const arch=path('M-84 18H84V135H49Q46 66 0 46Q-46 66 -49 135H-84Z',face,shadow,2)
+    +line('M-49 124Q-43 62 0 46Q43 62 49 124',rim,3)
+    +place(-65,0,1,column)+place(65,0,1,column);
+  const frieze=panel(-88,8,176,23,2,face,shadow,1.5)
+    +panel(-94,0,188,11,2,cap,shadow,1.3)+line('M-92 0H92',top,2)
+    +repeat(9,j=>place(j*19-76,20,.78,
+      path('M-9 0L0 -8 9 0 0 8Z',shadow,rim,1.4)+dot(0,0,2,light)))
+    +line('M-87 30H87',rim,2);
+  const vine=(x,k)=>place(x,5,k,line('M0 0 Q-16 21 4 84 M0 6 Q16 30 14 49','#244931',2)
+    +repeat(10,j=>place(j%2?-8:0,6+j*7,.89-j*.035,
+      path('M0 0 Q-12 8 0 18 Q9 4 0 0Z',j%2?'#386045':'#729257'),j%2?48:-45)));
+  const hanging=grove?repeat(4,j=>vine(-78+j*53,.6+((i+j)%3)*.33))
+    :vine(-71,.61)+vine(75,.47)+repeat(4,j=>place((j%2?1:-1)*(87-j*5),4,.27,
+      flower(j%2?'#e28c8e':'#ffe6c0')));
+  return arch+frieze+hanging;
 }
 
 function crocodile(s,p) {
   return s.move(t=>at(0,4*sin(t*tau)-24*pulse(p(t),.27,.77)),
-    path('M-80 12 Q-69 -20 -33 -11 L-22 -26 L-10 -12 L-3 -25 L9 -10 Q62 -18 74 -11 L78 5 Q42 29 -80 12Z','#78c744','#196553',4)
-    +dot(10,-16,13,'#c7ee53')+dot(12,-17,9,'white')+dot(14,-16,5,'#174340')+dot(65,-10,3,'#164341')
+    path('M-80 12 Q-69 -20 -33 -11 L-22 -26 L-10 -12 L-3 -25 L9 -10 Q62 -18 74 -11 L78 5 Q42 29 -80 12Z','#56895b','#183c3e',2.4)
+    +dot(10,-16,13,'#93aa50')+dot(12,-17,9,'white')+dot(14,-16,5,'#174340')+dot(65,-10,3,'#164341')
     +line('M11 1 Q50 8 77 0','#175444',4)+repeat(4,i=>place(23+i*13,3,1,path('M-4 0 L0 9 L4 0Z','#fff')))
-    +s.move(t=>turn(32*pulse(p(t),.35,.67),8,3),path('M4 3Q44 19 75 4Q64 34 11 19Z','#8fe465','#155a47',3)
+    +s.move(t=>turn(32*pulse(p(t),.35,.67),8,3),path('M4 3Q44 19 75 4Q64 34 11 19Z','#95b870','#1f493c',2)
       +repeat(5,i=>place(19+i*11,12,1,path('M-5 0L1 -8L5 0Z','#fffbea'))))
     +line('M-101 14h41 M38 17h42','#bbfff1',5));
 }
 
-const plank = panel(-42,-5,84,10,5,'#ffb456','#834547',3);
-const carpet = path('M-77 -4 Q-20 1 77 -4 L63 11 H-59Z','#c84c97','#ffdb67',5)+repeat(7,i=>dot(i*17-52,5,3,'#fff6b8'));
+const plank = panel(-42,-5,84,10,5,'#ad7753','#49373a',2);
+const carpet = path('M-77 -4 Q-20 1 77 -4 L63 11 H-59Z','#65344e','#e4bc75',3)+repeat(7,i=>dot(i*17-52,5,3,'#fff6b8'));
 const sled = path('M-61 -3 H43 Q64 -5 72 -17 Q71 10 54 11 H-57Z','#e65066','#872e53',4)
   +line('M-57 14 H56','#fff',5);
 const chest = panel(-32,-32,64,33,6,'#d67530','#743448',4)+panel(-35,-38,70,12,4,'#ffda48','#743448',3)
   +panel(-7,-33,14,15,3,'#ffe57b')+dot(0,-26,3,'#612d39');
 function goal(s,finish) {
-  return line('M56 0 V-148','#6e375f',8)+path('M56 -145 Q89 -160 126 -138 L125 -93 Q92 -113 56 -99Z','#f94f72','#992e5a',3)
+  return line('M56 0 V-148','#42364b',5)+path('M56 -145 Q89 -160 126 -138 L125 -93 Q92 -113 56 -99Z','#852e47','#edc177',2)
     +star(88,-124,.84)+dot(56,-151,9,'#ffda59')+place(76,0,1.2,chest)
     +s.move(t=>at(80,-41-42*finish(t),1+finish(t)*.55),star(0,0,1));
 }
@@ -142,11 +154,11 @@ export function routeScene(hero,segments,index,growth={}) {
     } else if(kind==='crystal'||kind==='bloom') objects+=place(px,py,1,magicSteps(stage,kind,p,dy));
     else if(kind==='stairs') {
       objects+=repeat(4,j=>place(px+60+j*60,py+dy*(60+j*60)/gap-43*jump((j+1)/5),1,
-        panel(-28,0,56,220,6,'#975339','#4e3546')+panel(-27,0,54,10,5,'#beed67')
-        +line('M-16 29V115 M3 22V47 M15 33V134','#d4834a',6)));
+        panel(-28,0,56,220,6,'#785a45','#393435')+panel(-27,0,54,10,5,'#92a569')
+        +line('M-16 29V115 M3 22V47 M15 33V134','#b28766',3)));
     } else if(kind==='gate'||kind==='trap') {
       const rail=repeat(6,j=>place(px+60+j*36,py+dy*(60+j*36)/gap,.5,plank,slope));
-      const hazard=kind==='gate'?panel(-22,-104,44,104,11,'#664887','#ffcd59',4)
+      const hazard=kind==='gate'?panel(-22,-104,44,104,11,'#273c54','#dfb770',3)
         +repeat(3,j=>place(0,-18-j*33,.75,star(0,0)))
         :repeat(4,j=>place(-42+j*28,0,1,path('M-13 0 L0 -42 L13 0Z','#ff8662','#b04746',4)));
       objects+=stage.move(t=>at(mid,level,1,0,1-ease(p(t),.1,.42)),hazard)+rail;
@@ -176,11 +188,14 @@ export function routeScene(hero,segments,index,growth={}) {
   effect+=scatter(s,t=>span(u(t),.73,1),right,b-50,71,'#ffe261',false,11);
   const air=['jet','dragon','carpet','whale','wings'].includes(action);
   const travel=t=>sin(u(t)*tau*3)*(air ? .13 : 1);
+  // Lean into acceleration, then ease the torso upright on landing.
+  const lean=t=>sin(tau*u(t))*(action==='slide'?17:6)+travel(t)*1.6;
   const lift=t=>arch(t)*(['swing','braid'].includes(action)?1:.72);
   const gesture=t=>aim||conjure ? pulse(t,.06,.52) : 0;
   const heroArt=actor(s,id,{...growth,...(action==='wings'?{wings:true}:{})},travel,lift,gesture);
-  const pose=s.move(t=>at(x(t),y(t),1,(action==='slide'?18:5)*sin(tau*u(t))),
-    s.move(t=>at(0,0,Math.min(1,arch(t)*4)),vehicle)+place(0,0,id==='unicorn' ? .51 : .535,heroArt));
+  const pose=s.move(t=>at(x(t),y(t),1,lean(t)),
+    s.move(t=>at(0,0,Math.min(1,arch(t)*4)),vehicle)+place(0,0,id==='unicorn' ? .56 : .576,
+      '<g class="traveller">'+heroArt+'</g>'));
   const feet=s.move(t=>at(x(t),baseline(t)+5,1-.75*arch(t)),oval(0,0,46,7,'#15134545'));
   const zoom=t=>1+(aim ? .14 : .078)*pulse(t,.01,.99);
   const world=s.move(t=>{

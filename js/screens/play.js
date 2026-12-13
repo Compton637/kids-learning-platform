@@ -33,7 +33,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
   const firstVisit = !review && !getLevelProgress(mod.id,level.id);
   const panel = questionPanel(mod,round,firstVisit,advance);
   const { hintBtn, listenBtn, prompt } = panel;
-  const landscape = h('div',{class:'landscape','aria-hidden':'true'});
+  const landscape = h('div',{class:'landscape',dataset:{place:hero.id,motion:animated?'on':'off'},'aria-hidden':'true'});
   const counter = h('span',{class:'cleared'});
   const dots = questions.map(()=>h('i'));
   const track = h('div',{class:'checkpoints',role:'progressbar','aria-label':t('steps'),

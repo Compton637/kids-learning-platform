@@ -33,6 +33,7 @@ export function adventurePreview(root) {
   }
   function select(c) {
     hero=c;
+    view.dataset.place=c.id;
     people.forEach((el,i)=>el.setAttribute('aria-pressed',String(cast[i]===hero)));
     choices.replaceChildren(...hero.route.map((kind,i)=>{
       const [fi,en]=names[kind];

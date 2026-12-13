@@ -19,12 +19,12 @@ export function scatter(s,time,x,y,reach,color,stones=false,n=15) {
 }
 
 export function pad(s,i) {
-  const rim=s.gradient(['#e3ffff','#54cddd','#244790']);
-  const metal=s.gradient(['#5266a7','#242255','#101942']);
+  const rim=s.gradient(['#fffbed','#bdccdb','#627e94','#2b4460']);
+  const metal=s.gradient(['#526380','#233955','#101927']);
   return path('M-87 5L-74 65 -52 91 -48 152H48L52 91 74 65 87 5Z',metal,deep,3)
     +path('M-40 23V66L-22 87V140H22V87L42 65V23Z','#131d49','#6361ac',3)
-    +line('M-66 37L-58 64 -33 84V132 M66 37L58 64 33 84V132','#6967c7',4)
-    +repeat(3,j=>panel(-19+15*j,60+j%2*13,6,81,3,j===1?'#9169f1':'#247abe'))
+    +line('M-66 37L-58 64 -33 84V132 M66 37L58 64 33 84V132','#a8b7c8',4)
+    +repeat(3,j=>panel(-19+15*j,60+j%2*13,6,81,3,j===1?'#e3b976':'#3793b6'))
     +path('M-91 -1L-99 10 -77 34H-39L-24 47H24L39 34H77L99 10 91 -1Z',rim,deep,3)
     +panel(-91,-3,182,12,5,'#e1ffff',deep,3)
     +panel(-78,10,156,15,7,deep)

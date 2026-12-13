@@ -17,6 +17,16 @@ The private test site has its own source and access settings. For each
 refresh, copy only the runtime files listed in [CLAUDE.md](CLAUDE.md)
 and retain its existing owner-only audience.
 
+### Illustrated edition
+
+The cover and two panoramas in [art](art/) are original generated illustrations.
+Only the local game artwork is included. [Starlight](css/starlight.css)
+places the title between the two profiles and selects the landscape for each
+journey. The foreground characters remain jointed SVG. Their motions include
+elbow and wrist rotation, knee flexion, wing beats and movement of fabric.
+Look for the same landscapes in the trick book, flight legs and rocket stages.
+Include `art/` alongside the existing runtime folders in every static copy.
+
 ### What to try
 
 - **Kertolasku → Pesät ja munat** presents two nests of three eggs, then
@@ -44,7 +54,9 @@ and retain its existing owner-only audience.
 
 ### Verification
 
-On 13 December 2026 all six Node suites passed. A temporary local test
+All six Node suites passed with the illustrated edition on 13 December 2026.
+The following browser checks were first run before the artwork refresh.
+A temporary local test
 page loaded the branch modules in macOS Safari 27.2 with an isolated save.
 It checked the lesson, arrow navigation, hint scoring, direct entry, the
 parent setting and all 24 preview choices in animated and simulated
@@ -130,7 +142,7 @@ The rules are in [rocket.js](js/games/rocket.js), the drawings in [rocketart.js]
 
 ## How the pictures and animations are built
 
-Game art is SVG text built in JavaScript. The app icons are PNGs. Sound effects are synthesised.
+Characters and moving scenery are SVG built in JavaScript. Local PNGs supply the painted backdrops and app icons. Sound effects are synthesised.
 
 ### The shared toolkit
 
@@ -166,7 +178,7 @@ Sparks are a fixed pool of nodes. `scene.burst(x, y, count, reach)` reuses them,
 - **Keep the part names.** `ship`, `flame`, `bubble`, `twin`, `world`, `obj3`, `gem2` and the others are looked up by name. Rocket objects also carry `data-kind`, which lets a browser test read the picture.
 - **Nested parts.** The rocket scene hides parts with `display` because a crack inside an asteroid has to vanish with it. The flight scene uses `visibility`, which is fine there because nothing it hides has a tagged child.
 - **Reduced motion.** `stillMode()` reads the system setting. Scenes then get `quiet`: no parallax, spinning or sparks. Anything that matters for play must still be visible.
-- **Cost.** A frame took 16.7 ms in headless Chromium on Hard with about 1,200 SVG nodes. No SVG filters are used, and their cost on an iPad has not been measured. Measure before adding blur or glow.
+- **Cost.** A frame took 16.7 ms in headless Chromium on Hard with about 1,200 SVG nodes. That measurement predates the new artwork. The traveller now has a small CSS drop shadow. Recheck on an iPad.
 - **Never put meaning only in motion or colour.** Messages are short, in Finnish and English, and the HUD repeats what matters.
 
 ### Where better graphics would show most
@@ -174,7 +186,7 @@ Sparks are a fixed pool of nodes. `scene.burst(x, y, count, reach)` reuses them,
 These are plain today and safe to improve without touching the rules:
 
 - PR #3 added expanding rings to the glints and stone chips in rocket explosions. The saucer simply slides in and spins away. Docking is a slide to the station. The space clouds now use layered contours.
-- Flight scenery, the landing and the gem pickup are simple, and the plane has one pose apart from its tilt.
+- The landing and the gem pickup are simple, and the plane has one pose apart from its tilt.
 - The map and result screens are mostly still.
 - Sounds are single tones and sweeps. There is no music.
 

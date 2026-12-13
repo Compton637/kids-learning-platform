@@ -59,11 +59,11 @@ export function themedFilm(id, growth, theme) {
   let x=()=>235, y=()=>260, scale=()=>.86, angle=()=>0, squash=()=>1;
   let front='', back='', shadow=true;
   const night = ['nap','disco','moon','royal'].includes(id);
-  let bg = tech ? path('M0 0H480V300H0Z',gradient(['#12245a','#3c48ad','#31c6f4']))
-    +group(at(0,235,.32),skyline(s))+panel(0,235,480,65,0,'#1c2263')
+  let bg = tech ? path('M0 0H480V300H0Z',gradient(['#0a1e431f','#19244542','#06173199']))
+    +panel(0,235,480,65,0,'#0e203cd9')
     +repeat(5,i=>line('M0 '+(236+i*i*4)+' H480','#4574bd',2))
     +repeat(13,i=>line('M240 191 L'+(i*87-265)+' 306','#4972c5',2))
-    : sky(s,night?'night':'peach')+group(at(70,227,.44),castle);
+    : sky(s,night?'night':'peach');
   // A burst expands from one point and fades before the next beat.
   function burst(cx,cy,start,end,art,n=9,radius=108) {
     return repeat(n,i=>{

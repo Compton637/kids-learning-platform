@@ -8,8 +8,7 @@ export const THEMES = [
     name: { en: 'Unicorns', fi: 'Yksisarviset' },
     mascot: '🦄',
     goal: '🏰',
-    sparkles: ['⭐', '✨', '💖', '🌟'],
-    confetti: ['⭐', '💖', '🌈', '✨', '🦄', '🌸'],
+    sparkles: ['✧','✦','⋆'], confetti: ['✦','✧','⋆','◆'],
     stickers: ['🦄', '🌈', '🌸', '🦋', '🧚', '🍭', '👑', '🔮', '🎠', '🧁', '💎', '🌙',
       '🦢', '🎀', '🏰', '🐉', '🧜‍♀️', '🍓', '🌷', '💖', '🐞', '🌺', '🍰', '🌟'],
     colors: {
@@ -20,7 +19,7 @@ export const THEMES = [
   },
   {
     id: 'princess', name: { en: 'Princesses', fi: 'Prinsessat' }, mascot: '👸', goal: '👑',
-    sparkles: ['✨','🌸','💎','💖'], confetti: ['🌸','👑','💖','⭐','🌹','💎'],
+    sparkles: ['✧','✦','⋆'], confetti: ['✦','✧','⋆','◆'],
     stickers: ['👑','🌹','🎀','💎','🦢','🏰','👸','🌷','🐸','🪭','🎻','💌',
       '🪷','🍰','💍','🧚','🦋','👗','🪄','💐','🎠','🪞','🧁','💖'],
     worlds: {
@@ -35,7 +34,7 @@ export const THEMES = [
   },
   {
     id: 'robot', name: { en: 'Robots', fi: 'Robotit' }, mascot: '🤖', goal: '⚡',
-    sparkles: ['⚡','✨','⭐','💫'], confetti: ['⭐','⚙️','🚀','⚡','🪐','🤖'],
+    sparkles: ['✧','✦','⋆'], confetti: ['✦','✧','⋆','◆'],
     stickers: ['🤖','⚡','🔧','🚀','🛸','⚙️','🦾','🪐','🛠️','🛰️','💡','🔋',
       '🕹️','👾','💻','📡','🌍','🧲','🛞','🔩','🔭','⭐','🧑‍🚀','🏆'],
     worlds: {
@@ -65,7 +64,7 @@ export function applyTheme(id) {
     '--accent': c.accent, '--accent-dark': c.accentDark, '--a': c.a, '--b': c.b,
   };
   for (const [name, value] of Object.entries(vars)) root.style.setProperty(name, value);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.bg1);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#081b35');
   const layer = document.getElementById('decor');
   if (layer) layer.innerHTML = scenery(current.id);
   return current;

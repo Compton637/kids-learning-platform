@@ -142,7 +142,6 @@
   .pair-grid { width:min(100%,108dvh); margin:auto; }
 }
 /* One mini-game difficulty applies both to direct play and to campaign rewards. */
-.home { gap:clamp(.65rem,1.8dvh,1.32rem); }
 .difficulty-switch {
   width:min(94vw,36rem); display:flex; align-items:center; justify-content:space-between;
   gap:.25rem; padding:.36rem; background:#fffefbfa; border:2px solid white;
@@ -194,16 +193,12 @@
   .game-settings select.game-speed { flex-basis:7.8rem; }
 }
 @media(max-height:725px) {
-  .home { gap:.68rem; }
   .difficulty-switch { margin-top:.08rem; padding:.25rem; }
-  .crew .pony-art:nth-child(n) { max-width:14dvh; }
   .result-card { gap:.6rem; padding:1rem 1rem 1.5rem; }
   .result-mascot { font-size:3.8rem; }
 }
 @media(max-height:470px) and (orientation:landscape) {
-  .difficulty-switch { grid-column:2; grid-row:4; width:100%; }
   .difficulty-switch>span { display:none; }
-  .home { gap:.48rem; }
 }
 
 /* Gems, the planes they open and what a round paid. */

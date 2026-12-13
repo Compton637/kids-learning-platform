@@ -77,6 +77,11 @@ level's stars stay saved.
 
 ### Adventures and the trick book
 
+The title screen opens on a mountain castle between the princess and robot.
+In play, look for birds over the jungle, light on the lake, shuttles above
+the star station, rose petals in the palace gardens and snow over the fjord.
+Turn on Reduce Motion on your device for still backgrounds and crossings.
+
 A fox swings over crocodiles and a unicorn crosses rainbows. The robot can
 pull a bridge into place and fly with rocket boots. The princess can ride a
 dragon, grow a flower bridge or swing by her braid. The penguin slides on ice
@@ -225,6 +230,7 @@ path unlocks, fixed route lengths, backups, scene rendering, bonus progress, leg
 
 ```
 index.html                 one page; every screen renders into #app
+art/                       title painting and two three-scene panoramas
 css/                       layout, theme variables and reward player styles
 js/main.js                 entry point: registers screens, starts the app
 js/core/                   the engine, knows nothing about arithmetic
