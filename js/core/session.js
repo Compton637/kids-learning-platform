@@ -1,12 +1,13 @@
 // One round of questions. This is subject-agnostic: it only needs question
 // objects with `key` and `answer` (see docs/ARCHITECTURE.md).
 //
-// Rules, chosen to be gentle:
+// Rules, chosen to be gentle but to reward thinking:
 //   - A wrong answer costs nothing visible. The child simply tries again.
 //   - After 2 misses the screen shows the picture, after 3 it shows the answer.
-//   - A question that needed more than one try comes back once, a few
-//     questions later, so it is practised again while it is fresh.
-//   - Stars count answers that were right on the first try.
+//   - An answer is "unaided" when it is right on the first try and the picture
+//     was not open. Only unaided answers count toward stars.
+//   - A question that was not unaided comes back once, a few questions later,
+//     giving a second chance to do it mentally while it is fresh.
 
 import { recordFact } from './storage.js';
 
@@ -25,8 +26,8 @@ export function buildQuestions(level, length) {
   return out;
 }
 
-export function starsFor(firstTry, total) {
-  const ratio = total ? firstTry / total : 0;
+export function starsFor(unaided, total) {
+  const ratio = total ? unaided / total : 0;
   return ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1; // finishing always earns a star
 }
 
@@ -35,7 +36,7 @@ export function createRound(moduleId, questions) {
   const total = queue.length;
   let index = 0;
   let tries = 0;
-  let firstTry = 0;
+  let unaided = 0;
   let repeats = 0;
 
   return {
@@ -43,28 +44,29 @@ export function createRound(moduleId, questions) {
     /** 0..1, how far along the track the mascot is. */
     get progress() { return index / queue.length; },
 
-    answer(value) {
+    /** `helped` = the picture was open when she answered. */
+    answer(value, helped = false) {
       const q = queue[index];
       if (String(value) !== String(q.answer)) {
         tries += 1;
         return { correct: false, tries, showVisual: tries >= 2, showAnswer: tries >= 3 };
       }
-      const first = tries === 0;
+      const alone = tries === 0 && !helped;
       if (!q.repeat) {
-        if (first) firstTry += 1;
-        recordFact(moduleId, q.key, first);
-        if (!first && repeats < MAX_REPEATS) {
+        if (alone) unaided += 1;
+        recordFact(moduleId, q.key, alone);
+        if (!alone && repeats < MAX_REPEATS) {
           queue.splice(Math.min(queue.length, index + 3), 0, { ...q, repeat: true });
           repeats += 1;
         }
       }
       index += 1;
       tries = 0;
-      return { correct: true, first, done: index >= queue.length };
+      return { correct: true, unaided: alone, done: index >= queue.length };
     },
 
     result() {
-      return { stars: starsFor(firstTry, total), firstTry, total };
+      return { stars: starsFor(unaided, total), unaided, total };
     },
   };
 }

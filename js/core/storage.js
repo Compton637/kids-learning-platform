@@ -17,9 +17,10 @@ const freshState = () => ({
     roundLength: 8,
   },
   // progress[moduleId] = {
-  //   levels: { [levelId]: { stars, plays, bestFirstTry, lastPlayed } },
-  //   facts:  { [factKey]: { r, w, s, t } }  r = right first try, w = needed more tries,
-  //                                          s = first-try streak, t = last seen
+  //   levels: { [levelId]: { stars, plays, bestUnaided, lastPlayed } },
+  //   facts:  { [factKey]: { r, w, s, t } }  r = answered unaided (first try, no picture),
+  //                                          w = needed tries or the picture,
+  //                                          s = current unaided streak, t = last seen
   // }
   progress: {},
 });
@@ -77,14 +78,14 @@ export const getModuleProgress = (moduleId) => moduleProgress(moduleId);
 export const getLevelProgress = (moduleId, levelId) => moduleProgress(moduleId).levels[levelId] || null;
 
 /** Save the outcome of one finished round. Returns what was new about it. */
-export function recordRound(moduleId, levelId, { stars, firstTry, total }) {
+export function recordRound(moduleId, levelId, { stars, unaided, total }) {
   const levels = moduleProgress(moduleId).levels;
   const before = levels[levelId];
-  const ratio = total ? firstTry / total : 0;
+  const ratio = total ? unaided / total : 0; // share answered first time without the picture
   levels[levelId] = {
     stars: Math.max(stars, before?.stars || 0),
     plays: (before?.plays || 0) + 1,
-    bestFirstTry: Math.max(ratio, before?.bestFirstTry || 0),
+    bestUnaided: Math.max(ratio, before?.bestUnaided || 0),
     lastPlayed: Date.now(),
   };
   save();
@@ -92,10 +93,10 @@ export function recordRound(moduleId, levelId, { stars, firstTry, total }) {
 }
 
 /** Remember how one question went, so tricky facts can come back later. */
-export function recordFact(moduleId, factKey, rightFirstTry) {
+export function recordFact(moduleId, factKey, unaided) {
   const facts = moduleProgress(moduleId).facts;
   const f = facts[factKey] || { r: 0, w: 0, s: 0, t: 0 };
-  if (rightFirstTry) { f.r += 1; f.s = (f.s || 0) + 1; }
+  if (unaided) { f.r += 1; f.s = (f.s || 0) + 1; }
   else { f.w += 1; f.s = 0; }
   f.t = Date.now();
   facts[factKey] = f;

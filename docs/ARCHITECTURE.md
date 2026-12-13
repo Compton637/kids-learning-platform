@@ -69,7 +69,8 @@ This is all the play screen needs, and it is not specific to arithmetic:
   input: 'choice',         // 'choice' = tap an answer, 'pad' = type digits
   choices: [11, 12, 13, 14],   // values, or { value, label } objects for non-numbers
   maxLength: 3,            // most digits the pad accepts
-  visual: 'always',        // 'always' = picture on screen, 'hint' = behind the lightbulb
+  visual: 'intro',         // 'intro' = show the picture once as a worked example on a new level;
+                           // 'hint' = never by itself. Either way the lightbulb opens it.
   data: { ... },           // anything the module wants back in renderVisual and speech
 }
 ```
@@ -82,17 +83,22 @@ different kind of interaction (dragging, tracing) would need a new input type in
 ## Round rules (`core/session.js`)
 
 - A round is 8 questions (5, 8 or 10 in settings), without duplicates where possible.
+- Think first: a question appears as numbers only. The picture is help. It opens
+  from the lightbulb, which starts to wiggle after 12 seconds without an answer,
+  or by itself after 2 misses. After 3 misses the answer is shown to copy.
+- The one exception is a worked example: the first question of an `intro` level
+  that has not been finished yet shows its picture.
 - A wrong answer is never punished: the choice fades and the child tries again.
-- After 2 misses the picture is shown. After 3 the answer is shown to copy.
-- A question that needed more than one try returns once, three questions later
+- An answer is "unaided" when it is right on the first try with the picture closed.
+- A question that was not unaided returns once, three questions later
   (at most 3 such repeats per round).
-- Stars count first-try answers among the original questions:
+- Stars count unaided answers among the original questions:
   85 % or more gives 3, 60 % or more gives 2, anything else gives 1.
+  So counting counters gets a child through a level, but three stars need thinking.
 - Finishing a level unlocks the next one, whatever the stars.
-- A fact becomes "tricky" when it needs more than one try, and stops being tricky
-  after two first-try answers in a row. Three or more tricky facts make a
-  "tricky ones" button appear on the map; that round mixes them with questions
-  from the last levels played.
+- A fact becomes "tricky" when it was not unaided, and stops being tricky after two
+  unaided answers in a row. Three or more tricky facts make a "tricky ones" button
+  appear on the map; that round mixes them with questions from the last levels played.
 
 ## Saved data (`core/storage.js`)
 
@@ -104,9 +110,9 @@ One JSON object in `localStorage` under `starTrail.v1`:
   settings: { lang, theme, sound, speech, childName, unlockAll, answerMode, roundLength },
   progress: {
     arithmetic: {
-      levels: { add10: { stars: 3, plays: 2, bestFirstTry: 0.875, lastPlayed: 1765600000000 } },
+      levels: { add10: { stars: 3, plays: 2, bestUnaided: 0.875, lastPlayed: 1765600000000 } },
       facts:  { '8+5|r': { r: 2, w: 1, s: 2, t: 1765600000000 } },
-      // r = right on first try, w = needed more tries, s = current first-try streak, t = last seen
+      // r = unaided answers, w = needed more tries or the picture, s = current unaided streak, t = last seen
     },
   },
 }
@@ -123,39 +129,42 @@ how early arithmetic is usually taught: secure the facts within 10, learn the
 number bonds of ten, meet the teen numbers as "ten and some more", then use the
 bonds to cross ten, then extend the same ideas to tens and ones.
 
-| # | Level id | Example | New idea | Input | Picture |
+| # | Level id | Example | New idea | Input | Worked example |
 | --- | --- | --- | --- | --- | --- |
-| 1 | add10 | 6 + 2 | warm-up, sums to 10 | choices | always |
-| 2 | sub10 | 9 − 4 | taking away within 10 | choices | always |
-| 3 | mix10 | 7 − 3 | both, from memory | number pad | hint |
-| 4 | bonds10 | 6 + ? = 10 | pairs that make ten | choices | always |
-| 5 | missing10 | 3 + ? = 8 | the unknown can be anywhere | choices | hint |
-| 6 | doubles | 6 + 6 | doubles up to 10 + 10 | choices | always |
-| 7 | tenplus | 10 + 4 | teen numbers are ten and ones | choices | always |
-| 8 | add20 | 12 + 5 | adding ones to a teen number | choices | always |
-| 9 | sub20 | 17 − 4 | taking ones from a teen number | choices | always |
-| 10 | mix20a | 15 + 3 | practice of 7 to 9 | number pad | hint |
-| 11 | make10 | 9 + 4 | fill the ten first (with 9 and 8) | choices | always |
-| 12 | addcross | 7 + 6 | any sum that crosses ten | choices | hint |
-| 13 | subcross | 13 − 5 | taking away across ten | choices | always |
-| 14 | mix20 | 8 + 7 | everything within 20 | number pad | hint |
-| 15 | missing20 | 8 + ? = 14 | missing numbers within 20 | choices | hint |
-| 16 | tens | 20 + 30 | whole tens behave like ones | choices | always |
-| 17 | tensones | 30 + 4 | place value | choices | always |
-| 18 | add100 | 23 + 4 | ones onto a two-digit number | choices | hint |
-| 19 | sub100 | 27 − 4 | ones off a two-digit number | choices | hint |
-| 20 | tens100 | 34 + 20 | tens on and off a two-digit number | choices | hint |
-| 21 | mix100 | 45 + 3 | everything so far | number pad | hint |
+| 1 | add10 | 6 + 2 | warm-up, sums to 10 | choices | no |
+| 2 | sub10 | 9 − 4 | taking away within 10 | choices | no |
+| 3 | mix10 | 7 − 3 | both, from memory | number pad | no |
+| 4 | bonds10 | 6 + ? = 10 | pairs that make ten | choices | yes |
+| 5 | missing10 | 3 + ? = 8 | the unknown can be anywhere | choices | no |
+| 6 | doubles | 6 + 6 | doubles up to 10 + 10 | choices | yes |
+| 7 | tenplus | 10 + 4 | teen numbers are ten and ones | choices | yes |
+| 8 | add20 | 12 + 5 | adding ones to a teen number | choices | yes |
+| 9 | sub20 | 17 − 4 | taking ones from a teen number | choices | yes |
+| 10 | mix20a | 15 + 3 | practice of 7 to 9 | number pad | no |
+| 11 | make10 | 9 + 4 | fill the ten first (with 9 and 8) | choices | yes |
+| 12 | addcross | 7 + 6 | any sum that crosses ten | choices | no |
+| 13 | subcross | 13 − 5 | taking away across ten | choices | yes |
+| 14 | mix20 | 8 + 7 | everything within 20 | number pad | no |
+| 15 | missing20 | 8 + ? = 14 | missing numbers within 20 | choices | no |
+| 16 | tens | 20 + 30 | whole tens behave like ones | choices | yes |
+| 17 | tensones | 30 + 4 | place value | choices | yes |
+| 18 | add100 | 23 + 4 | ones onto a two-digit number | choices | no |
+| 19 | sub100 | 27 − 4 | ones off a two-digit number | choices | no |
+| 20 | tens100 | 34 + 20 | tens on and off a two-digit number | choices | no |
+| 21 | mix100 | 45 + 3 | everything so far | number pad | no |
 
 Patterns behind the table:
 
-- **New idea: choices plus a picture. Practice: number pad plus a hint.** Choosing
-  is easier than recalling, so new ideas start with choices and visible counters.
-  The mixed levels ask for recall.
-- **Pictures.** Up to 20 the picture is a ten-frame, which makes "how many more to
-  ten" visible; this is what makes 8 + 5 become 10 + 3. Above 20 the picture is
-  base-ten blocks. The first number, the second number and the things taken away
-  have the same colours in the equation and in the picture.
+- **New idea: choices and one worked example. Practice: number pad.** Choosing is
+  easier than recalling, so levels that teach a new idea offer choices and show the
+  picture on their first question. The mixed levels ask for recall.
+- **Pictures are help, and they resist counting.** Up to 20 the picture is a
+  ten-frame, which makes "how many more to ten" visible; this is what turns 8 + 5
+  into 10 + 3. In a sum the first number is a solid block labelled with its
+  numeral and only the second number is single counters, so the child counts on
+  from the first number and cannot count the total from one. Above 20 the picture
+  is base-ten blocks. The numbers have the same colours in the equation and in the
+  picture; red means taken away.
 - **Wrong choices** are the mistakes children make: off by one, the wrong sign, a
   number copied from the question, and for two-digit numbers a slip in the tens.
   Choices are shown in ascending order.
@@ -167,6 +176,8 @@ Patterns behind the table:
 - Large touch targets, no drag gestures, no double taps, no timers.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
 - Rewards are for finishing and for improving, not for speed.
+- Counting every counter should never be the easy route: pictures are closed by
+  default, do not earn stars, and hide the first number inside a block.
 - The read-aloud button is off by default. It uses the device's text-to-speech
   voice, which can sound robotic; there are no recorded voices yet.
 - The parent corner is behind a multiplication question.

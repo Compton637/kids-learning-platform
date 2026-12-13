@@ -60,6 +60,7 @@ body[data-screen="play"] #decor, body[data-screen="parent"] #decor { opacity: 0.
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.7rem); } }
 @keyframes pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-0.45rem); } 40%, 80% { transform: translateX(0.45rem); } }
+@keyframes wiggle { 0%, 60%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-8deg); } }
 @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes spin { to { transform: rotate(360deg) scale(1); } 50% { transform: rotate(180deg) scale(1.2); } }
 @keyframes slide-in { from { opacity: 0; transform: translateY(0.8rem) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -88,6 +89,7 @@ body[data-screen="play"] #decor, body[data-screen="parent"] #decor { opacity: 0.
   transition: transform 0.08s, box-shadow 0.08s;
 }
 .icon-btn:active { transform: translateY(0.2rem); box-shadow: 0 0.1rem 0 var(--shade); }
+.icon-btn.nudge { animation: wiggle 1.3s ease-in-out infinite; box-shadow: 0 0.3rem 0 var(--shade), 0 0 0 0.25rem var(--gold); }
 .icon-btn.quiet { background: rgba(255, 255, 255, 0.55); box-shadow: none; color: var(--ink-soft); font-size: 1.3rem; }
 
 .chip { background: rgba(255, 255, 255, 0.85); border-radius: 1rem; padding: 0.25rem 0.8rem; font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
@@ -210,8 +212,11 @@ body[data-screen="play"] #decor, body[data-screen="parent"] #decor { opacity: 0.
 
 /* ten-frames */
 .tenframes { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
-.tf { display: grid; grid-template-columns: repeat(5, 2.9rem); grid-template-rows: repeat(2, 2.9rem); border: 0.16rem solid var(--ink-soft); border-radius: 0.6rem; overflow: hidden; background: #fff; }
+.tf { position: relative; display: grid; grid-template-columns: repeat(5, 2.9rem); grid-template-rows: repeat(2, 2.9rem); border: 0.16rem solid var(--ink-soft); border-radius: 0.6rem; overflow: hidden; background: #fff; }
 .cell { display: flex; align-items: center; justify-content: center; border: 0.05rem solid rgba(90, 70, 120, 0.3); }
+/* the first number of a sum: one solid block with its numeral, not countable one by one */
+.cell.block { background: var(--a); border-color: var(--a); }
+.block-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 2.1rem; font-weight: 900; line-height: 1; text-shadow: 0 0.08rem 0.1rem rgba(0, 0, 0, 0.25); pointer-events: none; }
 .dot { width: 74%; height: 74%; border-radius: 50%; position: relative; }
 .dot.A { background: var(--a); }
 .dot.B { background: var(--b); }

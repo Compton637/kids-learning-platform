@@ -1,6 +1,14 @@
 // The play screen. It is subject-agnostic: it draws whatever question the
 // module hands it (tokens with one blank), offers choices or a number pad,
-// and gives gentle feedback. Touch, mouse and keyboard all work:
+// and gives gentle feedback.
+//
+// Think first: a question appears as numbers only. The picture is help. It
+// opens from the lightbulb (which wiggles after a long pause) or by itself after
+// two misses, and an answer given with the picture open does not count toward
+// stars. The one exception is a worked example: the first question of an
+// 'intro' level that has not been finished yet.
+//
+// Touch, mouse and keyboard all work:
 //   tap or click an answer / the pad keys
 //   or type the number and press Enter (Backspace deletes, Escape leaves)
 
@@ -9,13 +17,14 @@ import { pick } from '../core/random.js';
 import { go } from '../core/app.js';
 import { t, getLang, speechLang } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
-import { getSettings, recordRound } from '../core/storage.js';
+import { getSettings, getLevelProgress, recordRound } from '../core/storage.js';
 import { sfx, speak, canSpeak } from '../core/audio.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
 import { getModule } from '../modules/index.js';
 
-const NEXT_DELAY = 1150; // ms to enjoy a right answer before the next question
+const NEXT_DELAY = 1150;   // ms to enjoy a right answer before the next question
+const NUDGE_AFTER = 12000; // ms of hesitation before the lightbulb starts to wiggle
 
 export function playScreen(root, { moduleId, levelId, review }) {
   const mod = getModule(moduleId);
@@ -32,7 +41,11 @@ export function playScreen(root, { moduleId, levelId, review }) {
   let typed = '';        // digits typed so far
   let busy = false;      // true while celebrating a right answer
   let ghost = false;     // true once the answer is being shown as a model to copy
+  let helped = false;    // true once the picture was opened as help for this question
+  let asked = 0;         // questions shown so far
+  let nudgeTimer = 0;
   let blankEl = null;
+  const firstVisit = !review && !getLevelProgress(mod.id, level.id);
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const quit = () => go('map', { moduleId: mod.id });
@@ -44,7 +57,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
     fill, runner, h('span', { class: 'track-goal' }, theme.goal));
   const hintBtn = h('button', {
     class: 'icon-btn hint-btn', 'aria-label': t('hint'), title: t('hint'),
-    onclick: () => { sfx.tap(); showVisual(); },
+    onclick: () => { sfx.tap(); showVisual(true); },
   }, '💡');
   const listenBtn = settings.speech && canSpeak() && mod.speech && h('button', {
     class: 'icon-btn', 'aria-label': t('listen'), title: t('listen'),
@@ -88,13 +101,15 @@ export function playScreen(root, { moduleId, levelId, review }) {
     }
   }
 
-  function showVisual() {
+  /** `asHelp` is false only for the worked example at the start of a new level. */
+  function showVisual(asHelp) {
     if (!mod.renderVisual || visual.childElementCount) return;
     const picture = mod.renderVisual(q);
     if (!picture) return;
     visual.replaceChildren(picture);
     visual.classList.add('shown');
     hintBtn.hidden = true;
+    if (asHelp) helped = true;
   }
 
   function drawAnswers() {
@@ -123,6 +138,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
     typed = '';
     busy = false;
     ghost = false;
+    helped = false;
     blankEl = null;
 
     eq.replaceChildren(...q.tokens.map((tok) => {
@@ -132,8 +148,12 @@ export function playScreen(root, { moduleId, levelId, review }) {
     }));
     visual.replaceChildren();
     visual.classList.remove('shown');
-    hintBtn.hidden = !mod.renderVisual || q.visual === 'always';
-    if (q.visual === 'always') showVisual();
+    hintBtn.hidden = !mod.renderVisual;
+    hintBtn.classList.remove('nudge');
+    if (q.visual === 'intro' && firstVisit && asked === 0) showVisual(false); // worked example
+    asked += 1;
+    clearTimeout(nudgeTimer);
+    nudgeTimer = setTimeout(() => hintBtn.classList.add('nudge'), NUDGE_AFTER);
     drawAnswers();
     drawBlank();
     updateTrack();
@@ -164,11 +184,12 @@ export function playScreen(root, { moduleId, levelId, review }) {
 
   function submit(value, btn) {
     if (busy || value === '' || value == null) return;
-    const res = round.answer(value);
+    const res = round.answer(value, helped);
     typed = '';
 
     if (res.correct) {
       busy = true;
+      clearTimeout(nudgeTimer);
       ghost = false;
       blankEl.textContent = String(q.answer);
       blankEl.className = 'tok blank solved';
@@ -195,7 +216,7 @@ export function playScreen(root, { moduleId, levelId, review }) {
       wrongBtn.disabled = true;
     }
     shake(blankEl);
-    if (res.showVisual) showVisual();
+    if (res.showVisual) showVisual(true);
     if (res.showAnswer) {
       ghost = true;
       const rightBtn = [...answers.querySelectorAll('.choice')].find((b) => b.dataset.value === String(q.answer));
@@ -212,8 +233,6 @@ export function playScreen(root, { moduleId, levelId, review }) {
       levelId: level?.id || null,
       review: !!review,
       stars: result.stars,
-      firstTry: result.firstTry,
-      total: result.total,
       firstCompletion: saved.firstCompletion,
     });
   }
@@ -233,5 +252,6 @@ export function playScreen(root, { moduleId, levelId, review }) {
   return () => {
     document.removeEventListener('keydown', onKey);
     timers.forEach(clearTimeout);
+    clearTimeout(nudgeTimer);
   };
 }

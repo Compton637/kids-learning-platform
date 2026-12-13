@@ -30,8 +30,8 @@ export function stickerFor(index) {
   return stickers[index % stickers.length];
 }
 
-// A fact is "tricky" once it has needed more than one try, until it has been
-// answered right on the first try twice in a row.
+// A fact is "tricky" once it has needed more than one try or the picture, until
+// it has been answered unaided twice in a row.
 export function trickyKeys(moduleId) {
   const facts = getModuleProgress(moduleId).facts;
   return Object.keys(facts)

@@ -19,7 +19,7 @@ that more subjects can be plugged in later.
 | --- | --- |
 | Home | Tap the subject card to play. Pick a theme, open the sticker book, switch sound. |
 | Map | A trail of 21 levels in four worlds. A level opens when the one before it is finished. |
-| Play | Eight questions. Tap an answer or type the number. Counters (ten-frames, base-ten blocks) show the sum. |
+| Play | Eight questions, shown as numbers only. Tap an answer or type the number. A lightbulb opens a picture (ten-frames, base-ten blocks) when help is needed. |
 | Result | One to three stars, and a new sticker the first time a level is finished. |
 | Sticker book | One sticker per level, a golden frame for three stars. Each theme has its own set. |
 | Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
@@ -27,6 +27,13 @@ that more subjects can be plugged in later.
 It is deliberately gentle: there is no timer, a wrong answer only means "try again",
 the picture appears by itself after two misses, the answer is shown after three, and
 finishing a round always earns at least one star.
+
+It also rewards thinking over counting. A question starts without a picture. Stars
+count only the answers that were right the first time without opening the picture,
+and a question answered with help comes back later in the round. In the picture of a
+sum, the first number is one solid block with its numeral on it, so the total cannot
+be found by counting every counter: the child has to count on from the first number
+or see how the counters fill the ten.
 
 Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
 
@@ -103,7 +110,7 @@ curriculum) and `js/screens/play.js` (the main interaction). Useful things to re
 
 - Is the level progression right for a six-year-old who starts out knowing sums within 10?
 - Are the wrong answer choices in `questions.js` the mistakes children really make?
-- Is the feedback gentle and motivating enough? What would make her want to come back?
+- Is the feedback gentle and motivating enough? What would make a child want to come back?
 - What should the next subject be, and does the module contract support it?
 
 Please keep to the constraints: no build step, no dependencies, no network calls,

@@ -76,17 +76,18 @@ function report() {
         stat(`${stars} / ${mod.levels.length * 3}`, t('totalStars')),
         stat(`${played.length} / ${mod.levels.length}`, t('levelsDone')),
         stat(String(rounds), t('rounds'))),
+      h('p', { class: 'note' }, t('unaidedNote')),
       h('div', { class: 'table-wrap' }, h('table', { class: 'table' },
         h('thead', null, h('tr', null,
           h('th', null, t('level')), h('th', null, t('best')), h('th', null, t('plays')),
-          h('th', null, t('firstTry')), h('th', null, t('lastPlayed')))),
+          h('th', null, t('unaided')), h('th', null, t('lastPlayed')))),
         h('tbody', null, mod.levels.map((level, i) => {
           const p = progress.levels[level.id];
           return h('tr', { class: p ? '' : 'dim' },
             h('td', null, h('strong', null, `${i + 1}. ${tl(level.title)}`), h('span', { class: 'ex' }, level.example)),
             h('td', null, p ? starRow(p.stars) : '–'),
             h('td', null, p ? String(p.plays) : '–'),
-            h('td', null, p ? `${Math.round(p.bestFirstTry * 100)} %` : '–'),
+            h('td', null, p ? `${Math.round((p.bestUnaided || 0) * 100)} %` : '–'),
             h('td', null, p ? date.format(new Date(p.lastPlayed)) : t('notPlayed')));
         })))));
 

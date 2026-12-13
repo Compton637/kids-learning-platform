@@ -16,7 +16,7 @@ const oneOf = (...makers) => pick(makers)();
 const chance = (p) => Math.random() < p;
 
 export const G = {
-  // ---- World 1: within 10 (what she already knows, then the gaps around it) ----
+  // ---- World 1: within 10 (a confident start, then the gaps around it) ----
   add10: () => { const a = R(1, 9); return add(a, R(1, 10 - a)); },
   sub10: () => { const a = R(2, 10); return sub(a, R(1, a)); },
   mix10: () => oneOf(G.add10, G.sub10),
@@ -87,46 +87,49 @@ export const WORLDS = [
 
 // input:   'choice' = tap one of a few answers (new ideas), 'pad' = type the number (practice)
 // choices: how many answers to offer in choice mode
-// visual:  'always' = counters are on screen from the start (new ideas),
-//          'hint'   = counters appear from the lightbulb, or by themselves after two misses
+// visual:  The picture is never on screen by default: thinking comes first. It opens from
+//          the lightbulb, or by itself after two misses.
+//          'intro' = this level teaches a new idea, so the very first question of a
+//                    level not finished yet shows the picture as an example
+//          'hint'  = no example
 // example: shown under the level on the map, so no reading is needed
 export const LEVELS = [
-  { id: 'add10', world: 'w10', example: '6 + 2', gen: G.add10, input: 'choice', choices: 3, visual: 'always',
+  { id: 'add10', world: 'w10', example: '6 + 2', gen: G.add10, input: 'choice', choices: 3, visual: 'hint',
     title: { en: 'Adding up to 10', fi: 'Yhteenlasku 0–10' } },
-  { id: 'sub10', world: 'w10', example: '9 − 4', gen: G.sub10, input: 'choice', choices: 3, visual: 'always',
+  { id: 'sub10', world: 'w10', example: '9 − 4', gen: G.sub10, input: 'choice', choices: 3, visual: 'hint',
     title: { en: 'Taking away within 10', fi: 'Vähennyslasku 0–10' } },
   { id: 'mix10', world: 'w10', example: '7 − 3', gen: G.mix10, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Plus and minus within 10', fi: 'Plus ja miinus 0–10' } },
-  { id: 'bonds10', world: 'w10', example: '6 + ? = 10', gen: G.bonds10, input: 'choice', choices: 4, visual: 'always',
+  { id: 'bonds10', world: 'w10', example: '6 + ? = 10', gen: G.bonds10, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Friends of 10', fi: 'Kymppiparit' } },
   { id: 'missing10', world: 'w10', example: '3 + ? = 8', gen: G.missing10, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Missing numbers within 10', fi: 'Puuttuva luku 0–10' } },
 
-  { id: 'doubles', world: 'w20', example: '6 + 6', gen: G.doubles, input: 'choice', choices: 4, visual: 'always',
+  { id: 'doubles', world: 'w20', example: '6 + 6', gen: G.doubles, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Doubles', fi: 'Tuplat' } },
-  { id: 'tenplus', world: 'w20', example: '10 + 4', gen: G.tenplus, input: 'choice', choices: 4, visual: 'always',
+  { id: 'tenplus', world: 'w20', example: '10 + 4', gen: G.tenplus, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Ten and some more', fi: 'Kymmenen ja lisää' } },
-  { id: 'add20', world: 'w20', example: '12 + 5', gen: G.add20, input: 'choice', choices: 4, visual: 'always',
+  { id: 'add20', world: 'w20', example: '12 + 5', gen: G.add20, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Adding within 20', fi: 'Yhteenlasku 10–20' } },
-  { id: 'sub20', world: 'w20', example: '17 − 4', gen: G.sub20, input: 'choice', choices: 4, visual: 'always',
+  { id: 'sub20', world: 'w20', example: '17 − 4', gen: G.sub20, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Taking away within 20', fi: 'Vähennyslasku 10–20' } },
   { id: 'mix20a', world: 'w20', example: '15 + 3', gen: G.mix20a, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Plus and minus within 20', fi: 'Plus ja miinus 10–20' } },
 
-  { id: 'make10', world: 'bridge', example: '9 + 4', gen: G.make10, input: 'choice', choices: 4, visual: 'always',
+  { id: 'make10', world: 'bridge', example: '9 + 4', gen: G.make10, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Over ten with 9 and 8', fi: 'Kympin yli luvuilla 9 ja 8' } },
   { id: 'addcross', world: 'bridge', example: '7 + 6', gen: G.addcross, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Adding over ten', fi: 'Yhteenlasku kympin yli' } },
-  { id: 'subcross', world: 'bridge', example: '13 − 5', gen: G.subcross, input: 'choice', choices: 4, visual: 'always',
+  { id: 'subcross', world: 'bridge', example: '13 − 5', gen: G.subcross, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Taking away over ten', fi: 'Vähennyslasku kympin yli' } },
   { id: 'mix20', world: 'bridge', example: '8 + 7', gen: G.mix20, input: 'pad', choices: 4, visual: 'hint',
     title: { en: 'Everything within 20', fi: 'Kaikki laskut 0–20' } },
   { id: 'missing20', world: 'bridge', example: '8 + ? = 14', gen: G.missing20, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Missing numbers within 20', fi: 'Puuttuva luku 0–20' } },
 
-  { id: 'tens', world: 'w100', example: '20 + 30', gen: G.tens, input: 'choice', choices: 4, visual: 'always',
+  { id: 'tens', world: 'w100', example: '20 + 30', gen: G.tens, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Whole tens', fi: 'Täydet kympit' } },
-  { id: 'tensones', world: 'w100', example: '30 + 4', gen: G.tensones, input: 'choice', choices: 4, visual: 'always',
+  { id: 'tensones', world: 'w100', example: '30 + 4', gen: G.tensones, input: 'choice', choices: 4, visual: 'intro',
     title: { en: 'Tens and ones', fi: 'Kympit ja ykköset' } },
   { id: 'add100', world: 'w100', example: '23 + 4', gen: G.add100, input: 'choice', choices: 4, visual: 'hint',
     title: { en: 'Adding ones to big numbers', fi: 'Ykkösten lisääminen' } },
