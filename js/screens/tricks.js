@@ -1,3 +1,5 @@
+import { getTheme } from '../core/themes.js';
+import { performanceTitle } from '../rewards/performances.js';
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
@@ -10,14 +12,15 @@ export function tricksScreen(root, { preview = false }) {
   const close = () => go(preview ? 'parent' : 'home');
   let dispose;
   function tile(item) {
+    const title = tl(performanceTitle(item,getTheme().id));
     const open = preview || known.has(item.id);
     // In the parent preview show each story's transformation even on a fresh save.
     const look = preview && item.id === 'reef' ? { ...growth, hair: rainbowHair } : growth;
     return h('button', { class: 'film-tile', disabled: !open,
-      'aria-label': tl(item.title) + (open ? '' : ' · ' + t('locked')),
+      'aria-label': title + (open ? '' : ' · ' + t('locked')),
       onclick: () => { dispose = showMovie(item, look); } },
       open ? picture(item, look) : h('span', { class: 'film film-lock' }, '🔒'),
-      h('span', { class: 'film-name' }, open && '▶ ', tl(item.title)));
+      h('span', { class: 'film-name' }, open && '▶ ', title));
   }
   const section = (name, list) => h('section', null,
     h('h2', null, t(name)), h('div', { class: 'film-grid' }, list.map(tile)));

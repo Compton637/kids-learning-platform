@@ -108,7 +108,8 @@ One JSON object in `localStorage` under `starTrail.v1`:
 ```js
 {
   version: 1,
-  settings: { lang, theme, sound, speech, childName, unlockAll, answerMode, roundLength },
+  settings: { lang, theme, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
+  rewards: ['bow', 'catch'], // shared scene IDs, most recent last
   progress: {
     arithmetic: {
       levels: { add10: { stars: 3, plays: 2, bestUnaided: 0.875, lastPlayed: 1765600000000 } },
@@ -122,6 +123,19 @@ One JSON object in `localStorage` under `starTrail.v1`:
 If `localStorage` is unavailable the game runs without saving. The parent corner
 can export this object as text and import it on another device. Level ids and
 module ids are the keys, so renaming one loses its progress; adding levels is safe.
+
+## Themes and progress
+
+The home picker changes only `settings.theme`. Older saves and imports map
+`ocean` to `princess` and `space` to `robot`. An unknown ID defaults to `unicorn`.
+The module, level and fact IDs stay the same. The map can override a world's
+display name and icon while retaining its range and level order. Each theme
+supplies a sticker for the same completed level.
+
+`rewards/catalog.js` chooses a shared scene ID. The book, round player and
+parent preview resolve that ID to the selected character, scenery and title.
+Stories come from world completion. Neither replay nor switching characters
+updates the discovery order.
 
 ## The arithmetic curriculum (`modules/arithmetic/levels.js`)
 

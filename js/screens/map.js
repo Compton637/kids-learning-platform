@@ -46,7 +46,7 @@ export function mapScreen(root, { moduleId }) {
       },
     },
       index === now && h('span', { class: `node-mascot${ZIGZAG[index % ZIGZAG.length] < 50 ? ' on-right' : ''}`, 'aria-hidden': 'true' },
-        theme.id === 'unicorn' ? companion(collection(modules).growth) : theme.mascot),
+        companion(collection(modules).growth)),
       open ? String(index + 1) : '🔒',
       stars > 0 && h('span', { class: `node-sticker${stars === 3 ? ' gold' : ''}` }, stickerFor(index)));
 
@@ -66,8 +66,8 @@ export function mapScreen(root, { moduleId }) {
   const body = h('div', { class: 'map-body' }, svg);
   for (const world of mod.worlds) {
     body.append(h('div', { class: 'world-head' },
-      h('span', { class: 'world-icon' }, world.icon),
-      h('span', { class: 'world-title' }, tl(world.title)),
+      h('span', { class: 'world-icon' }, theme.worlds?.[world.id]?.icon || world.icon),
+      h('span', { class: 'world-title' }, tl(theme.worlds?.[world.id]?.title || world.title)),
       h('span', { class: 'world-range' }, world.range)));
     mod.levels.forEach((level, index) => { if (level.world === world.id) body.append(stop(level, index)); });
   }

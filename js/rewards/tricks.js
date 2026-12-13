@@ -1,4 +1,5 @@
 import { at, group, ink, path, oval, line, dot, star, glint, repeat, tau, sin, cos, jump, ease, span, stage } from './stage.js';
+import { themedFilm } from './performances.js';
 import { pony } from './unicorn.js';
 import { rainbow, cloud, balloon, bubble, heart, butterfly, flower, colors, cake, sky, sparkles } from './art.js';
 import { adventure } from './tales.js';
@@ -7,14 +8,14 @@ import { tales } from './catalog.js';
 // Each action sets the pony's path and joint angles. Props can pass in front
 // of or behind her. t is a fraction of the action, independent of frame rate.
 export function film(item, growth = {}, theme = 'unicorn') {
+  if (theme === 'princess' || theme === 'robot') return themedFilm(item.id, growth, theme);
   if (tales.includes(item)) return adventure(item.id, growth);
   const scene = stage();
   const { move, fade, track, compose } = scene;
   const id = item.id;
-  const themeSky = { space: 'night', ocean: 'garden', unicorn: 'peach' }[theme];
   const kind = ['disco','catch','juggle'].includes(id) ? 'night'
     : ['garden','rope','board','butterfly'].includes(id) ? 'garden'
-    : ['nap','spell','flight'].includes(id) ? 'dream' : themeSky || 'peach';
+    : ['nap','spell','flight'].includes(id) ? 'dream' : 'peach';
   const background = sky(scene, kind);
   const pose = { ...growth };
   const arc = t => jump(span(t,.07,.9));

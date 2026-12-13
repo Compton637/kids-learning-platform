@@ -4,16 +4,17 @@ import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
 import { film } from './tricks.js';
 import { duration, tales } from './catalog.js';
-import { portrait } from './unicorn.js';
+import { characterArt, friendArt } from './characters.js';
+import { performanceTitle } from './performances.js';
 
 export const stillMode = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export function companion(growth) {
+export function companion(growth, theme = getTheme().id) {
   const icon = h('span', { class: 'pony-art', 'aria-hidden': 'true' });
-  icon.innerHTML = portrait(growth);
+  icon.innerHTML = characterArt(theme, growth);
   if (growth.friend) {
     const friend = h('span', { class: 'pony-friend' });
-    friend.innerHTML = portrait({});
+    friend.innerHTML = friendArt(theme);
     icon.append(friend);
   }
   return icon;
@@ -47,10 +48,11 @@ export function showMovie(item, growth, { round = false, onExit } = {}) {
   const host = h('div', { class: 'film' });
   const replay = h('button', { class: 'btn white', onclick: play }, '↻ ', t('again'));
   const close = h('button', { class: 'btn', onclick: leave }, round ? t('next') + ' ▶' : t('close'));
-  const modal = h('dialog', { class: 'cinema', 'aria-label': tl(item.title),
+  const title = tl(performanceTitle(item,getTheme().id));
+  const modal = h('dialog', { class: 'cinema', 'aria-label': title,
     oncancel: e => { e.preventDefault(); leave(); },
     onkeydown: e => e.stopPropagation() },
-    h('h2', null, tl(item.title)), host, h('div', { class: 'film-tools' }, replay, close));
+    h('h2', null, title), host, h('div', { class: 'film-tools' }, replay, close));
   let stop, timer;
   function dispose() {
     stop?.();

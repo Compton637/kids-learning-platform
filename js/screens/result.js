@@ -36,7 +36,7 @@ export function resultScreen(root, p) {
 
   root.append(h('main', { class: 'result' },
     h('div', { class: 'result-card' },
-      h('div', { class: 'result-mascot' }, theme.id === 'unicorn' ? companion(growth) : theme.mascot),
+      h('div', { class: 'result-mascot' }, companion(growth)),
       h('h1', { class: 'result-title' }, finishedAll ? t('allDone') : t('levelDone')),
       h('div', { class: 'big-stars', 'aria-label': `${p.stars} / 3` }, stars),
       sticker,

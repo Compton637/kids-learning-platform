@@ -59,8 +59,8 @@ export function playScreen(root, { moduleId, levelId, review }) {
 
   // ---------- skeleton ----------
   const fill = h('div', { class: 'track-fill' });
-  const runner = h('span', { class: `track-mascot${theme.mascotFacesLeft && theme.id !== 'unicorn' ? ' flip' : ''}` },
-    theme.id === 'unicorn' ? companion({ ...growth, friend: false }) : theme.mascot);
+  const runner = h('span', { class: 'track-mascot' },
+    companion({ ...growth, friend: false }));
   const track = h('div', { class: 'track', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100' },
     fill, runner, h('span', { class: 'track-goal' }, theme.goal));
   const hintBtn = h('button', {

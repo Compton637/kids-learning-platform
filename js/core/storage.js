@@ -9,7 +9,7 @@ const freshState = () => ({
   settings: {
     lang: 'fi',          // 'fi' | 'en' (see js/core/i18n.js)
     theme: 'unicorn',
-    celebrations: true, // show the unicorn after correct answers and rounds
+    celebrations: true, // show the active character after correct answers and rounds
     sound: true,         // sound effects
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
@@ -33,9 +33,14 @@ let persistent = true;
 function merge(saved) {
   const base = freshState();
   if (!saved || typeof saved !== 'object') return base;
+  const settings = { ...base.settings, ...(saved.settings || {}) };
+  // Migrate old device settings and imported backups without touching scores.
+  if (settings.theme === 'ocean') settings.theme = 'princess';
+  if (settings.theme === 'space') settings.theme = 'robot';
+  if (!['unicorn','princess','robot'].includes(settings.theme)) settings.theme = 'unicorn';
   return {
     version: 1,
-    settings: { ...base.settings, ...(saved.settings || {}) },
+    settings,
     rewards: Array.isArray(saved.rewards) ? [...new Set(saved.rewards.filter(id => typeof id === 'string'))] : [],
     progress: saved.progress && typeof saved.progress === 'object' ? saved.progress : {},
   };

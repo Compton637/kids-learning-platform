@@ -9,7 +9,9 @@ that more subjects can be plugged in later.
 
 - Works with touch (iPad), mouse and keyboard.
 - Finnish by default, English available in the parent corner.
-- Three themes: unicorns, ocean, space.
+- Choose Unicorns, Princesses or Robots on Home. Change characters at any time
+  between rounds. Levels, stars, practice history, sticker slots and trick unlocks
+  carry over on the same device and browser.
 - No accounts, no tracking, no server. Progress is saved in the browser only.
 - No build step and no dependencies: plain HTML, CSS and JavaScript modules.
 
@@ -44,17 +46,18 @@ until the child solves it. Subtraction follows the same idea in reverse.
 
 Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
 
-### Unicorn rewards
+### Character rewards
 
 Every solved question gets a 2.3-second trick in the answer area, even after
 a retry or a hint. Around the middle of a round, a 2.45-second surprise plays
 instead. Finishing a round brings a longer, skippable performance. The first
 time all levels of a world have stars, a 9.2-second story replaces that
-performance. The four worlds give the unicorn a friend, wings, a rainbow
-mane and a crown. The regular stars, stickers and review rules are unchanged.
+performance. Each theme has 24 scenes. Try the unicorn’s rainbow leap,
+the princess’s magic carpet and the robot’s jetpack. Finishing worlds also
+changes the characters, starting with a little friend.
 
 Use **Temppukirja / Trick book** on Home to replay earned scenes. The parent
-corner has a preview of all 24 scenes and a switch to disable automatic
+corner has a preview of all 24 scenes in the selected theme and a switch to disable automatic
 playback. The device's reduced motion preference also disables autoplay
 and shows stills in the book. All themes share the same collection.
 The save contains recent trick IDs. Stories are derived from finished
@@ -94,7 +97,7 @@ world completions, backups and scene rendering in all three themes. No dependenc
 
 ```
 index.html                 one page; every screen renders into #app
-css/styles.css             all styles; colours come from theme variables
+css/                       layout, theme variables and reward player styles
 js/main.js                 entry point: registers screens, starts the app
 js/core/                   the engine, knows nothing about arithmetic
   app.js                   screen manager, browser Back handling
@@ -105,7 +108,8 @@ js/core/                   the engine, knows nothing about arithmetic
   i18n.js                  Finnish and English strings
   audio.js                 synthesised sound effects, optional read-aloud
   dom.js, random.js        small helpers
-js/screens/                home, map, play, result, stickers, parent
+js/screens/                home, map, play, result, stickers, tricks, parent
+js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects
   index.js                 the list of subjects
   arithmetic/              levels.js (curriculum), questions.js, visuals.js, index.js
@@ -124,7 +128,9 @@ the same shape as `js/modules/arithmetic/index.js`, then add it to the array in
 `js/modules/index.js`. Home, map, play, stickers and the parent report pick it up
 with no other change. The contract is in `docs/ARCHITECTURE.md`.
 
-**Add a theme.** Add an object to `THEMES` in `js/core/themes.js`.
+**Add a theme.** Register its ID and palette in `js/core/themes.js` and allow
+the ID in `js/core/storage.js`. Add scenery, a portrait and a performance for
+each shared reward ID under `js/rewards/`. Keep the IDs stable across themes.
 
 **Add a language.** Add a block to `STRINGS` and an entry to `LANGS` in
 `js/core/i18n.js`, and add that language to the `{ en, fi }` title objects in themes
