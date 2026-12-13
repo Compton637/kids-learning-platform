@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <title>Tähtipolku</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A gentle learning game for young children. First subject: adding and taking away.">
+  <meta name="theme-color" content="#f6d9ff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tähtipolku">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Floating theme decorations, drawn behind everything. -->
+  <div id="decor" aria-hidden="true"></div>
+  <!-- Every screen renders into this element (see js/core/app.js). -->
+  <div id="app"></div>
+  <!-- Sparkles and confetti are drawn here, above everything. -->
+  <div id="fx" aria-hidden="true"></div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

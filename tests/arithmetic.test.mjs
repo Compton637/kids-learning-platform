@@ -1,0 +1,68 @@
+// Checks every arithmetic level by generating thousands of questions.
+// Run with:  node tests/arithmetic.test.mjs
+// No dependencies. Exits with code 1 if anything is wrong.
+
+import arithmetic from '../js/modules/arithmetic/index.js';
+import { parseKey, keyOf, formatFact } from '../js/modules/arithmetic/questions.js';
+import { buildQuestions, starsFor } from '../js/core/session.js';
+
+let failures = 0;
+const check = (ok, message) => { if (!ok) { failures += 1; console.error('FAIL', message); } };
+
+// What each level promises about its numbers: [largest number allowed, may the ones cross a ten?]
+const LIMITS = {
+  add10: 10, sub10: 10, mix10: 10, bonds10: 10, missing10: 10,
+  doubles: 20, tenplus: 20, add20: 20, sub20: 20, mix20a: 20,
+  make10: 20, addcross: 20, subcross: 20, mix20: 20, missing20: 20,
+  tens: 100, tensones: 100, add100: 100, sub100: 100, tens100: 100, mix100: 100,
+};
+const NO_REGROUPING = ['add20', 'sub20', 'mix20a', 'tens', 'tensones', 'add100', 'sub100', 'tens100', 'mix100'];
+const MUST_CROSS_TEN = ['make10', 'addcross', 'subcross'];
+
+for (const level of arithmetic.levels) {
+  const seen = new Set();
+  for (let i = 0; i < 3000; i++) {
+    const q = level.generate();
+    const d = q.data;
+    const where = `${level.id}: ${formatFact(q.key)}`;
+    seen.add(q.key);
+
+    check(d.op === '+' ? d.a + d.b === d.c : d.a - d.b === d.c, `${where} arithmetic is wrong`);
+    check([d.a, d.b, d.c].every((n) => Number.isInteger(n) && n >= 0), `${where} has a negative or non-integer number`);
+    check(Math.max(d.a, d.b, d.c) <= LIMITS[level.id], `${where} goes above ${LIMITS[level.id]}`);
+    check(q.answer === (d.blank === 'r' ? d.c : d.blank === 'a' ? d.a : d.b), `${where} answer does not match the blank`);
+    check(q.tokens.filter((tok) => tok.blank).length === 1, `${where} must have exactly one blank`);
+
+    check(q.choices.includes(q.answer), `${where} choices miss the answer`);
+    check(new Set(q.choices).size === q.choices.length, `${where} choices repeat`);
+    check(q.choices.length === level.choices, `${where} has ${q.choices.length} choices, wanted ${level.choices}`);
+    check(q.choices.every((n) => Number.isInteger(n) && n >= 0), `${where} has a bad choice`);
+    check(q.choices.every((n, j) => j === 0 || q.choices[j - 1] < n), `${where} choices are not ascending`);
+
+    check(keyOf(parseKey(q.key)) === q.key, `${where} key does not round-trip`);
+    const again = arithmetic.questionFromKey(q.key);
+    check(again && again.answer === q.answer, `${where} cannot be rebuilt from its key`);
+
+    const bigger = d.op === '+' ? d.c : d.a; // the whole
+    const part = d.b;
+    if (NO_REGROUPING.includes(level.id)) {
+      const onesOk = d.op === '+' ? (d.a % 10) + (d.b % 10) <= 10 : (d.a % 10) >= (d.b % 10);
+      check(onesOk, `${where} needs regrouping, which this level should avoid`);
+    }
+    if (MUST_CROSS_TEN.includes(level.id)) {
+      const small = d.op === '+' ? Math.max(d.a, d.b) : d.c;
+      check(bigger > 10 && small < 10 && part < 10, `${where} should cross ten`);
+    }
+  }
+  check(seen.size >= 8, `${level.id} only has ${seen.size} different questions`);
+  const round = buildQuestions(level, 8);
+  check(new Set(round.map((q) => q.key)).size === 8, `${level.id} repeated a question inside one round`);
+  console.log(`${level.id.padEnd(10)} ${String(seen.size).padStart(4)} different questions, e.g. ${[...seen].slice(0, 4).map(formatFact).join('   ')}`);
+}
+
+check(starsFor(8, 8) === 3 && starsFor(7, 8) === 3 && starsFor(6, 8) === 2 && starsFor(5, 8) === 2 && starsFor(4, 8) === 1 && starsFor(0, 8) === 1, 'star thresholds changed');
+check(new Set(arithmetic.levels.map((l) => l.id)).size === arithmetic.levels.length, 'level ids must be unique');
+check(arithmetic.levels.every((l) => arithmetic.worlds.some((w) => w.id === l.world)), 'every level needs a known world');
+
+if (failures) { console.error(`\n${failures} check(s) failed`); process.exit(1); }
+console.log('\nAll arithmetic checks passed.');

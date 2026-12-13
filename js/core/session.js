@@ -1,0 +1,70 @@
+// One round of questions. This is subject-agnostic: it only needs question
+// objects with `key` and `answer` (see docs/ARCHITECTURE.md).
+//
+// Rules, chosen to be gentle:
+//   - A wrong answer costs nothing visible. The child simply tries again.
+//   - After 2 misses the screen shows the picture, after 3 it shows the answer.
+//   - A question that needed more than one try comes back once, a few
+//     questions later, so it is practised again while it is fresh.
+//   - Stars count answers that were right on the first try.
+
+import { recordFact } from './storage.js';
+
+const MAX_REPEATS = 3;
+
+/** Ask a level for `length` questions, avoiding duplicates where it can. */
+export function buildQuestions(level, length) {
+  const seen = new Set();
+  const out = [];
+  while (out.length < length) {
+    let q = level.generate();
+    for (let tries = 0; tries < 30 && seen.has(q.key); tries++) q = level.generate();
+    seen.add(q.key);
+    out.push(q);
+  }
+  return out;
+}
+
+export function starsFor(firstTry, total) {
+  const ratio = total ? firstTry / total : 0;
+  return ratio >= 0.85 ? 3 : ratio >= 0.6 ? 2 : 1; // finishing always earns a star
+}
+
+export function createRound(moduleId, questions) {
+  const queue = questions.map((q) => ({ ...q, repeat: false }));
+  const total = queue.length;
+  let index = 0;
+  let tries = 0;
+  let firstTry = 0;
+  let repeats = 0;
+
+  return {
+    get current() { return queue[index]; },
+    /** 0..1, how far along the track the mascot is. */
+    get progress() { return index / queue.length; },
+
+    answer(value) {
+      const q = queue[index];
+      if (String(value) !== String(q.answer)) {
+        tries += 1;
+        return { correct: false, tries, showVisual: tries >= 2, showAnswer: tries >= 3 };
+      }
+      const first = tries === 0;
+      if (!q.repeat) {
+        if (first) firstTry += 1;
+        recordFact(moduleId, q.key, first);
+        if (!first && repeats < MAX_REPEATS) {
+          queue.splice(Math.min(queue.length, index + 3), 0, { ...q, repeat: true });
+          repeats += 1;
+        }
+      }
+      index += 1;
+      tries = 0;
+      return { correct: true, first, done: index >= queue.length };
+    },
+
+    result() {
+      return { stars: starsFor(firstTry, total), firstTry, total };
+    },
+  };
+}

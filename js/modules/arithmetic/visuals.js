@@ -1,0 +1,68 @@
+// Pictures of a fact, so a sum can be counted and seen, not only remembered.
+//   up to 20:  ten-frames (two rows of five). First number in one colour, the
+//              second in another; things taken away are red dashed outlines;
+//              the unknown part is grey dashed outlines to count.
+//   above 20:  base-ten blocks (rods of ten and single ones).
+
+import { h } from '../../core/dom.js';
+
+const many = (kind, count) => Array(Math.max(0, count)).fill(kind);
+
+function cellsFor(d) {
+  if (d.op === '+') {
+    if (d.blank === 'b') return [...many('A', d.a), ...many('ghost', d.b)];
+    if (d.blank === 'a') return [...many('ghost', d.a), ...many('B', d.b)];
+    return [...many('A', d.a), ...many('B', d.b)];
+  }
+  // a − b = c: c counters stay, b are taken away
+  if (d.blank === 'b') return [...many('A', d.c), ...many('ghost', d.b)];
+  return [...many('A', d.c), ...many('gone', d.b)];
+}
+
+function tenFrames(d) {
+  const cells = cellsFor(d);
+  const frames = cells.length > 10 ? 2 : 1;
+  const wrap = h('div', { class: 'tenframes' });
+  for (let f = 0; f < frames; f++) {
+    const frame = h('div', { class: 'tf' });
+    for (let i = 0; i < 10; i++) {
+      const kind = cells[f * 10 + i];
+      frame.append(h('div', { class: 'cell' }, kind && h('span', { class: `dot ${kind}` })));
+    }
+    wrap.append(frame);
+  }
+  return wrap;
+}
+
+function numberBlocks(n, kind, goneTens = 0, goneOnes = 0) {
+  const tens = Math.floor(n / 10);
+  const ones = n % 10;
+  const group = h('div', { class: `bgroup ${kind}` });
+  for (let i = 0; i < tens; i++) {
+    // a rod is ten units stuck together, the same size as the loose ones
+    group.append(h('span', { class: `rod${i >= tens - goneTens ? ' gone' : ''}` },
+      Array.from({ length: 10 }, () => h('span', { class: 'unit' }))));
+  }
+  if (ones) {
+    const units = h('div', { class: 'units' });
+    for (let i = 0; i < ones; i++) units.append(h('span', { class: `unit${i >= ones - goneOnes ? ' gone' : ''}` }));
+    group.append(units);
+  }
+  return group;
+}
+
+function blocks(d) {
+  const wrap = h('div', { class: 'blocks' });
+  if (d.op === '+') {
+    wrap.append(numberBlocks(d.a, 'A'), h('span', { class: 'bsign' }, '+'), numberBlocks(d.b, 'B'));
+  } else {
+    const goneTens = Math.min(Math.floor(d.b / 10), Math.floor(d.a / 10));
+    const goneOnes = Math.min(d.b % 10, d.a % 10);
+    wrap.append(numberBlocks(d.a, 'A', goneTens, goneOnes));
+  }
+  return wrap;
+}
+
+export function renderVisual(d) {
+  return Math.max(d.a, d.b, d.c) > 20 ? blocks(d) : tenFrames(d);
+}
