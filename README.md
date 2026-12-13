@@ -23,7 +23,7 @@ For new work, create a fresh branch from the latest `main` and open a new pull r
 | Screen | What happens |
 | --- | --- |
 | Home | Choose a maths path, mini-game or collection. Set mini-game difficulty or toggle sound. |
-| Map | All levels are available during development. Normal progression opens the next level on each path after completion. |
+| Map | Levels are numbered along the path. A banner names each stage and says what its sums share, such as numbers 0–10 or crossing ten. Under each level is one sample sum. All levels are available during development. Normal progression opens the next level on each path after completion. |
 | Play | Clear obstacles with correct answers. Use the bulb for a picture. |
 | Mini-games | Choose a plane and the arithmetic for the stops, then pick a rescue flight or a memory game. |
 | Result | Earn stars, gems and a first-completion sticker. Every third level offers a bonus game. |

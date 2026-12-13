@@ -41,11 +41,11 @@ A subject is one object, registered in `js/modules/index.js`:
   id: 'arithmetic',                    // key under which progress is saved; never rename
   icon: '🔢',
   title: { en: 'Maths', fi: 'Matikka' },
-  worlds: [{ id, icon, range, title: { en, fi } }],   // groups of levels on the map
+  worlds: [{ id, icon, about: { en, fi }, title: { en, fi } }],   // groups of levels on the map; `about` says what they share
   levels: [{
     id,                                // key for saved progress; never rename
     world,                             // id of a world
-    example: '6 + 2',                  // shown under the level on the map
+    example: '6 + 2 = ?',              // one sum of the level, shown under it on the map
     title: { en, fi },                 // for the parent report
     generate(),                        // returns one random Question
   }],
