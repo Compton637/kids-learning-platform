@@ -5,7 +5,8 @@ import {
 } from '../js/games/flight.js';
 import { flights, games, planes, planeFor, opened, nextPlane } from '../js/games/catalog.js';
 import { difficultyOptions, difficultyFor, GEMS_PER_ANSWER, GEMS_PER_STAR } from '../js/core/config.js';
-import { cover, scene, passengerPose, planeArt, icons, critterPortrait } from '../js/games/art.js';
+import { scene, passengerPose, planeArt, icons, critterPortrait } from '../js/games/art.js';
+import { cover } from '../js/games/covers.js';
 import { deal } from '../js/games/pairs.js';
 import {
   getLevelProgress, getWallet, getCampaign, recordRound, addGems, choosePlane, load, exportData, importData, resetProgress,

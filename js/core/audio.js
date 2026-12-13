@@ -71,6 +71,15 @@ export const sfx = {
   count: () => tone(440, 0, 0.13, 'triangle', 0.09),
   takeoff: () => { tone(880, 0, 0.3, 'triangle', 0.1); sweep(220, 520, 0, 0.45, 'sine', 0.06); },
   land: () => [392, 523.25, 659.25].forEach((f, i) => tone(f, i * 0.12, 0.3, 'sine', 0.1)),
+  // The rocket: a laser, stone breaking, a bolt bouncing off metal, slime and a saucer.
+  laser: () => sweep(1500, 420, 0, 0.1, 'square', 0.035),
+  boom: () => { sweep(240, 55, 0, 0.26, 'triangle', 0.16); sweep(900, 120, 0, 0.12, 'sawtooth', 0.03); },
+  crack: () => sweep(520, 210, 0, 0.09, 'triangle', 0.12),
+  ping: () => { tone(1976, 0, 0.07, 'sine', 0.07); tone(2637, 0.05, 0.09, 'sine', 0.05); },
+  goo: () => sweep(560, 190, 0, 0.16, 'sine', 0.07),
+  splat: () => sweep(320, 760, 0, 0.08, 'sine', 0.08),
+  zap: (away = false) => away ? [0, 0.09, 0.18].forEach((d, i) => sweep(500 + i * 260, 1300 + i * 320, d, 0.12, 'triangle', 0.09))
+    : sweep(900, 300, 0, 0.14, 'triangle', 0.1),
   flip: () => sweep(420, 640, 0, 0.07, 'triangle', 0.06),
   peek: () => sweep(520, 1040, 0, 0.35, 'sine', 0.08),
 

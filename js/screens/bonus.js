@@ -6,7 +6,8 @@ import { getCampaign, getWallet, choosePlane } from '../core/storage.js';
 import { LEVELS_PER_BONUS } from '../core/config.js';
 import { getModule, course } from '../modules/index.js';
 import { bonusRotation, memory, opened, nextPlane, planeFor } from '../games/catalog.js';
-import { icons, cover, planeArt } from '../games/art.js';
+import { icons, planeArt } from '../games/art.js';
+import { cover, craft } from '../games/covers.js';
 
 // A bonus is a complete game using the level just played for its two stops.
 // A saved invitation stores only a count and curriculum IDs, never a URL.
@@ -22,7 +23,7 @@ export function invitation(ticket, showTopic=false) {
     go('arcade',{gameId:game.id,category,levelId,bonusNumber:number});
   };
   return h('button',{class:'bonus-ticket',onclick:open},
-    h('span',{class:'ticket-icon','aria-hidden':'true',innerHTML:game===memory?cover(game):planeArt(planeFor(getWallet()))}),
+    h('span',{class:'ticket-icon','aria-hidden':'true',innerHTML:game===memory?cover(game):craft(game,planeFor(getWallet()),true)}),
     h('span',{},h('small',{},t('bonus'),showTopic && ' · '+tl(level.title)),tl(game.title)),h('b',{'aria-hidden':'true'},'▶'));
 }
 

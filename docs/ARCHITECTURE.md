@@ -191,12 +191,30 @@ These stars cannot unlock maths levels or advance the adventure cast.
   During 3 → 2 → 1 the simulation stays ready. Steering can set the initial
   target. No frames advance until the third 500 ms interval has elapsed.
 - `games/pairs.js` deals a random hand, locks the board while resolving pairs
-  and at two maths stops, and pays more gems for pairs found in a row. Both
-  games release their timers and listeners on exit.
+  and at two maths stops, and pays more gems for pairs found in a row.
+- `games/rocket.js` owns the rocket state. The field is always 600 by 720
+  units with seven lanes, so every screen plays the same game.
+  `makeStage(index, challenge, seed)` lays out rows at even distances from a
+  seeded generator: a scatter with two free lanes, a belt across every lane, a
+  wall of satellites, the golden asteroid, two drifting rocks, a comet or a
+  saucer. `things` lists the radius and hits of each object. `shoot(run)`
+  fires at once and `shoot(run, true)` waits until the rocket is under the
+  finger. A hit costs one of three hearts and makes the rocket blink for
+  about one row. With no hearts left the phase is `down` and the controller
+  builds the same stage again with `assist`, which is 20% slower.
+- `games/rocketart.js` draws the rocket in the paint of the chosen plane, the
+  objects, three backdrops and the station into one retained SVG with a fixed
+  viewBox. Static things sit in one scrolling group and only what is on
+  screen is updated. `games/rocketpilot.js` handles the pointer, the keys,
+  the frame loop and pauses, and puts messages on the picture so the field
+  can use the full height. `games/covers.js` picks the poster and the craft
+  for a game, so screens do not need to know which game draws what.
+
+All games release their timers and listeners on exit.
 
 `ask(resume)` calls `resume({unaided})`. A game may reward an answer that was
-right first time without the picture: a shield for the next leg, a look at the
-cards. `finish(stars, text, delay, {gems})` saves the stars and the gems.
+right first time without the picture: a shield for the next leg or rocket
+stage, a look at the cards. `finish(stars, text, delay, {gems})` saves the stars and the gems.
 
 ### Gems and planes
 
@@ -264,7 +282,7 @@ Patterns behind the table:
 ## Design decisions for a six-year-old
 
 - Almost no reading is needed: numbers, icons and a few short words.
-- Maths uses large touch targets and untimed questions. Flights support dragging or arrow keys and pause when the tab loses focus.
+- Maths uses large touch targets and untimed questions. Flights and the rocket support dragging or arrow keys and pause when the tab loses focus.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
 - Rewards are for finishing and for improving, not for speed. Gems reward
   thinking first: an answer with the picture open, or after a wrong try, pays none.

@@ -7,7 +7,7 @@ addition and subtraction. More subjects can be plugged in later.
 
 **Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
 
-**Development build, 13 December 2026** · Rescue flights are now laid out differently every time, with gems, power-ups and planes to collect. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
+**Development build, 13 December 2026** · Rescue flights are now laid out differently every time, with gems, power-ups and planes to collect. A rocket game with a laser joins the mini-games. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
 
 For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
@@ -25,7 +25,7 @@ For new work, create a fresh branch from the latest `main` and open a new pull r
 | Home | Choose a maths path, mini-game or collection. Set mini-game difficulty or toggle sound. |
 | Map | Levels are numbered along the path. A banner names each stage and says what its sums share, such as numbers 0–10 or crossing ten. Under each level is one sample sum. All levels are available during development. Normal progression opens the next level on each path after completion. |
 | Play | Clear obstacles with correct answers. Use the bulb for a picture. |
-| Mini-games | Choose a plane and the arithmetic for the stops, then pick a rescue flight or a memory game. |
+| Mini-games | Choose a plane and the arithmetic for the stops, then pick a rescue flight, the rocket run or a memory game. |
 | Result | Earn stars, gems and a first-completion sticker. Every third level offers a bonus game. |
 | Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. The cast shares one collection. |
@@ -76,11 +76,11 @@ Open **Minipelit / Mini-games** on the home screen to play any game directly.
 Choose the arithmetic operation and level for the two maths stops. Best game
 stars are saved separately from the maps.
 
-| Home setting | Flight time per leg | Flight help | Memory |
-| --- | --- | --- | --- |
-| Helppo / Easy | 29–36 s | Wider openings and a dotted guide | 5 pairs |
-| Normaali / Normal | 17–22 s | Former Hard speed and openings | 8 pairs |
-| Vaikea / Hard | 14–18 s | 25% faster than Normal, tighter openings | 10 pairs |
+| Home setting | Flight time per leg | Flight help | Rocket stage | Memory |
+| --- | --- | --- | --- | --- |
+| Helppo / Easy | 29–36 s | Wider openings and a dotted guide | 36 s, rows far apart, fewer UFOs that need one hit | 5 pairs |
+| Normaali / Normal | 17–22 s | Former Hard speed and openings | 22 s | 8 pairs |
+| Vaikea / Hard | 14–18 s | 25% faster than Normal, tighter openings | 18 s, rows closer together, more comets | 10 pairs |
 
 These are approximate flying times before landing, without collisions. Normal is the
 default. The browser remembers your choice for both campaign and direct play.
@@ -93,6 +93,8 @@ aim during the countdown. The plane starts moving and using fuel after “1”.
   into caverns with a floating boulder. The far side of a boulder is a second
   way through.
 - **Revontuliretki / Polar rescue** combines storms with a narrower ice tunnel.
+- **Rakettiretki / Rocket run** flies straight up through asteroids, old
+  satellites, comets and UFOs to a space station, with a laser to clear the way.
 - **Muistipeli / Matching pairs** deals a different hand of cards each time.
   Turn cards over with a tap, click or Tab and Enter. Pairs found in a row
   are worth one, two, then three gems. Solve a sum at each of two breaks.
@@ -125,6 +127,36 @@ When fuel runs out, the plane lands. Answer a question to refuel after the
 first two landings. Earn one star for finishing, two for rescuing at least
 four animals or three for all six. A wrong answer costs no rescues or stars.
 
+#### Rocket run
+
+Drag sideways or hold the left and right arrow keys to steer. Tap to fire: the
+rocket first slides under the finger, so tapping an asteroid hits that
+asteroid. A second finger fires without steering. On a keyboard the space bar
+fires, one shot per press. With a mouse, move to steer and click to fire.
+Enter or P pauses.
+
+- **Asteroids** break with one shot. **Boulders** are larger, take two and
+  show a crack after the first. A **belt** fills every lane, so the laser has
+  to cut a way through.
+- The **golden asteroid** holds a jewel worth three gems. It has to be shot.
+  Crashing into it gives nothing.
+- **Old satellites** cannot be shot. Fly around them.
+- **Comets** cross the screen at a slant from the second stage on Hard and the
+  third stage otherwise.
+- **UFOs** arrive from the second stage. They keep pace with the rocket and
+  drop slime, which can be shot too. Two hits (one on Easy) chase one off and
+  pay a gem.
+- One power-up floats in each stage: a **bubble shield** that takes one hit or
+  a **twin laser** that fires two beams for eight seconds.
+
+The rocket has three hearts in each of its three stages. With none left the
+stage starts again a little slower, with the same layout, and the gems from
+that attempt are lost. A refuelling sum after the first two stages works as in
+the flights, and one that is right first time gives a bubble for the next
+stage. Finishing earns one star, losing at most five hearts in the whole game
+two, and at most two hearts three. The rocket wears the paint of the chosen
+plane. No two games have the same layout.
+
 ### On an iPad
 
 Open the link in Safari, tap Share, then "Add to Home Screen". It then opens full
@@ -148,11 +180,12 @@ node tests/arithmetic.test.mjs
 node tests/rewards.test.mjs
 node tests/adventures.test.mjs
 node tests/games.test.mjs
+node tests/rocket.test.mjs
 node tests/campaign.test.mjs
 ```
 
 These check the arithmetic, number ranges, answer choices, reward rotation,
-path unlocks, fixed route lengths, backups, scene rendering, bonus progress, legacy saves and release locks. The games suite builds 24 layouts of every flight leg and checks that the safe line is always clear by pointer and by keyboard on all three difficulties, that holding one height never finishes a leg, and how gems, power-ups, rescues, landing and the gem total behave. No dependencies.
+path unlocks, fixed route lengths, backups, scene rendering, bonus progress, legacy saves and release locks. The games suite builds 24 layouts of every flight leg and checks that the safe line is always clear by pointer and by keyboard on all three difficulties, that holding one height never finishes a leg, and how gems, power-ups, rescues, landing and the gem total behave. The rocket suite builds 24 layouts of every stage on each difficulty and flies them with a simulated pilot: a careful pilot always arrives, a rocket that stands still never does, and it checks every hazard, the laser, power-ups, retries and the save. No dependencies.
 
 ## Project layout
 
@@ -171,7 +204,7 @@ js/core/                   the engine, knows nothing about arithmetic
   audio.js                 synthesised sound effects, optional read-aloud
   dom.js, random.js        small helpers
 js/screens/                screens and shared question controls
-js/games/                  catalogue, flight simulation, artwork, controls and memory game
+js/games/                  catalogue, flight and rocket simulations, artwork, controls and memory game
 js/adventure/              cast, terrain and obstacle motion
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects

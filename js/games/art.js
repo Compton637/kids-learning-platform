@@ -6,9 +6,9 @@ import { PILOT_X, HEIGHT, RANGE, GROUND, stormY, petY, makeLeg, assisted } from 
 import { planes } from './catalog.js';
 
 const dark='#34264d';
-const place=(x,y,k,shape,angle=0)=>group(at(x,y,k,angle),shape);
-const pair=fn=>[-1,1].map(side=>group(at(0,0,side,0,1),fn(side))).join('');
-const tag=(name,art)=>'<g data-part="'+name+'">'+art+'</g>';
+export const place=(x,y,k,shape,angle=0)=>group(at(x,y,k,angle),shape);
+export const pair=fn=>[-1,1].map(side=>group(at(0,0,side,0,1),fn(side))).join('');
+export const tag=(name,art)=>'<g data-part="'+name+'">'+art+'</g>';
 const cloud=(paint)=>path('M-97 0 Q-114 -30 -68 -31 Q-58 -63 -24 -54 C-4 -113 78 -83 73 -33 Q116 -37 113 -3 Q105 9 87 9 H-78 Q-91 8 -97 0Z',paint);
 const stripe=(x,y,w,paint)=>line('M'+x+' '+y+'h'+w,paint,5);
 
@@ -73,6 +73,15 @@ function island(s,id) {
     +dot(37,-9,5,'#fff')+dot(37,-9,2.6,'#ffb429')+dot(-43,-14,4,'#ff789a');
 }
 
+// The pilot's head with goggles. The rocket shows the same fox at its window.
+export const foxHead=glass=>pair(()=>path('M9 -14 L27 -31 Q34 -31 29 0Z','#f99439',dark,3))
+  +oval(0,0,31,26,'#ff9943',dark,3)
+  +pair(()=>oval(10,7,17,13,'#fff2cb'))
+  +path('M-5 5 Q0 2 5 5 L0 11Z',dark)
+  +line('M-29 -6H30','#763744',7)
+  +pair(()=>dot(14,-6,13,'#ffce67')+oval(14,-6,10,10,glass,dark,3)+dot(12,-5,4,dark)+dot(16,-11,3,'white'))
+  +line('M-2 14 Q3 17 7 12',dark,2);
+
 const seatX=[-30,-72];
 const seatY=8;
 // A plane is one drawing in different paint. `body` and `trim` are gradients
@@ -82,14 +91,7 @@ function aircraft(s,riders='',plane=planes[0]) {
   const red=s.gradient(plane.trim);
   const glass=s.gradient(['#fdffff','#74d8fa','#4087cc']);
   const stripe=plane.rainbow ? s.gradient(rainbowColors,true) : red;
-  const pilot=place(15,-25,.77,
-    pair(()=>path('M9 -14 L27 -31 Q34 -31 29 0Z','#f99439',dark,3))
-    +oval(0,0,31,26,'#ff9943',dark,3)
-    +pair(()=>oval(10,7,17,13,'#fff2cb'))
-    +path('M-5 5 Q0 2 5 5 L0 11Z',dark)
-    +line('M-29 -6H30','#763744',7)
-    +pair(()=>dot(14,-6,13,'#ffce67')+oval(14,-6,10,10,glass,dark,3)+dot(12,-5,4,dark)+dot(16,-11,3,'white'))
-    +line('M-2 14 Q3 17 7 12',dark,2));
+  const pilot=place(15,-25,.77,foxHead(glass));
   const chairs=seatX.map(x=>place(x,0,1,
     path('M-19 -2 L-21 -20 Q-17 -29 -9 -20 L-7 -12 H13 Q20 -11 18 2Z','#774455',dark,3)
     +path('M-17 -17 Q-13 -21 -12 -17 L-10 -6 H15 V1 H-13Z','#f8a363')
@@ -145,13 +147,13 @@ function boulder(s) {
 const facets=(paint,edge)=>path('M-15 -5 L-8 -15 H8 L15 -5 L0 16Z',paint,edge,2.4)
   +line('M-15 -5 H15 M-8 -15 L-5 -5 L0 16 L5 -5 L8 -15','#ffffffb5',1.5)
   +path('M-10 -7 L-6 -13 H-1 L-3 -7Z','#fff');
-const gemArt=s=>facets(s.gradient(['#dcffff','#5fe0ff','#2f86f0']),'#1b4f9c');
-const jewelArt=s=>dot(0,0,40,'#fff6a82b')+dot(0,0,29,'#fff6a84d')
+export const gemArt=s=>facets(s.gradient(['#dcffff','#5fe0ff','#2f86f0']),'#1b4f9c');
+export const jewelArt=s=>dot(0,0,40,'#fff6a82b')+dot(0,0,29,'#fff6a84d')
   +place(0,0,1.95,facets(s.gradient(['#fff3b0','#ffb0dc','#ff5fa8']),'#b3266f'))
   +glint(-30,-22,.55,'#fffbd0')+glint(31,14,.42,'#fff');
-const orb=inner=>dot(0,0,36,'#ffffff2e')+oval(0,0,27,27,'#c8fbffa6','#ffffff',3)
+export const orb=inner=>dot(0,0,36,'#ffffff2e')+oval(0,0,27,27,'#c8fbffa6','#ffffff',3)
   +line('M-18 -8 Q-15 -19 -4 -21','#fff',4)+inner;
-const shieldArt=s=>path('M0 -15 L13 -9 V2 Q12 13 0 18 Q-12 13 -13 2 V-9Z',s.gradient(['#9fe9ff','#3a8df0']),'#1b4f9c',2.2)
+export const shieldArt=s=>path('M0 -15 L13 -9 V2 Q12 13 0 18 Q-12 13 -13 2 V-9Z',s.gradient(['#9fe9ff','#3a8df0']),'#1b4f9c',2.2)
   +path('M0 -10 L8 -6 V2 Q7 9 0 12Z','#ffffff59');
 const magnetArt=()=>path('M-13 -13 V1 A13 13 0 0 0 13 1 V-13 H5 V1 A5 5 0 0 1 -5 1 V-13Z','#f0435c','#8a1730',2.2)
   +path('M-13 -13 H-5 V-6 H-13Z M5 -13 H13 V-6 H5Z','#fff','#8a1730',1.8);

@@ -8,9 +8,11 @@ import { getCampaign, getLevelProgress, getSettings, getWallet, setSetting, reco
 import { isUnlocked, moduleStars } from '../core/progress.js';
 import { createRound, buildQuestions } from '../core/session.js';
 import { course, getModule } from '../modules/index.js';
-import { games, memory, planes, planeFor, nextPlane } from '../games/catalog.js';
-import { cover, icons, planeArt } from '../games/art.js';
+import { games, flights, memory, rocket, planes, planeFor, nextPlane } from '../games/catalog.js';
+import { icons, planeArt } from '../games/art.js';
+import { cover, craft } from '../games/covers.js';
 import { flightGame } from '../games/pilot.js';
+import { rocketGame } from '../games/rocketpilot.js';
 import { pairsGame } from '../games/pairs.js';
 import { questionPanel } from './question.js';
 import { starRow } from './map.js';
@@ -67,7 +69,7 @@ export function gamesScreen(root, params) {
       go('arcade',{gameId:g.id,category,levelId:difficulty.value});
     }},
       art(cover(g)),
-      g!==memory && h('span',{class:'flight-number'},i+1),
+      flights.includes(g) && h('span',{class:'flight-number'},i+1),
       h('span',{class:'game-caption'},
         h('span',{},h('strong',{},tl(g.title)),h('small',{},tl(g.hint))),
         starRow(best)));
@@ -102,7 +104,7 @@ export function arcadeScreen(root, params) {
   const plane=planeFor(getWallet());
   let solving=false, resume, timer, over=false;
   // A sum answered right first time, without the picture, wins a prize for
-  // the game: a bubble shield for the next flight leg or a peek at the cards.
+  // the game: a bubble shield for the next leg or stage, or a peek at the cards.
   const panel=questionPanel(mod,round,!getLevelProgress(mod.id,level.id),answer=>{
     task.classList.add('solved');
     task.classList.toggle('won',!!answer.unaided);
@@ -118,10 +120,12 @@ export function arcadeScreen(root, params) {
     : h('span',{class:'prize','aria-hidden':'true',innerHTML:icons('shield')});
   const task=h('main',{class:'play game-question',hidden:true},
     h('header',{class:'play-top'},back(leave,destination),
-      h('h1',{},game===memory ? label('Laske ja jatka!','Solve to keep playing!') : label('Tankkaa kone!','Refuel the plane!')),
+      h('h1',{},game===memory ? label('Laske ja jatka!','Solve to keep playing!')
+        : game===rocket ? label('Tankkaa raketti!','Refuel the rocket!') : label('Tankkaa kone!','Refuel the plane!')),
       panel.hintBtn,panel.listenBtn),
     h('div',{class:'task-picture','aria-hidden':'true'},
-      game===memory ? art(cover(game)) : [art(planeArt(plane)),art(icons('fuel')),
+      game===memory ? art(cover(game)) : [h('span',{class:'game-art'+(game===rocket?' tall':''),'aria-hidden':'true',
+        innerHTML:craft(game,plane)}),art(icons('fuel')),
         h('div',{class:'fuel'},h('i'))],prize),
     panel.prompt);
 
@@ -156,7 +160,7 @@ export function arcadeScreen(root, params) {
     (resume || again).focus({preventScroll:true});
   }
   const opts={board,game,challenge,plane,ask,finish,backBtn:back(leave,destination)};
-  const controller=game===memory ? pairsGame(opts) : flightGame(opts);
+  const controller=(game===memory ? pairsGame : game===rocket ? rocketGame : flightGame)(opts);
   function onKey(e) {
     if(e.key==='Escape') leave();
     else if(solving) panel.onKey(e);

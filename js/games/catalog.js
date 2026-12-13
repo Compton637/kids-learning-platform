@@ -21,9 +21,14 @@ export const memory={
   id:'pairs', title:{fi:'Muistipeli',en:'Matching pairs'},
   hint:{fi:'Etsi parit',en:'Match the friends'},
 };
+// The rocket has its own rules and its own three stages (see rocket.js).
+export const rocket={
+  id:'rocket', title:{fi:'Rakettiretki',en:'Rocket run'},
+  hint:{fi:'Asteroideja ja ufoja',en:'Asteroids and UFOs'},
+};
 export const flights=[meadow,canyon,arctic];
-export const games=[...flights,memory];
-export const bonusRotation=[meadow,memory,canyon,arctic];
+export const games=[...flights,rocket,memory];
+export const bonusRotation=[meadow,rocket,memory,canyon,arctic];
 
 // Paint for the plane. A plane opens for good once that many gems have been
 // collected in total. Gems are never spent. `body` and `trim` are gradients
