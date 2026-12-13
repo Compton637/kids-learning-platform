@@ -3,6 +3,7 @@
 // No dependencies. Exits with code 1 if anything is wrong.
 
 import arithmetic from '../js/modules/arithmetic/index.js';
+import { setLang } from '../js/core/i18n.js';
 import { parseKey, keyOf, formatFact } from '../js/modules/arithmetic/questions.js';
 import { bridgeSteps, renderVisual } from '../js/modules/arithmetic/visuals.js';
 import { buildQuestions, createRound, starsFor } from '../js/core/session.js';
@@ -22,7 +23,16 @@ class HintNode {
   }
 }
 globalThis.Node = HintNode;
-globalThis.document = {createElement: () => new HintNode(), createTextNode: String};
+globalThis.document = {documentElement: {}, createElement: () => new HintNode(), createTextNode: String};
+
+for (const [lang,one,many] of [['en','1 egg each','3 eggs each'],['fi','yksi muna','3 munaa']]) {
+  setLang(lang);
+  for (const [b,expected] of [[1,one],[3,many]]) {
+    const q=arithmetic.questionFromKey('2*'+b+'|g');
+    const row=arithmetic.matchPrompt(q).find('nest-row')[0];
+    check(row.children.length===2 && row['aria-label'].endsWith(expected),lang+' nest description');
+  }
+}
 
 function checkHint(d, where) {
   const visual = renderVisual(d);

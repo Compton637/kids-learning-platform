@@ -2,10 +2,11 @@
 //
 // A "fact" is `{ a, b, op, c, blank }` meaning `a op b = c`, where `blank` says
 // which number the child has to find: 'r' (the result c), 'a' or 'b'.
+// 'g' asks for the expression matching a picture of equal groups.
 //
 // Each level has a generator `gen()` that returns one random fact. To add a
-// level, add a generator to G and an entry to LEVELS; the order of LEVELS is
-// the order on the map. See docs/ARCHITECTURE.md for the reasoning behind the
+// level, append an entry to LEVELS to preserve sticker slots. The categories
+// below set the map order. See docs/ARCHITECTURE.md for the reasoning behind the
 // progression.
 
 import { randInt as R, pick } from '../../core/random.js';

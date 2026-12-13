@@ -1,8 +1,6 @@
 # Handoff, 13 December 2026
 
-Written by Claude for whoever continues from here: ChatGPT, another assistant or a person. It covers the second pull request, the reasons behind each change, how the pictures and animations are built, and what is still open.
-
-This page is a snapshot. The living pages are:
+This page covers [pull request #3](https://github.com/Compton637/kids-learning-platform/pull/3) and keeps the background on [pull request #2](https://github.com/Compton637/kids-learning-platform/pull/2) below. Use these pages for current details.
 
 | Page | Use it for |
 | --- | --- |
@@ -10,19 +8,63 @@ This page is a snapshot. The living pages are:
 | [README.md](README.md) | What the player sees and does, game by game. |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The subject contract, the curriculum, the save format and how each game is put together. |
 
-## Where things stand
+## Storybook adventures in PR #3
 
-- `main` holds everything described here. [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) was the adventure and mini-game rework. [Pull request #2](https://github.com/Compton637/kids-learning-platform/pull/2) is the work on this page.
-- GitHub Pages serves `main` at https://compton637.github.io/kids-learning-platform/ and redeploys about a minute after a push.
-- The game has 27 arithmetic levels on five paths and five mini-games: three rescue flights, the rocket run and a memory game.
-- All six test suites pass. Browser checks were done in headless Chromium only. **Nobody has tested on the physical iPad or in Safari yet.**
-- The private preview that CLAUDE.md mentions in its last section was not touched. It is behind `main` now.
+The change is on `codex/storybook-adventures`. GitHub Pages follows `main`
+at [the live game](https://compton637.github.io/kids-learning-platform/).
+The owner decides when to merge. Check the PR for deployment status.
+The private test site has its own source and access settings. For each
+refresh, copy only the runtime files listed in [CLAUDE.md](CLAUDE.md)
+and retain its existing owner-only audience.
+
+### What to try
+
+- **Kertolasku → Pesät ja munat** presents two nests of three eggs, then
+  asks which expression matches a new picture. The opening example is free.
+  Use arrows and Enter or tap an expression. The bulb reveals counts.
+  The introduction sits first on the path and last in storage. All 27 old
+  sticker positions stay intact, making 28 levels on five paths.
+- Before completing the introduction, starting a product level leads with
+  three picture questions. Both multiplication stops in a mini-game use
+  pictures too. Reviews keep previously missed pictures when filling those
+  slots. See [arithmetic](js/modules/arithmetic/index.js) and
+  [the question panel](js/screens/question.js).
+- **Vanhemmille → Puuttuvat luvut** opts into missing operands on three
+  existing levels and in review. Switching it off keeps older facts saved.
+- **Vanhemmille → Seikkailujen esikatselu** lets a parent choose from 24
+  crossings across five characters without advancing progress. Try the
+  robot's magnetic bridge, the princess's dragon and the penguin's whale.
+  [Route timing](js/adventure/route.js) drives the [sound cues](js/core/audio.js).
+  [Vistas](js/adventure/vistas.js), [engineering](js/adventure/engineering.js)
+  and [fables](js/adventure/fables.js) hold the new scenery and effects.
+- **Minipelit → Rakettiretki** separates steering and firing. Drag with one
+  finger and tap **Ammu** with another, or tap a target to aim and shoot.
+  Arrows steer, Space shoots once and P pauses. The updated aircraft,
+  rocket, backgrounds and impact rings use the existing simulation geometry.
+
+### Verification
+
+On 13 December 2026 all six Node suites passed. A temporary local test
+page loaded the branch modules in macOS Safari 27.2 with an isolated save.
+It checked the lesson, arrow navigation, hint scoring, direct entry, the
+parent setting and all 24 preview choices in animated and simulated
+reduced-motion modes. Native keyboard input also advanced the counter.
+Reload restored stars and gems. Web Audio produced a signal in a robot
+scene and the mute check passed.
+
+Layout checks covered 768 × 1024, 1024 × 768, 1194 × 834 and 1366 × 820.
+At 1024 × 768 and 1366 × 820 the test used synthetic pointers and an
+accelerated pilot to reach the station. Both runs covered steering while
+firing, cancelling a touch, keyboard focus, pause and both refuelling stops.
+The first stop gave a shield and the assisted second stop did not. The
+[manual checks](CLAUDE.md#quick-verification) still need a physical iPad
+for real two-finger gestures, audio interruption and frame pacing.
 
 ## What the owner asked for
 
 These came from the owner during this work. They explain most of the choices below.
 
-- The child must have to think. A picture is help, never a way to count out the answer. This is why an answer with the picture open pays no gems.
+- The child must have to think. Optional pictures are hints. Asking for one costs first-try credit. In picture matching the nests are the prompt and the counts are the hint.
 - She plays console games and handles real game mechanics. The mini-games may be detailed and demanding. The old flight was called repetitive because it was the same clouds every time.
 - The platform should be intuitive, varied enough to stay interesting, and make her want to come back to the maths.
 - Every number on screen has to explain itself. A bare "0–10" on a banner next to a bare "9 − 4" under a level read like two unrelated sums.
@@ -52,7 +94,7 @@ Two promises keep a random layout fair, and the tests hold both for 24 seeds per
 
 Before, maths and games only met at the bonus invitation. Now both pay into one total:
 
-- Maths pays 2 gems for each answer that is right first time without the picture, and 3 per star.
+- Maths pays 2 gems for each answer that is right first time without a hint, and 3 per star.
 - A game pays what was collected in it. A bonus game that was earned with three levels pays double.
 - The total is never spent and never falls. It opens five more planes at 40, 150, 300, 500 and 750. Nothing can be bought, so nothing can be lost or regretted.
 - A sum at a game stop that is right first time gives a prize inside the game: a bubble shield for the next leg or stage, or a short look at the hidden cards.
@@ -82,13 +124,13 @@ The owner asked for more variety and suggested it: a rocket that flies upwards, 
 | UFOs keep pace and drop slime from stage two. Comets cross at a slant in stage three, and already in stage two on Hard. | Each stage adds one new idea. |
 | Three hearts per stage. With none left the same layout starts again 20% slower. | Failing costs a little and teaches the layout. It never ends the game or the maths. |
 | Stars count hearts lost in the whole game. | Finishing always earns one star. Three stars are worth replaying for. |
-| Messages and the one button sit on the picture. | Nothing below the field takes height away from it. |
+| Messages and the resume button sit on the picture. | The separate Fire control added in PR #3 stays outside the field. |
 
 The rules are in [rocket.js](js/games/rocket.js), the drawings in [rocketart.js](js/games/rocketart.js), input and effects in [rocketpilot.js](js/games/rocketpilot.js). [covers.js](js/games/covers.js) picks the poster and the craft for a game, so screens do not need to know which game draws what. The game shelf now shows three games to a row.
 
 ## How the pictures and animations are built
 
-There are no image files. Everything is SVG text built in JavaScript, and all sound is synthesised.
+Game art is SVG text built in JavaScript. The app icons are PNGs. Sound effects are synthesised.
 
 ### The shared toolkit
 
@@ -131,9 +173,9 @@ Sparks are a fixed pool of nodes. `scene.burst(x, y, count, reach)` reuses them,
 
 These are plain today and safe to improve without touching the rules:
 
-- Rocket explosions are a ring of glints and a few stone chips. The saucer simply slides in and spins away. Docking is a slide to the station. The space clouds are flat ellipses.
+- PR #3 added expanding rings to the glints and stone chips in rocket explosions. The saucer simply slides in and spins away. Docking is a slide to the station. The space clouds now use layered contours.
 - Flight scenery, the landing and the gem pickup are simple, and the plane has one pose apart from its tilt.
-- The home, map and result screens are mostly still.
+- The map and result screens are mostly still.
 - Sounds are single tones and sweeps. There is no music.
 
 ## Simulations and tests
@@ -151,7 +193,7 @@ Promises the tests hold. Keep them true:
 - Pictures: no drawing contains `NaN`, `undefined` or `Infinity`, for every plane, poster and scene.
 - Saves: gems only grow, a closed plane cannot be flown, and older saves load.
 
-For the screen, serve the folder with `python3 -m http.server 8000 --bind 127.0.0.1` and follow the seven steps in [CLAUDE.md](CLAUDE.md#quick-verification). Browser automation needs forced clicks, because animated buttons never count as stable.
+For the screen, serve the folder with `python3 -m http.server 8000 --bind 127.0.0.1` and follow the eight steps in [CLAUDE.md](CLAUDE.md#quick-verification). Use a separate test save. Verify keyboard focus as well as pointer input.
 
 ## Choices that still wait for the owner
 
@@ -161,7 +203,7 @@ Nothing here was confirmed. Ask before building on them, and expect them to chan
 - A newly opened plane is selected automatically.
 - Rocket: three hearts per stage, the star rule, tap to aim and fire, one shot per press of the space bar, and its place as second in the bonus rotation.
 - On Easy, a bubble shield can carry a plane through one cloud front without steering, and a rocket that only shoots from the middle can finish a stage with one star.
-- All 27 levels are open while the family tests (`DEVELOPMENT_OPEN_LEVELS`).
+- All 28 levels are open while the family tests (`DEVELOPMENT_OPEN_LEVELS`).
 
 ## Not done
 
@@ -172,7 +214,7 @@ Nothing here was confirmed. Ask before building on them, and expect them to chan
 ## Working on it
 
 - Start from the latest `main` on a fresh branch and open a pull request. The owner merges unless they ask otherwise.
-- To try a branch without merging it, open `https://raw.githack.com/Compton637/kids-learning-platform/<branch or full commit id>/index.html`. The branch form can lag behind a push for a while. The commit form is always current. It keeps its own save, separate from the live site.
+- To try a branch before merging, serve the branch locally or refresh the existing owner-only preview. Browser origins keep separate saves.
 - No build step and no dependencies. Plain ES modules run as they are.
 - Keep save ids stable: the key `starTrail.v1`, level ids, game ids (`meadow`, `canyon`, `arctic`, `rocket`, `pairs`) and plane ids.
 - Every new text needs Finnish and English.

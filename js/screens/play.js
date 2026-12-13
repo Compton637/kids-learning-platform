@@ -97,7 +97,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
     panel.nextQuestion();
   }
   function introduce() {
-    if(!round.current.match || getLevelProgress(mod.id,'nests')) return begin();
+    if(!round.current.match || getLevelProgress(mod.id,'nests')?.stars) return begin();
     prompt.hidden=true;
     hintBtn.disabled=true;
     if(listenBtn) listenBtn.hidden=true;
@@ -111,7 +111,11 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
   function onKey(e) {
     if (e.key === 'Escape') quit();
     else if(example) {
-      if(e.key==='Enter' && !e.repeat) { e.preventDefault(); begin(); }
+      // Enter must still activate Close when a keyboard user has focused it.
+      if(e.key==='Enter' && !e.repeat && !e.target.closest?.('button')) {
+        e.preventDefault();
+        begin();
+      }
     } else panel.onKey(e);
   }
 

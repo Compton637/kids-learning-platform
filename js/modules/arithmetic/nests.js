@@ -33,10 +33,14 @@ export function nestArt(n) {
 const pictogram=n=>h('span',{class:'nest-art',innerHTML:nestArt(n),'aria-hidden':'true'});
 export function nestPrompt(d,example=false) {
   const factor=(n,count,title)=>h('span',{class:'factor'},pictogram(n),h('strong',{},title),h('b',{},String(count)));
+  const description=tl({
+    fi:d.a+' pesää, jokaisessa '+(d.b===1 ? 'yksi muna' : d.b+' munaa'),
+    en:d.a+' nests with '+d.b+(d.b===1 ? ' egg each' : ' eggs each'),
+  });
   return h('div',{class:'nest-question'},
-    h('strong',{},example ? tl({fi:'2 pesää, jokaisessa 3 munaa',en:'2 nests with 3 eggs each'})
+    h('strong',{},example ? description
       : tl({fi:'Mikä kertolasku sopii kuvaan?',en:'Which multiplication matches?'})),
-    h('div',{class:'nest-row',role:'img','aria-label':tl({fi:d.a+' pesää, jokaisessa '+d.b+' munaa',en:d.a+' nests with '+d.b+' eggs each'})},
+    h('div',{class:'nest-row',role:'img','aria-label':description,'aria-hidden':example ? 'true' : null},
       Array.from({length:d.a},()=>pictogram(d.b))),
     h('div',{class:'nest-key'},
       factor(0,d.a,tl({fi:'Pesät',en:'Nests'})), h('span',{},'×'),

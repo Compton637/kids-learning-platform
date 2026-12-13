@@ -30,7 +30,7 @@ no virtual DOM; `core/dom.js` has one helper, `h(tag, props, ...children)`.
 
 The main path runs from home to map, play and result. The result can lead
 to the next level, the map or an earned bonus. Direct play goes from home
-through games to arcade. Other screens include stickers, tricks and parent. The browser Back button means "up one level" (see `core/app.js`).
+through games to arcade. Other screens include stickers, tricks, parent and the parent-only adventure preview. The browser Back button means "up one level" (see `core/app.js`).
 
 ## Module contract
 
@@ -51,6 +51,11 @@ A subject is one object, registered in `js/modules/index.js`:
   }],
 
   // Optional:
+  categories: [{ id, sign, title, levels, ops }], // ordered level IDs and operations for each path
+  matchesCategory(key, category),      // filter saved facts for path reviews
+  prepareRound(questions),             // optional warm-up, must preserve length
+  matchPrompt(question),               // DOM for a picture instead of a token row
+  matchExample(),                      // worked example for picture matching
   renderVisual(question),              // returns a DOM node picturing the question
   speech(question, lang),              // sentence for the read-aloud button
   questionFromKey(key),                // rebuilds a Question; enables "tricky ones" rounds
@@ -79,6 +84,14 @@ This is all the play screen needs, and it is not specific to arithmetic:
 }
 ```
 
+A nest match uses `match: true`, `tokens: []`, `input: 'choice'` and a string
+answer such as `'2 × 3'`. The key `2*3|g` records this separately from computing
+the product (`2*3|r`). Only 2–4 nests with 1–4 eggs each are valid. Each wrong
+choice changes one count by one. The two counts appear with the bulb or on
+success. The initial picture is the question and earns normal first-try
+credit. Arrow keys move among enabled choices and Enter submits one.
+The number pad override applies only to numeric questions.
+
 A reading subject could, for example, use tokens `[{ text: '🐱' }, { blank: true }]`
 with choices `[{ value: 'kissa', label: 'kissa' }, ...]`. A subject that needs a
 different kind of interaction (dragging, tracing) would need a new input type in
@@ -87,13 +100,15 @@ different kind of interaction (dragging, tracing) would need a new input type in
 ## Round rules (`core/session.js`)
 
 - A round is 8 questions (5, 8 or 10 in settings), without duplicates where possible.
-- Think first: a question appears as numbers only. The picture is help. It opens
-  from the lightbulb, which wiggles after a miss or 12 seconds of hesitation,
-  or by itself after 2 misses. After 3 misses the answer is shown to copy.
-- The one exception is a worked example: the first question of an `intro` level
-  that has not been finished yet shows its picture.
+- Calculations usually show numbers first. The bulb calls attention to itself
+  after a miss or 12 seconds. Two misses open the hint and three show the
+  answer to copy. On a first visit an `intro` question in slot one opens
+  its visual automatically. This teaching prompt carries no hint penalty.
+- A route starting with picture matching before `nests` is complete opens a
+  separate 2 × 3 demonstration. It consumes no question and records no fact.
+  Mini-game stops skip the demonstration. See [the curriculum](#multiplication-and-review).
 - A wrong answer is never punished: the choice fades and the child tries again.
-- An answer is "unaided" when it is right on the first try with the picture closed.
+- An answer is "unaided" when it is right first time without asking for help.
 - Each correct answer clears exactly one maths obstacle. Assisted facts are saved for review.
 - Stars count unaided answers among the original questions:
   85 % or more gives 3, 60 % or more gives 2, anything else gives 1.
@@ -112,7 +127,7 @@ One JSON object in `localStorage` under `starTrail.v1`:
   version: 1,
   campaign: { clears: 3, pending: { number: 1, category: 'add', levelId: 'add10' } },
   wallet: { gems: 96, plane: 'berry' }, // gems only grow, `plane` is the chosen skin
-  settings: { lang, gameDifficulty, journey, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
+  settings: { lang, gameDifficulty, journey, celebrations, sound, speech, childName, missingNumbers, unlockAll, answerMode, roundLength },
   rewards: ['bow', 'catch'], // shared scene IDs, most recent last
   progress: {
     arcade: { levels: { meadow: { stars: 3, plays: 2, best: 31 } }, facts: {} }, // best = most gems in one game
@@ -140,6 +155,20 @@ Paths are optional for other modules. The original flat list determines the
 parent report and sticker slots, while path order controls the map and Next.
 
 The saved journey counter rotates the five travellers on entering play.
+`adventure/cast.js` lists the crossings for each traveller. `plan` offsets
+the sequence by the level's path index. The 960 × 348 scene combines the
+background layers in `vistas.js`, robot machinery in `engineering.js` and
+rides, braid and steps in `fables.js`. Adjacent obstacles use fixed poses.
+The active crossing plays for 2.42–3.25 s. `stage.play` calls the optional
+frame callback with normalised time. `crossingSound` consumes cues once,
+skipping late ones. Stopping the scene cancels future cues.
+
+`screens/adventurePreview.js` selects from the same five routes and 24
+character/action combinations. It calls neither `depart` nor the round
+and save handlers. Reduced motion uses a still at 49% in preview and the
+landing pose in play. The parent celebrations switch controls travel in
+rounds independently of the preview.
+
 Loading or importing an old save discards the obsolete theme preference.
 `adventure/route.js` plans one crossing per question. There is no mini-game
 state in a regular route.
@@ -209,12 +238,20 @@ These stars cannot unlock maths levels or advance the adventure cast.
   the frame loop and pauses, and puts messages on the picture so the field
   can use the full height. `games/covers.js` picks the poster and the craft
   for a game, so screens do not need to know which game draws what.
+- The rocket captures the first steering pointer. A touch released within
+  10 CSS pixels and under 280 ms queues an aimed shot. Moving farther,
+  cancelling or losing capture prevents that tap. A second pointer or
+  **Ammu / Fire** shoots immediately without retargeting. The mouse steers
+  on movement and aims on press. Space ignores repeats. The controller
+  clears held input on pause and releases button focus when flight resumes.
+  The fire button sits outside the field and is disabled during countdown,
+  pause, docking and questions.
 
 All games release their timers and listeners on exit.
 
 `ask(resume)` calls `resume({unaided})`. A game may reward an answer that was
-right first time without the picture: a shield for the next leg or rocket
-stage, a look at the cards. `finish(stars, text, delay, {gems})` saves the stars and the gems.
+right first time without a hint. Flights and the rocket give a shield for
+the next leg or stage. Memory reveals the cards briefly. `finish(stars, text, delay, {gems})` saves the stars and the gems.
 
 ### Gems and planes
 
@@ -238,8 +275,8 @@ bonds to cross ten, then extend the same ideas to tens and ones.
 | 1 | add10 | 6 + 2 | warm-up, sums to 10 | choices | no |
 | 2 | sub10 | 9 − 4 | taking away within 10 | choices | no |
 | 3 | mix10 | 7 − 3 | both, from memory | number pad | no |
-| 4 | bonds10 | 6 + ? = 10 | pairs that make ten | choices | yes |
-| 5 | missing10 | 3 + ? = 8 | the unknown can be anywhere | choices | no |
+| 4 | bonds10 | 6 + 4 | sums from 8 to 10 | choices | yes |
+| 5 | missing10 | 3 + 5 | mixed results up to 10 | choices | no |
 | 6 | doubles | 6 + 6 | doubles up to 10 + 10 | choices | yes |
 | 7 | tenplus | 10 + 4 | teen numbers are ten and ones | choices | yes |
 | 8 | add20 | 12 + 5 | adding ones to a teen number | choices | yes |
@@ -249,7 +286,7 @@ bonds to cross ten, then extend the same ideas to tens and ones.
 | 12 | addcross | 7 + 6 | any sum that crosses ten | choices | no |
 | 13 | subcross | 13 − 5 | taking away across ten | choices | yes |
 | 14 | mix20 | 8 + 7 | everything within 20 | number pad | no |
-| 15 | missing20 | 8 + ? = 14 | missing numbers within 20 | choices | no |
+| 15 | missing20 | 8 + 6 | mixed results up to 20 | choices | no |
 | 16 | tens | 20 + 30 | whole tens behave like ones | choices | yes |
 | 17 | tensones | 30 + 4 | place value | choices | yes |
 | 18 | add100 | 23 + 4 | ones onto a two-digit number | choices | no |
@@ -258,12 +295,30 @@ bonds to cross ten, then extend the same ideas to tens and ones.
 | 21 | mix100 | 45 + 3 | mixed addition and subtraction | number pad | no |
 | 22–24 | groups3, groups4, groups5 | 2 × 3 | count every dot in equal groups | choices | yes |
 | 25–27 | share3, share4, share5 | 6 ÷ 2 | count one equal share | choices | yes |
+| 28 | nests | 2 nests of 3 → 2 × 3 | match equal groups to factors | 3 expressions | separate demo |
 
-Patterns behind the table:
+The table follows sticker and report order. It shows the default examples.
+With `settings.missingNumbers` enabled, rows 4, 5 and 15 instead ask for
+an operand, e.g. 6 + ? = 10. The switch defaults to false even for older
+saves. The level wrappers in `arithmetic/index.js` adapt examples, titles
+and generators together. Varying the default sum in row 4 avoids an answer
+that is always ten. Saved `|a` and `|b` facts remain in history. Path reviews
+filter them out while the switch is off.
+
+### Multiplication and review
+
+The multiplication path starts with `nests`, then `groups3`, `groups4` and
+`groups5`. Until `nests` has stars, `prepareRound` puts up to three picture
+matches first when a round would ask for products. It reuses existing
+picture questions from reviews before adding fresh ones. The total stays
+fixed, so the two mini-game stops are both pictures. Only completing the
+introductory level itself ends this warm-up. Division is unaffected.
+
+### Teaching patterns
 
 - **New idea: choices and one worked example. Practice: number pad.** Choosing is
-  easier than recalling, so levels that teach a new idea offer choices and show the
-  picture on their first question. The mixed levels ask for recall.
+  easier than recalling. An introductory calculation can show its picture on
+  the first question. The nest lesson instead starts with a separate example. The mixed levels ask for recall.
 - **One unit, one counter.** Addition and subtraction up to 20 use
   ten-frames with unnumbered dots. Each known addend uses its equation
   colour. Grey outlines mark missing parts and red crosses show removals.
@@ -285,7 +340,7 @@ Patterns behind the table:
 - Maths uses large touch targets and untimed questions. Flights and the rocket support dragging or arrow keys and pause when the tab loses focus.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
 - Rewards are for finishing and for improving, not for speed. Gems reward
-  thinking first: an answer with the picture open, or after a wrong try, pays none.
+  thinking first: an answer after a requested hint or a wrong try pays none.
 - Mini-games may be fast and demanding, since she plays console games. Maths stays untimed.
 - Children can count picture hints one unit at a time. Track independent
   first tries separately so parents can see when a fact becomes familiar.

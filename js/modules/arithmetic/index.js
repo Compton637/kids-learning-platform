@@ -50,8 +50,18 @@ export default {
   // Teach groups first within the chosen round, keeping its length unchanged.
   prepareRound(questions) {
     if (!questions.some(q=>q.data.op==='*' && !q.match) || getLevelProgress('arithmetic','nests')?.stars) return questions;
-    const pictures=buildQuestions(this.levels.find(l=>l.id==='nests'), Math.min(3,questions.length));
-    return pictures.concat(questions.filter(q=>!q.match),questions.filter(q=>q.match)).slice(0,questions.length);
+    // Keep the learner's own tricky pictures in review. Only fill empty
+    // warm-up slots with new pictures, without repeating a selected fact.
+    const count=Math.min(3,questions.length);
+    const pictures=questions.filter(q=>q.match).slice(0,count);
+    if (pictures.length<count) {
+      const pool=buildQuestions(this.levels.find(l=>l.id==='nests'),count);
+      for (const q of pool) {
+        if (pictures.length===count) break;
+        if (!pictures.some(p=>p.key===q.key)) pictures.push(q);
+      }
+    }
+    return pictures.concat(questions.filter(q=>!pictures.includes(q))).slice(0,questions.length);
   },
 
   matchPrompt: q=>nestPrompt(q.data),

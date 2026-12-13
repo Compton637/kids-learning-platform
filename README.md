@@ -7,14 +7,14 @@ addition and subtraction. More subjects can be plugged in later.
 
 **Developers and AI assistants** · Start with [HANDOFF.md](HANDOFF.md) for what changed last, why, and what is still open. [CLAUDE.md](CLAUDE.md) has the latest decisions, their rationale, tuning controls and test steps.
 
-**Development build, 13 December 2026** · Rescue flights are now laid out differently every time, with gems, power-ups and planes to collect. A rocket game with a laser joins the mini-games. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
+**Development build, 13 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. Use **Vanhemmille → Seikkailujen esikatselu** to watch the five journeys. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To play these changes before they merge, [run this branch locally](#run-it-locally).
 
 For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
 - Works with touch (iPad), mouse and keyboard.
 - Finnish by default, English available in the parent corner.
 - Each new round brings a different character and landscape.
-- The 21 original level IDs retain their progress. Six new levels cover multiplication and division.
+- Existing saves keep all 27 previous levels and sticker slots. Nests and eggs adds a new sticker.
 - No accounts, no tracking, no server. Progress is saved in the browser only.
 - No build step and no dependencies: plain HTML, CSS and JavaScript modules.
 
@@ -29,36 +29,68 @@ For new work, create a fresh branch from the latest `main` and open a new pull r
 | Result | Earn stars, gems and a first-completion sticker. Every third level offers a bonus game. |
 | Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. The cast shares one collection. |
-| Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
+| Parent corner | The gear on the home screen, behind a multiplication question. Progress report, adventure previews, settings and backup. |
 
-Maths questions are untimed. A wrong answer only means "try again",
-the picture appears by itself after two misses, the answer is shown after three, and
-finishing a round always earns at least one star.
+Maths questions are untimed. A wrong answer means "try again". After two
+misses the game shows a hint. After three it shows the answer to copy.
+Finishing a round always earns at least one star.
 
-A question usually starts without a picture. Route stars reflect how often the
+Most calculations start without a picture. Route stars reflect how often the
 child answers correctly on the first try without a hint. Assisted facts are saved
 for review. In addition hints up to 20, each unit has its own unnumbered dot.
 For 1 + 2 the child sees one dot in the first colour and two in the second.
 Dashed outlines show missing units. Red crosses show units taken away.
 
-The answer buttons stay in numerical order, but the correct number can occupy
-different positions.  The bulb
-draws attention after a miss. For a calculation such as 8 + 5, its picture
+Number choices stay in order, but the correct one can occupy different
+positions. The bulb draws attention after a miss. For a calculation such as 8 + 5, its picture
 shows the two jumps (+2 to reach 10, then +3). The last number stays blank
 until the child solves it. Subtraction follows the same idea in reverse.
 
-Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
+For a number answer, type the number and press Enter. Backspace deletes a digit.
+Escape goes back.
+
+### Multiplication in pictures
+
+Choose **Kertolasku / Multiplication → Pesät ja munat / Nests and eggs**.
+The example shows two nests with three eggs in each. Read **2 × 3** as
+“two groups of three”. Tap **Kokeile itse / Your turn** or press Enter.
+The example leaves the counter at zero.
+
+For each new picture, choose the expression that matches. The first number
+counts nests and the second counts eggs in **one** nest. Use the arrow keys
+to move between choices and Enter to answer, or tap a choice. Even with the
+number pad selected, these questions have three choices. The nests are part
+of the question. The bulb shows both numbers and marks that answer as assisted.
+
+Until this level is complete, jumping ahead to a multiplication level starts
+with three picture matches. In a mini-game both multiplication stops use
+pictures. Once you finish the introduction, later levels go straight to
+calculating products. The original picture level stays available to replay.
+
+### Missing numbers
+
+By default, calculations ask for the result, such as **6 + 4 = ?**. To try
+**6 + ? = 10**, turn on **Puuttuvat luvut / Missing numbers** in the parent
+corner. This changes three levels. Switching it off also keeps older
+missing-number questions out of practice rounds. Their history and the
+level's stars stay saved.
 
 ### Adventures and the trick book
 
-A fox swings across a jungle river, a unicorn bounds over rainbows, a robot
-uses a jetpack, a princess rides a flying carpet and a penguin slides on ice.
-Replays rotate the cast too. A level takes 5, 8 or 10 correct answers.
+A fox swings over crocodiles and a unicorn crosses rainbows. The robot can
+pull a bridge into place and fly with rocket boots. The princess can ride a
+dragon, grow a flower bridge or swing by her braid. The penguin slides on ice
+and rides a whale. Replays rotate the cast too. A level takes 5, 8 or 10 correct answers.
 Wrong answers keep the character in place. A maths round runs uninterrupted.
 
 The last correct answer saves the level immediately. Only completed levels
 earn stars. Leaving early keeps fact history but starts the route over next time.
 Parents can turn off travel motion. The game also respects reduced motion.
+
+To see any crossing, open the gear, answer the parent question and choose
+**Seikkailujen esikatselu / Adventure preview**. Choose a character and then
+a scene. You can replay it without using a turn or changing the child's
+progress. With reduced motion enabled, each scene shows a still picture.
 
 The 72 original clips remain available in the optional **Temppukirja / Trick
 book**. They never interrupt play. Parents can preview the collection without
@@ -107,12 +139,12 @@ six kinds, ten gems, one big gem worth three, and one power-up:
   sit off the line and need a detour.
 - A **bubble shield** takes one bump. For a moment afterwards clouds burst on
   touch. A **magnet** pulls nearby gems in for a few seconds.
-- A refuelling sum that is right first time, without the picture, gives a
+- A refuelling sum that is right first time, without a hint, gives a
   bubble shield for the next leg. In the memory game it gives a short look at
   every hidden card.
 
 Gems also come from maths: two for every answer that is right first time
-without the picture and three for every star. A bonus game that was earned
+without a hint and three for every star. A bonus game that was earned
 with three levels pays double. Gems are never spent. The total opens five more
 planes, at 40, 150, 300, 500 and 750 gems. Choose a plane under **Minipelit**.
 A newly opened plane is chosen automatically.
@@ -129,11 +161,13 @@ four animals or three for all six. A wrong answer costs no rescues or stars.
 
 #### Rocket run
 
-Drag sideways or hold the left and right arrow keys to steer. Tap to fire: the
-rocket first slides under the finger, so tapping an asteroid hits that
-asteroid. A second finger fires without steering. On a keyboard the space bar
-fires, one shot per press. With a mouse, move to steer and click to fire.
-Enter or P pauses.
+- **Touch** · Drag sideways to steer. While dragging, tap **Ammu / Fire**
+  with the other hand to shoot straight ahead. A quick tap on the field
+  aims the rocket and fires when it reaches that spot.
+- **Mouse** · Move over the field to steer and click a target to aim and fire.
+- **Keyboard** · Steer with ← and →. Press Space once per shot. P pauses and
+  resumes. Enter also works when no button has focus. Fire becomes available
+  after the countdown and pauses during docking and maths stops.
 
 - **Asteroids** break with one shot. **Boulders** are larger, take two and
   show a crack after the first. A **belt** fills every lane, so the laser has
@@ -169,8 +203,8 @@ JavaScript modules need a web server, so opening `index.html` from the file syst
 does not work. Any static server will do:
 
 ```sh
-python3 -m http.server 8000
-# then open http://localhost:8000
+python3 -m http.server 8000 --bind 127.0.0.1
+# then open http://127.0.0.1:8000/
 ```
 
 ## Tests
@@ -209,7 +243,7 @@ js/adventure/              cast, terrain and obstacle motion
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects
   index.js                 the list of subjects
-  arithmetic/              levels.js (curriculum), questions.js, visuals.js, index.js
+  arithmetic/              levels.js, questions.js, nests.js, visuals.js, index.js
 tests/arithmetic.test.mjs  checks every level
 docs/ARCHITECTURE.md       contracts, data format, curriculum reasoning, ideas
 ```
@@ -226,8 +260,9 @@ the same shape as `js/modules/arithmetic/index.js`, then add it to the array in
 with no other change. The contract is in `docs/ARCHITECTURE.md`.
 
 **Add a traveller.** Add a character and action sequence to `js/adventure/cast.js`
-and a palette and scenery to `js/adventure/route.js`. Keep lesson IDs independent
-of the cast.
+and scenery to `js/adventure/vistas.js`. Connect the actions in
+`js/adventure/route.js` and give them Finnish and English names in
+`js/screens/adventurePreview.js`. Keep lesson IDs independent of the cast.
 
 **Add a language.** Add a block to `STRINGS` and an entry to `LANGS` in
 `js/core/i18n.js`, and add that language to the `{ en, fi }` title objects in themes
