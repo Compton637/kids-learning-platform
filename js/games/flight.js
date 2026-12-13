@@ -1,67 +1,72 @@
+import { difficultyFor } from '../core/config.js';
+
 // The renderer and simulation use the same world coordinates. Distances are
 // measured from the aircraft, so screen size never changes collision rules.
-export const HEIGHT = 520, PILOT_X = 172, RANGE = 2320, RUNWAY = 2580, GROUND = 424;
-export const legs = 3;
-export const flights = [
-  { id:'meadow', title:{fi:'Pilvipartio',en:'Cloud patrol'}, speed:145, gap:0, storms:[730,1540] },
-  { id:'canyon', title:{fi:'Kidekanjoni',en:'Crystal canyon'}, speed:164, gap:134, storms:[] },
-  { id:'arctic', title:{fi:'Revontuliretki',en:'Polar rescue'}, speed:190, gap:110, storms:[420,1910] },
-];
-export const memory = {id:'pairs',title:{fi:'Muistipeli',en:'Matching pairs'}};
-export const games = [...flights,memory];
+export const HEIGHT = 520, PILOT_X = 198, RANGE = 8100, RUNWAY = RANGE + 310, GROUND = 424;
+export const legs = 3, seats = 2, maxRescues = legs*seats;
 
 const clamp = (x,lo,hi) => Math.min(hi,Math.max(lo,x));
 const smooth = p => p*p*(3-2*p);
 const approach = (a,b,step) => a+clamp(b-a,-step,step);
 export const count = run => run.saved.filter(Boolean).length;
 
-// Mirror the path on the return flight. Ledges are a sampled curve, not
-// separate invisible hit boxes. Wider entrances give time to find the opening.
-export function makeLeg(course, index) {
-  const sign = index===1 ? 1 : -1;
-  const height = x=>{
-    const angle=(x-420)*Math.PI/740;
-    // The final tunnel bends earlier on the way down and later on the climb.
-    const bend=index===2 && course.gap ? .45*Math.sin(angle) : 0;
-    return 260+sign*(course.gap || index===2 ? 132 : 115)*Math.cos(angle+bend);
-  };
+// One centre line drives the tunnel, the optional guide and the placement of
+// the two floating islands. Each row has a different rhythm and rescue points.
+const routes=[
+  { bends:[540,1340,2080,2900,3680,4450,5260,6090,6810,7570], islands:[0,6] },
+  { bends:[510,1250,2050,2780,3630,4350,5190,5990,6760,7510], islands:[2,7] },
+  { bends:[480,1180,1890,2680,3520,4290,5110,5900,6680,7470], islands:[1,8] },
+];
+
+export function makeLeg(course, index, challenge=difficultyFor('normal')) {
+  const {bends,islands}=routes[index];
+  const direction=i=>(i+index)%2===0 ? -1 : 1;
+  const levels=bends.map((_,i)=>260+direction(i)*(122+((i*17+index*11)%24)));
+  function guideY(x) {
+    const k=bends.findIndex(b=>b>=x);
+    if(k<0) return levels.at(-1);
+    if(!k) return levels[0];
+    const p=(x-bends[k-1])/(bends[k]-bends[k-1]);
+    return levels[k-1]+(levels[k]-levels[k-1])*smooth(p);
+  }
   const walls=[];
   if(course.gap) {
-    for(let x=420;x<=1900;x+=20) {
-      const room=course.gap-(index===2 ? 10 : 0)+176*(1-clamp(Math.min(x-420,1900-x)/165,0,1));
-      walls.push({x,top:Math.max(-20,height(x)-room),bottom:Math.min(HEIGHT+20,height(x)+room)});
+    for(let x=420;x<=RANGE-350;x+=20) {
+      const room=course.gap+challenge.room-index*4+172*(1-clamp(Math.min(x-420,RANGE-350-x)/210,0,1));
+      walls.push({x,top:Math.max(-20,guideY(x)-room),bottom:Math.min(HEIGHT+20,guideY(x)+room)});
     }
   }
-  const pets = [405,1160,1925].map((x,i)=>({x,y:height(x),kind:(index+i)%3}));
-  // Two banks with opposite openings make level flight impossible. The
-  // first two animals show the safe side of each bank.
-  const banks=!course.gap && index===2 ? [...course.storms,2110] : course.storms;
-  const storms=banks.flatMap((x,i)=>{
-    const phase=i*3+index;
-    if(course.gap) return [{x,phase,center:260,drift:28}];
-    const side=i%2 ? sign : -sign;
-    return [-17,94,202].map(offset=>({x,phase,center:260+side*offset,drift:12}));
+  const pets=islands.map((k,i)=>({x:bends[k],y:levels[k],kind:(index+i+course.guest)%3}));
+  const storms=bends.flatMap((x,i)=>{
+    if(!course.storms || islands.includes(i)) return [];
+    const phase=i*2.7+index;
+    if(course.gap) {
+      return (i+index)%3===1 ? [] : [{x,phase,center:260,drift:18}];
+    }
+    // The opening follows the bend. Offset the storm fronts to make timing
+    // matter, while leaving a wide path for the child's first flights.
+    return [-10,96,201].map((offset,j)=>({
+      x:x+j*32,phase:phase+j*.4,center:260-direction(i)*(offset+challenge.room),drift:14,
+    }));
   });
-  // A dotted route is available at slower speed and after two bumps.
-  function guideY(x) {
-    if(course.gap) return height(clamp(x,420,1900));
-    const turn=(from,to)=>smooth(clamp((x-from)/(to-from),0,1));
-    return 260+sign*135*(1-2*turn(845,1135)+2*turn(1645,1910));
-  }
-  return {course,index,walls,pets,storms,guideY};
+  return {course,index,challenge,walls,pets,storms,guideY};
 }
 
 export const stormY = (storm,time)=>storm.center+storm.drift*Math.sin(time*1.35+storm.phase);
-export const petY = (pet,time)=>pet.y+8*Math.sin(time*2.4+pet.kind);
-export function createFlight(course, index=0, slow=false) {
+export const petY = (pet,time)=>pet.y+7*Math.sin(time*2.4+pet.kind);
+export const assisted = run=>run.challenge.id==='easy' || run.hits>=2;
+export const speedOf = run=>run.course.speed*run.challenge.speed*(run.hits>=2 ? .80 : 1);
+
+export function createFlight(course, index=0, challenge=difficultyFor('normal')) {
+  const leg=makeLeg(course,index,challenge);
   return {
-    ...makeLeg(course,index), slow, phase:'ready', d:0, y:260, target:260, tilt:0,
-    time:0, hits:0, saved:[false,false,false], fuel:1, elapsed:0,
+    ...leg, phase:'ready', d:0, y:260, target:260, tilt:0,
+    time:0, hits:0, saved:leg.pets.map(()=>null), fuel:1, elapsed:0,
   };
 }
 
 export function steer(run,y) {
-  if (run.phase==='flying' || run.phase==='ready') run.target=clamp(y,47,HEIGHT-63);
+  if (run.phase==='flying' || run.phase==='ready') run.target=clamp(y,65,HEIGHT-63);
 }
 
 export function launch(run) {
@@ -74,7 +79,7 @@ export function contact(run) {
     if (((d-storm.x)/91)**2 + ((y-stormY(storm,run.time))/65)**2 < 1) return 'cloud';
   }
   // Sample the cabin, nose and tail, allowing a little visual overlap at the tips.
-  for(const [dx,radius] of [[-32,12],[0,23],[36,12]]) {
+  for(const [dx,radius] of [[-75,10],[0,24],[48,12]]) {
     const x=d+dx;
     if(!walls.length || x<walls[0].x || x>walls.at(-1).x) continue;
     const pos=(x-walls[0].x)/20, i=Math.min(Math.floor(pos),walls.length-2);
@@ -89,7 +94,7 @@ function advance(run,dt,axis,emit) {
   run.time+=dt;
   if(run.phase==='recovering') {
     const p=smooth(Math.min(1,run.elapsed/.75));
-    run.d=run.bumpX-295*p;
+    run.d=run.bumpX-run.rewind*p;
     run.fuel=1-run.d/RANGE;
     run.y=run.bumpY+(run.safeY-run.bumpY)*p;
     run.tilt=-12*Math.sin(Math.PI*p);
@@ -112,12 +117,12 @@ function advance(run,dt,axis,emit) {
     return;
   }
   if(run.phase!=='flying') return;
-  const speed=run.course.speed*(run.slow ? .76 : 1)*(run.hits>=2 ? .8 : 1);
+  const speed=speedOf(run);
   run.d+=dt*speed;
   run.fuel=Math.max(0,1-run.d/RANGE);
   const previous=run.y;
-  if(axis) steer(run,run.y+axis*dt*290);
-  run.y=approach(run.y,run.target,dt*365);
+  if(axis) steer(run,run.y+axis*dt*335);
+  run.y=approach(run.y,run.target,dt*425);
   run.tilt=approach(run.tilt,clamp((run.y-previous)/dt*.045,-15,15),dt*112);
   const hit=contact(run);
   if(hit) {
@@ -126,7 +131,8 @@ function advance(run,dt,axis,emit) {
     run.elapsed=0;
     run.bumpX=run.d;
     run.bumpY=run.y;
-    const back=run.d-295;
+    run.rewind=Math.min(run.d,Math.max(345,speed*1.5));
+    const back=run.d-run.rewind;
     // Never rewind inside a wall or an adjacent cloud.
     run.safeY=run.course.gap ? run.guideY(back) : 260;
     emit(hit);
@@ -134,7 +140,9 @@ function advance(run,dt,axis,emit) {
   }
   run.pets.forEach((pet,i)=>{
     if(!run.saved[i] && Math.hypot((run.d-pet.x)*.77,run.y-petY(pet,run.time)) < 66) {
-      run.saved[i]=true;
+      // Store the actual pickup position. The renderer follows a short arc
+      // from there into the next free seat, even if the plane turns.
+      run.saved[i]={seat:count(run),time:run.time,dx:pet.x-run.d,dy:petY(pet,run.time)-run.y};
       emit('rescue',i);
     }
   });

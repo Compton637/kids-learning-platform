@@ -7,10 +7,9 @@
 .game-bar { display:flex; align-items:center; gap:1rem; }
 .game-bar .icon-btn,.game-question .icon-btn:first-child { font-size:2.6rem; line-height:.9; font-weight:800; min-width:44px; min-height:44px; }
 .game-bar h1,.game-question h1 { flex:1; font-size:1.78rem; font-weight:900; letter-spacing:-.03em; }
-.game-settings,.game-subject,.game-settings label { display:flex; align-items:center; gap:.3rem; }
+.game-settings,.game-subject { display:flex; align-items:center; gap:.3rem; }
 .game-settings { background:#ffffffdc; border-radius:1.42rem; padding:.48rem .7rem; gap:.8rem; box-shadow:0 .2rem var(--shade); }
-.game-settings label { font-size:1.02rem; font-weight:780; min-height:44px; white-space:nowrap; cursor:pointer; }
-.game-settings input { width:1.5rem; height:1.5rem; accent-color:var(--primary-dark); }
+.game-settings select.game-speed { flex:0 0 8.6rem; }
 .game-subject button { font-size:1.89rem; border-radius:.9rem; font-weight:900; width:max(44px,2.95rem); height:max(44px,2.95rem); background:var(--bg2); }
 .game-subject button[aria-pressed=true] { background:var(--primary-dark); color:#fff; }
 .game-settings select { flex:1; min-width:0; font:inherit; font-weight:730; padding:.5rem; border:2px solid var(--bg2); color:var(--ink); background:white; border-radius:.9rem; min-height:44px; }
@@ -82,7 +81,7 @@
 
 @media(max-width:760px) {
   .game-settings { flex-wrap:wrap; gap:.4rem; justify-content:center; }
-  .game-settings select { min-width:11rem; }
+  .game-settings select { min-width:9rem; }
   .flight-board h1 { font-size:1.24rem; }
   .game-bar { gap:.45rem; }
   .tickets { gap:1rem .75rem; }
@@ -94,7 +93,8 @@
 }
 @media(max-width:605px) {
   .hangar,.arcade-board { padding:.76rem; }
-  .game-settings select { order:1; flex-basis:100%; }
+  .game-settings select { min-width:0; }
+  .game-subject { width:100%; justify-content:center; }
   .game-settings { gap:.25rem .65rem; }
   .flight-board .game-bar h1 { display:none; }
   .flight-board .game-bar { font-size:1.02rem; justify-content:space-between; }
@@ -104,7 +104,7 @@
   .cockpit { min-height:9.4rem; flex-direction:column; justify-content:center; text-align:center; gap:.64rem; padding:.88rem .4rem; }
   .cockpit strong { font-size:1.14rem; }
   .pair-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-  .pair-card:nth-child(9) { grid-column:2; }
+  .pairs-5 .pair-card:nth-child(9) { grid-column:2; }
   .game-end .btn { padding:.65rem; }
 }
 @media (max-height:530px) and (orientation:landscape) {
@@ -117,4 +117,66 @@
   .cockpit strong { font-size:1rem; }
   .btn.launch { padding:.25rem .6rem; font-size:1.1rem; min-height:44px; }
   .pair-grid { width:min(100%,108dvh); margin:auto; }
+}
+/* One mini-game difficulty applies both to direct play and to campaign rewards. */
+.home { gap:clamp(.65rem,1.8dvh,1.32rem); }
+.difficulty-switch {
+  width:min(94vw,36rem); display:flex; align-items:center; justify-content:space-between;
+  gap:.25rem; padding:.36rem; background:#fffefbfa; border:2px solid white;
+  border-radius:1.35rem; box-shadow:0 .24rem #48246a33,0 .35rem .7rem #34236917;
+}
+.difficulty-switch>span { font-size:1rem; text-align:left; font-weight:850; line-height:1.09; margin:0 .52rem; max-width:6.9rem; }
+.difficulty-switch button { display:flex; align-items:center; justify-content:center; gap:.3rem;
+  font-weight:820; flex:1; min-height:44px; background:#f1ebfa; color:#4c386c; border-radius:1rem; font-size:1rem; padding:0 .32rem; }
+.difficulty-switch button[aria-pressed=true] { background:var(--primary-dark); color:#fff; box-shadow:inset 0 -.16rem #24124744; }
+.speed-bars { display:inline-flex; gap:.1rem; align-items:end; }
+.speed-bars i { width:.23rem; height:.5rem; background:currentColor; opacity:.2; border-radius:.14rem; }
+.speed-bars i:nth-child(2) {height:.8rem;}
+.speed-bars i:last-child {height:1.1rem;}
+.speed-bars .lit { opacity:1; }
+[aria-pressed=true] .speed-bars .lit { background:#ffdf71; }
+.game-settings select { appearance:none; padding-right:1.65rem; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 7l6 6 6-6' fill='none' stroke='%23584371' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") right .4rem center / 1rem no-repeat; }
+.bonus-meter { display:flex; align-items:center; gap:.42rem; font-size:1.02rem; font-weight:800; }
+.bonus-meter i { width:.95rem; height:.95rem; background:#e2d9ed; border-radius:50%; }
+.bonus-meter .lit { background:var(--gold); box-shadow:inset 0 -.12rem #d39126; }
+.bonus-ticket { display:flex; align-items:center; justify-content:space-between; gap:.8rem; color:#fff;
+  background:linear-gradient(125deg,#a63c0d,#ce440b 60%,#ae370d); border-radius:1.42rem; padding:.4rem 1rem;
+  min-height:4.5rem; width:min(100%,26rem); font-size:1.36rem; font-weight:900;
+  box-shadow:inset 0 .16rem #ffb34e,0 .28rem #842908; text-align:left; }
+.bonus-ticket small { display:block; font-size:.94rem; font-weight:780; color:#fff1b6; }
+.bonus-ticket b { margin-left:auto; }
+.bonus-ticket .ticket-icon { flex:none; width:5.5rem; height:3.2rem; }
+.ticket-icon>svg { width:100%; height:100%; transform:rotate(-9deg); }
+.ticket-icon .memory-cover { border-radius:.67rem; }
+.ticket-icon .memory-cover span:nth-child(2) { font-size:1.2rem; }
+.hangar .bonus-ticket { align-self:center; min-height:3.7rem; width:min(100%,34rem); }
+.result-card.has-bonus { gap:.7rem; }
+.result-card.has-bonus .btn { font-size:1.12rem; }
+.pairs-6 { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:64dvh; }
+.pairs-8 { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:58dvh; }
+.pairs-6,.pairs-8 { width:100%; margin:auto; }
+.pairs-6 .pair-card,.pairs-8 .pair-card { aspect-ratio:1; font-size:min(3.1rem,7dvh); }
+@media(orientation:landscape) and (min-width:655px) {
+  .pairs-6 { grid-template-columns:repeat(6,minmax(0,1fr)); max-width:100%; }
+  .pairs-8 { grid-template-columns:repeat(8,minmax(0,1fr)); max-width:100%; }
+  .pairs-6 .pair-card,.pairs-8 .pair-card { aspect-ratio:.86; }
+}
+@media(max-width:600px) {
+  .difficulty-switch { flex-wrap:wrap; }
+  .difficulty-switch>span { text-align:center; width:100%; max-width:none; padding:.16rem; }
+  .difficulty-switch button { font-size:clamp(12px,3.54vw,16px); }
+  .pairs-6 .pair-card,.pairs-8 .pair-card { aspect-ratio:.84; }
+  .game-settings select.game-speed { flex-basis:7.8rem; }
+}
+@media(max-height:725px) {
+  .home { gap:.68rem; }
+  .difficulty-switch { margin-top:.08rem; padding:.25rem; }
+  .crew .pony-art:nth-child(n) { max-width:14dvh; }
+  .result-card { gap:.6rem; padding:1rem 1rem 1.5rem; }
+  .result-mascot { font-size:3.8rem; }
+}
+@media(max-height:470px) and (orientation:landscape) {
+  .difficulty-switch { grid-column:2; grid-row:4; width:100%; }
+  .difficulty-switch>span { display:none; }
+  .home { gap:.48rem; }
 }

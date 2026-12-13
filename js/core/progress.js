@@ -1,6 +1,7 @@
 // Questions the screens ask about saved progress: what is unlocked, how many
 // stars, which sticker, which facts are tricky.
 
+import { DEVELOPMENT_OPEN_LEVELS } from './config.js';
 import { getSettings, getLevelProgress, getModuleProgress } from './storage.js';
 import { THEMES } from './themes.js';
 import { shuffle, pick } from './random.js';
@@ -9,7 +10,8 @@ import { buildQuestions } from './session.js';
 export const levelStars = (mod, level) => getLevelProgress(mod.id, level.id)?.stars || 0;
 
 /** A level opens when the one before it has been finished once. */
-export function isUnlocked(mod, index) {
+export function isUnlocked(mod, index, development=DEVELOPMENT_OPEN_LEVELS) {
+  if (development) return true;
   if (index === 0 || levelStars(mod,mod.levels[index]) || getSettings().unlockAll) return true;
   return levelStars(mod, mod.levels[index - 1]) > 0;
 }

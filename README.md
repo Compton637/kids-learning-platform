@@ -5,7 +5,9 @@ arithmetic. Start with addition or subtraction within ten. Multiplication and
 division begin with equal groups and fair shares. The game also includes mixed
 addition and subtraction. More subjects can be plugged in later.
 
-**Play it:** https://compton637.github.io/kids-learning-platform/
+**Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
+
+**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) contains the campaign rewards and longer rescue flights. All 27 levels are open while the family tests the game. The [GitHub Pages site](https://compton637.github.io/kids-learning-platform/) can show an earlier release until the branch is merged. [Run this branch locally](#run-it-locally) to test these changes.
 
 - Works with touch (iPad), mouse and keyboard.
 - Finnish by default, English available in the parent corner.
@@ -18,11 +20,11 @@ addition and subtraction. More subjects can be plugged in later.
 
 | Screen | What happens |
 | --- | --- |
-| Home | Choose a maths path, mini-game or collection. Toggle sound here. |
-| Map | Each path starts open. Complete a level to unlock the next one on that path. |
+| Home | Choose a maths path, mini-game or collection. Set mini-game difficulty or toggle sound. |
+| Map | All levels are available during development. Normal progression opens the next level on each path after completion. |
 | Play | Clear obstacles with correct answers. Use the bulb for a picture. |
 | Mini-games | Choose the arithmetic for the stops, then pick a rescue flight or a memory game. |
-| Result | One to three stars, and a new sticker the first time a level is finished. |
+| Result | Earn stars and a first-completion sticker. Every third level offers a bonus game. |
 | Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. The cast shares one collection. |
 | Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
@@ -51,7 +53,7 @@ Keyboard: type the number and press Enter. Backspace deletes, Escape goes back.
 A fox swings across a jungle river, a unicorn bounds over rainbows, a robot
 uses a jetpack, a princess rides a flying carpet and a penguin slides on ice.
 Replays rotate the cast too. A level takes 5, 8 or 10 correct answers.
-Wrong answers keep the character in place. Regular paths have no mini-games.
+Wrong answers keep the character in place. A maths round runs uninterrupted.
 
 The last correct answer saves the level immediately. Only completed levels
 earn stars. Leaving early keeps fact history but starts the route over next time.
@@ -61,28 +63,42 @@ The 72 original clips remain available in the optional **Temppukirja / Trick
 book**. They never interrupt play. Parents can preview the collection without
 affecting the save. All artwork runs locally in the browser.
 
-### Minipelit / Mini-games
+### Bonus games and direct play
 
-Choose an operation and an unlocked level for the two maths stops. All four
-games are open from the start. Best stars are saved separately from the maps.
+**Every three completed maths levels** earn a game, even across different
+paths. Replaying a level counts. Review rounds and mini-games do not. The
+result screen offers the reward alongside the normal path controls. The latest
+unplayed reward stays under **Minipelit** until completed or replaced by the
+next reward. A bonus uses the sums from the level that earned it.
+
+Open **Minipelit / Mini-games** on the home screen to play any game directly.
+Choose the arithmetic operation and level for the two maths stops. Best game
+stars are saved separately from the maps.
+
+| Home setting | Flight time per leg | Flight help | Memory |
+| --- | --- | --- | --- |
+| Helppo / Easy | 41–51 s | Wider openings and a dotted guide | 5 pairs |
+| Normaali / Normal | 32–40 s | Standard route | 6 pairs |
+| Vaikea / Hard | 25–31 s | Faster and tighter | 8 pairs |
+
+These are approximate times before landing, without collisions. Normal is the
+default. The browser remembers the setting for both campaign and direct play.
 
 - **Pilvipartio / Cloud patrol** has storm clouds with alternating openings.
 - **Kidekanjoni / Crystal canyon** has a winding tunnel.
 - **Revontuliretki / Polar rescue** combines storms with a narrower ice tunnel.
-- **Muistipeli / Matching pairs** has five shuffled pairs. Turn over two cards
-  at a time with a tap, click or Tab and Enter. Solve a sum after pairs two
-  and four. Nine or fewer turns earn three stars, up to 13 earn two.
+- **Muistipeli / Matching pairs** uses a shuffled deck. Turn cards over with
+  a tap, click or Tab and Enter. Solve a sum at each of two breaks.
 
-Drag anywhere in the sky or hold the up and down arrow keys. Fly through
-animal bubbles and steer around hazards. A bump rewinds a short distance
-and keeps rescued animals. Two bumps in a leg slow the plane and show a
-dotted guide. Select **Hidas lento / Slower flight** to get help from the start.
-Use the pause button to take a break.
+Drag anywhere in the sky or hold the up and down arrow keys. Fly close to the
+animals on floating islands. They jump into the two seats behind the pilot.
+A bump rewinds a short distance and keeps rescued animals. Two bumps in a leg
+slow the plane and show a dotted guide. The pause button lets you take a break.
 
-Each flight has three legs. Rescue at least one animal per leg. When fuel runs
-out the plane lands. Solve a maths problem to refill before taking off again.
-The last landing saves one star for finishing, two for rescuing at least six
-animals or three for all nine. A wrong answer costs no rescues or stars.
+Each flight has three legs. Bring home at least one passenger on each leg.
+When fuel runs out, the plane lands. Answer a question to refuel after the
+first two landings. Earn one star for finishing, two for rescuing at least
+four animals or three for all six. A wrong answer costs no rescues or stars.
 
 ### On an iPad
 
@@ -107,10 +123,11 @@ node tests/arithmetic.test.mjs
 node tests/rewards.test.mjs
 node tests/adventures.test.mjs
 node tests/games.test.mjs
+node tests/campaign.test.mjs
 ```
 
 These check the arithmetic, number ranges, answer choices, reward rotation,
-path unlocks, fixed route lengths, backups, scene rendering, steering, collisions, rescues and landing. No dependencies.
+path unlocks, fixed route lengths, backups, scene rendering, steering, collisions, rescues, landing, bonus progress, legacy saves and release locks. No dependencies.
 
 ## Project layout
 
@@ -119,6 +136,7 @@ index.html                 one page; every screen renders into #app
 css/                       layout, theme variables and reward player styles
 js/main.js                 entry point: registers screens, starts the app
 js/core/                   the engine, knows nothing about arithmetic
+  config.js                development access, reward frequency and difficulty
   app.js                   screen manager, browser Back handling
   session.js               one round, retries and stars
   storage.js               saved progress (localStorage), export and import
@@ -128,7 +146,7 @@ js/core/                   the engine, knows nothing about arithmetic
   audio.js                 synthesised sound effects, optional read-aloud
   dom.js, random.js        small helpers
 js/screens/                screens and shared question controls
-js/games/                  flight simulation, artwork, controls and memory game
+js/games/                  catalogue, flight simulation, artwork, controls and memory game
 js/adventure/              cast, terrain and obstacle motion
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects
@@ -160,7 +178,7 @@ and modules.
 ## For AI reviewers
 
 This repository is meant to be read by AI assistants so they can suggest improvements.
-Start with `docs/ARCHITECTURE.md`, then `js/modules/arithmetic/levels.js` (the
+Start with [the handoff](CLAUDE.md) and [architecture](docs/ARCHITECTURE.md), then `js/modules/arithmetic/levels.js` (the
 curriculum) and `js/screens/play.js` (the main interaction). Useful things to review:
 
 - Is the level progression right for a six-year-old who starts out knowing sums within 10?

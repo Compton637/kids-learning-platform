@@ -67,7 +67,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
 
   function finish() {
     const result = round.result();
-    const saved = review ? { firstCompletion: false } : recordRound(mod.id, level.id, result);
+    const saved = review ? { firstCompletion: false } : recordRound(mod.id, level.id, result, {category});
     finale(subject,level,saved.firstCompletion);
     return {
       category, hero:hero.id,
@@ -76,6 +76,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
       review: !!review,
       stars: result.stars,
       firstCompletion: saved.firstCompletion,
+      bonus: saved.bonus,
     };
   }
 

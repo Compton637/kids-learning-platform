@@ -2,14 +2,14 @@ import { h } from '../core/dom.js';
 import { tl } from '../core/i18n.js';
 import { sfx } from '../core/audio.js';
 import { stillMode } from '../rewards/player.js';
-import { HEIGHT, count, createFlight, launch, steer, tick } from './flight.js';
+import { HEIGHT, maxRescues, legs, count, createFlight, launch, steer, tick } from './flight.js';
 import { icons, mount } from './art.js';
 
 const label=(fi,en)=>tl({fi,en});
 const icon=name=>h('span',{class:'game-icon','aria-hidden':'true',innerHTML:icons(name)});
 const up=['ArrowUp','w','W'], down=['ArrowDown','s','S'];
 
-export function flightGame({board,game,slow,ask,finish,backBtn}) {
+export function flightGame({board,game,challenge,ask,finish,backBtn}) {
   const quiet=stillMode();
   let run, scene, rescued=0, frame, last, timer, pointer=null, paused=false, bump;
   const keys=new Set();
@@ -39,7 +39,7 @@ export function flightGame({board,game,slow,ask,finish,backBtn}) {
     view.classList.toggle('paused',paused);
   }
   function updateScore() {
-    tally.textContent=(rescued+count(run))+' / 9';
+    tally.textContent=(rescued+count(run))+' / '+maxRescues;
   }
   function draw() {
     scene.draw();
@@ -52,13 +52,13 @@ export function flightGame({board,game,slow,ask,finish,backBtn}) {
   }
   function prepare(index) {
     scene?.dispose();
-    run=createFlight(game,index,slow);
+    run=createFlight(game,index,challenge);
     scene=mount(view,run,quiet);
-    leg.textContent=(index+1)+' / 3';
+    leg.textContent=(index+1)+' / '+legs;
     updateScore();
     draw();
-    show(slow ? label('Seuraa pisteitä ja pelasta eläimet!','Follow the dots to rescue the animals!')
-      : label('Pelasta eläimet!','Rescue the animals!'),label('Lennä','Fly'));
+    show(challenge.id==='easy' ? label('Seuraa pisteitä ja pelasta eläimet!','Follow the dots to rescue the animals!')
+      : label('Pelasta kaksi eläintä!','Rescue two animals!'),label('Lennä','Fly'));
   }
   function clearInput() {
     keys.clear();
@@ -105,8 +105,8 @@ export function flightGame({board,game,slow,ask,finish,backBtn}) {
       if(name==='refuel') timer=setTimeout(()=>ask(()=>prepare(run.index+1)),1050);
       else {
         scene.dispose();
-        finish(rescued===9 ? 3 : rescued>=6 ? 2 : 1,
-          label('Pelastit eläimiä ','Animals rescued ')+rescued+' / 9',1050);
+        finish(rescued===maxRescues ? 3 : rescued>=4 ? 2 : 1,
+          label('Pelastit eläimiä ','Animals rescued ')+rescued+' / '+maxRescues,1050);
       }
     }
   }

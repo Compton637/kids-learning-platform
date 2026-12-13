@@ -14,7 +14,7 @@ assert.deepEqual(mod.categories.flatMap(c=>c.levels).sort(),mod.levels.map(l=>l.
 for(const category of mod.categories) {
   const view=course(mod,category.id);
   assert.ok(isUnlocked(view,0));
-  assert.ok(!isUnlocked(view,1));
+  assert.ok(!isUnlocked(view,1,false));
   for (const level of view.levels) {
     for(let i=0;i<120;i++) {
       const q=level.generate();
@@ -70,7 +70,7 @@ for(let i=0;i<5;i++){
 assert.equal(round.result().stars,1);
 store.recordRound(mod.id,first.id,round.result());
 store.load();
-assert.ok(isUnlocked(mul,1));
+assert.ok(isUnlocked(mul,1,false));
 assert.equal(moduleStars(mul).earned,1);
 assert.equal(moduleStars(course(mod,'div')).earned,0);
 console.log('All adventure, category and save checks passed.');

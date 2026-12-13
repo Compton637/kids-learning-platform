@@ -9,6 +9,7 @@ import * as storage from '../core/storage.js';
 import { setSoundEnabled, speak, canSpeak } from '../core/audio.js';
 import { levelStars, trickyKeys } from '../core/progress.js';
 import { modules } from '../modules/index.js';
+import { DEVELOPMENT_OPEN_LEVELS } from '../core/config.js';
 import { starRow } from './map.js';
 
 let unlocked = false; // stays open until the page is reloaded
@@ -142,6 +143,7 @@ function settingsCard() {
       (v) => storage.setSetting('answerMode', v))),
     row(t('roundLength'), select(s.roundLength, [[5, '5'], [8, '8'], [10, '10']],
       (v) => storage.setSetting('roundLength', Number(v)))),
+    DEVELOPMENT_OPEN_LEVELS ? h('p',{class:'note'},t('openLevels')) :
     row(t('unlockAll'), toggle(s.unlockAll, (on) => storage.setSetting('unlockAll', on))));
 }
 

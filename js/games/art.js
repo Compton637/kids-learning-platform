@@ -1,7 +1,7 @@
 import { stage, at, group, path, line, oval, dot, star, glint, repeat, turn, sin } from '../rewards/stage.js';
 import { panel, bolt } from '../rewards/characters.js';
 import { portrait } from '../adventure/cast.js';
-import { PILOT_X, HEIGHT, RANGE, GROUND, stormY, petY, makeLeg, flights } from './flight.js';
+import { PILOT_X, HEIGHT, RANGE, GROUND, stormY, petY, makeLeg, assisted } from './flight.js';
 
 const dark='#34264d';
 const place=(x,y,k,shape,angle=0)=>group(at(x,y,k,angle),shape);
@@ -10,11 +10,67 @@ const tag=(name,art)=>'<g data-part="'+name+'">'+art+'</g>';
 const cloud=(paint)=>path('M-97 0 Q-114 -30 -68 -31 Q-58 -63 -24 -54 C-4 -113 78 -83 73 -33 Q116 -37 113 -3 Q105 9 87 9 H-78 Q-91 8 -97 0Z',paint);
 const stripe=(x,y,w,paint)=>line('M'+x+' '+y+'h'+w,paint,5);
 
-function aircraft(s) {
+// Feet are at (0,0), so the same animal can stand on a ledge or settle into
+// a passenger seat. Silhouettes, tails and scarves distinguish the friends.
+export function critter(s,kind) {
+  const rim=['#673954','#693237','#302950'][kind];
+  const fur=s.gradient([['#fffefa','#f9d1c3'],['#ffd681','#d97b32'],['#cabdff','#7167cb']][kind]);
+  const chest=['#fffdf4','#fff0bc','#fff5dc'][kind];
+  const scarf=['#f44979','#13b6a2','#ff9b32'][kind];
+  const tail=kind===2
+    ? line('M-16 -14 Q-36 -14 -34 -35 Q-35 -49 -44 -43',rim,14)
+      +line('M-16 -14 Q-36 -14 -34 -35 Q-35 -49 -44 -43','#9680ed',9)
+      +line('M-35 -39 Q-38 -47 -44 -43',chest,9)
+    : dot(-23,-19,10,rim)+dot(-23,-19,7,kind===1?'#e49545':'#fff');
+  const body=oval(-5,-24,20,22,fur,rim,3)+oval(1,-20,13,16,chest)
+    +pair(side=>oval(11*side-2,-5,10,6,fur,rim,2.4));
+  const bow=path('M-14 -39 Q-27 -45 -40 -31 L-31 -32 L-35 -23 Q-21 -23 -12 -36Z',scarf,rim,2.4)
+    +line('M-19 -37 Q-8 -30 11 -36',rim,10)+line('M-19 -37 Q-8 -30 11 -36',scarf,7);
+  const ears=[
+    group(turn(-13,-12,-67),oval(-12,-79,9,23,fur,rim,2.8)+oval(-12,-79,4,16,'#fb97a9'))
+      +group(turn(14,10,-67),oval(10,-79,9,23,fur,rim,2.8)+oval(10,-79,4,16,'#fb97a9')),
+    pair(()=>dot(18,-69,12,rim)+dot(18,-69,9,'#e7954b')+dot(18,-69,5,'#aa5541')),
+    pair(()=>path('M6 -71 L23 -86 Q27 -89 25 -57Z',fur,rim,2.6)
+      +path('M12 -70 L21 -79 L22 -65Z','#ff98b3')),
+  ][kind];
+  const head=ears+oval(0,-55,26,22,fur,rim,3)
+    +(kind===2 ? path('M-10 -75 L-5 -66 L-2 -76 L3 -66 L8 -75Z','#6652af') : '')
+    +oval(6,-47,13,10,chest)
+    +[-5,15].map(x=>oval(x,-55,3.8,5.3,'#2d2040')+dot(x-1,-57,1.65,'#fff')).join('')
+    +oval(-14,-47,5,3,'#fc8da3')+oval(21,-47,3.3,2.5,'#fc8da3')
+    +path('M2 -50 Q6 -53 10 -50 Q9 -46 6 -46 Q3 -46 2 -50Z',kind===0?'#d94469':rim)
+    +line('M1 -45 Q3 -42 6 -46 Q9 -42 11 -45',rim,1.9)
+    +(kind===2 ? line('M-19 -49l-12 -3 M-19 -45l-12 3 M20 -47l10 -3 M20 -44l11 3',rim,1.8) : '');
+  const paws=group(turn(34,12,-27),oval(12,-27,6,10,fur,rim,2.3))
+    +group(turn(-32,-13,-26),oval(-13,-26,6,10,fur,rim,2.3));
+  return tail+body+bow+place(1,0,1,head)+paws;
+}
+
+export function critterPortrait(kind) {
+  const s=stage();
+  return s.compose(critter(s,kind),'-65 -114 124 120').still(0);
+}
+
+function island(s,id) {
+  const ice=id==='arctic', rose=id==='canyon';
+  const base=s.gradient(ice?['#c2fffb','#367fe1','#37569c']:['#efa85e','#ac5e50','#6e414b']);
+  const grass=ice?'#f1ffff':rose?'#ffe77b':'#9ee655';
+  return path('M-49 3 L-38 23 L-26 26 L-15 44 L-1 35 L14 41 L35 21 L48 4Z',base,'#5b457a',2)
+    +path('M-35 12l18 25 6 -19L6 10l5 23 19 -21Z','#52297638')
+    +line('M-32 6 Q-55 -1 -48 -15 M-36 4 Q-27 -15 -35 -21 M32 7 Q39 -13 45 -14','#308867',5)
+    +path('M-50 -4 Q-22 -13 0 -7 Q39 -13 52 -3 Q59 5 41 11 Q30 17 20 9 Q6 27 -6 11 Q-27 21 -34 9 Q-57 14 -50 -4Z',
+      ice?'#83e3f7':'#4eaf58','#286d6c',2.4)
+    +oval(0,0,51,9,grass)+oval(0,-1,22,4,'#4235674a')
+    +dot(37,-9,5,'#fff')+dot(37,-9,2.6,'#ffb429')+dot(-43,-14,4,'#ff789a');
+}
+
+const seatX=[-30,-72];
+const seatY=8;
+function aircraft(s,riders='') {
   const yellow=s.gradient(['#fff9a8','#ffca32','#ff8123']);
   const red=s.gradient(['#ff9569','#f84c50','#ca2650']);
   const glass=s.gradient(['#fdffff','#74d8fa','#4087cc']);
-  const pilot=place(-3,-25,.71,
+  const pilot=place(15,-25,.77,
     pair(()=>path('M9 -14 L27 -31 Q34 -31 29 0Z','#f99439',dark,3))
     +oval(0,0,31,26,'#ff9943',dark,3)
     +pair(()=>oval(10,7,17,13,'#fff2cb'))
@@ -22,40 +78,27 @@ function aircraft(s) {
     +line('M-29 -6H30','#763744',7)
     +pair(()=>dot(14,-6,13,'#ffce67')+oval(14,-6,10,10,glass,dark,3)+dot(12,-5,4,dark)+dot(16,-11,3,'white'))
     +line('M-2 14 Q3 17 7 12',dark,2));
-  return line('M-14 -15 Q-26 -21 -33 -14 T-56 -17','#eb3854',7)
-    +path('M-59 0 L-70 -25 Q-69 -33 -56 -28 L-32 -4Z',red,dark,3)
-    +path('M-60 -3 L-62 -15 L-51 -15 L-39 -2Z',yellow)
-    +oval(-53,2,20,5,yellow,dark,2.4)
-    +path('M19 -10 L-3 -32 L13 -29 L38 -9Z',yellow,dark,3)
-    +pilot+path('M16 -14 Q14 -39 24 -34 Q37 -27 36 -7Z',glass,dark,2.7)
-    +line('M9 10L21 30 M26 13L21 30',dark,4)+dot(21,29,9,dark)+dot(21,29,4,'#adb9d6')
-    +path('M-61 -3 Q-24 -8 -17 -12 Q-8 -4 13 -12 Q29 -19 44 -12 Q53 0 42 17 Q10 29 -21 14 L-60 6Z',yellow,dark,3.2)
-    +path('M-56 2 Q-25 2 7 9 L40 2 L40 10 Q12 21 -10 14Z',red)
-    +panel(33,-14,14,32,6,red,dark,2.5)
-    +path('M22 6 L-8 30 Q-27 37 -31 26 L-15 7Z',red,dark,3)
-    +line('M-23 23L-6 22','#fff3bd',4)+star(15,-2,.45)
-    +oval(54,0,6,37,'#ffffff6b','white',1.3)
-    +tag('prop',oval(54,0,3.5,35,'#623955'))
-    +dot(53,0,8,'#ffd64b')+dot(55,-2,3,'#fff');
+  const chairs=seatX.map(x=>place(x,0,1,
+    path('M-19 -2 L-21 -20 Q-17 -29 -9 -20 L-7 -12 H13 Q20 -11 18 2Z','#774455',dark,3)
+    +path('M-17 -17 Q-13 -21 -12 -17 L-10 -6 H15 V1 H-13Z','#f8a363')
+    +line('M-12 -8 L-3 -1 L8 -8','#fff0be',2.6))).join('');
+  return path('M-105 4 L-125 -29 Q-122 -39 -109 -34 L-84 3Z',red,dark,3)
+    +path('M-117 -21 L-104 -22 L-97 -13 L-113 -13Z',yellow)
+    +oval(-109,4,23,5,yellow,dark,2.5)
+    +path('M28 -9 Q33 -39 46 -35 Q54 -32 54 -9Z',glass,dark,2.7)
+    +chairs+riders+pilot
+    +line('M12 12L27 29 M37 14L27 29',dark,4)+dot(27,30,10,dark)+dot(27,30,4,'#afb8df')
+    +line('M-85 4L-88 18',dark,4)+dot(-88,19,5,dark)
+    +path('M-113 0 L-90 -4 H-12 Q-3 -14 10 -11 L36 -13 Q64 -20 65 6 Q62 22 32 23 Q-12 30 -69 12 L-112 7Z',yellow,dark,3.2)
+    +path('M-95 2 Q-25 9 10 5 L56 0 L55 8 Q3 21 -50 11Z',red)
+    +seatX.map(x=>oval(x,-3,19,2.8,'#ffe690',dark,1.7)).join('')
+    +panel(49,-15,14,32,6,red,dark,2.5)
+    +path('M17 7 L-15 32 Q-39 41 -42 26 L-23 8Z',red,dark,3)
+    +line('M-32 25L-14 23','#fff3bd',4)+star(32,-1,.49)
+    +oval(70,0,6,37,'#ffffff6b','white',1.3)
+    +tag('prop',oval(70,0,3.5,35,'#623955'))
+    +dot(69,0,8,'#ffd64b')+dot(71,-2,3,'#fff');
 }
-
-function animal(kind) {
-  const fur=['#fff5ef','#f9af59','#b6c1fc'][kind];
-  const ears=[
-    oval(11,-18,8,18,fur,dark,2.5)+oval(11,-18,3.6,12,'#ff9bba'),
-    dot(17,-14,10,fur)+dot(17,-14,6,'#a85e49'),
-    path('M7 -14 L21 -27 L24 -4Z',fur,dark,2.5)+path('M14 -14 L20 -21 L21 -11Z','#f979af')
-  ][kind];
-  return pair(()=>ears)+oval(0,0,24,20,fur,dark,2.6)
-    +pair(()=>dot(9,-1,3.6,dark)+dot(8,-2,1.3,'white')+oval(14,6,5,3,'#ff96a8'))
-    +oval(0,7,8,6,'#fff9ee')+path('M-4 4 H4 L0 8Z',dark)
-    +line('M-5 9 Q-2 12 0 9 Q3 12 5 9',dark,1.6)
-    +pair(()=>oval(13,17,6,5,fur,dark,2));
-}
-
-const passenger=k=>dot(0,0,48,'#fff9a94f')+oval(0,0,38,38,'#fffbe6ef','#ffb722',5)
-  +oval(0,0,43,43,'none','#fff',2)+place(0,3,1,animal(k))
-  +glint(33,-26,.99,'#fff')+glint(-36,21,.62,'#fff');
 
 function storm(s) {
   return place(0,15,.64,cloud(s.gradient(['#9b8dbc','#4c4875'])))
@@ -79,9 +122,9 @@ function scenery(s,id) {
     +dot(723,123,128,'#fff9ce20')+dot(723,123,92,'#fffae43a')+dot(723,123,68,'#fff8cd')
     +(ice?repeat(3,i=>place(i*174,18,1,path('M-200 62 Q0 -30 194 83 T623 38 L611 170 Q413 214 183 136 T-200 160Z',s.gradient(['#8bffef73','#83ebff00']))))
       +repeat(75,i=>glint(i*173%1360,11+i*71%294,.15+i%4*.11)):'');
-  const clouds=repeat(15,i=>place(i*158-50,74+i*97%213,.45+(i%5)*.24,cloud(haze)));
+  const clouds=repeat(15,i=>place(i*158-50,74+(i%5)*97%213,.45+(i%5)*.24,cloud(haze)));
   const mountain=s.gradient([peak,c]);
-  const ridges=repeat(15,i=>place(i*141-100,452,.68+(i*29%7)*.078,
+  const ridges=repeat(18,i=>place(i*141-100,452,.68+(i*29%7)*.078,
     path('M-272 27 L-24 -244 Q1 -270 23 -243 L259 24Z',mountain)
     +path('M0 -253 L24 -244 L246 11 L51 20 L15 -106 L46 -101 L-8 -174 L12 -174Z',shadow+'87')
     +path('M-86 -177 L-19 -249 Q0 -271 23 -243 L86 -173 L35 -190 L39 -168 L-10 -201 L-26 -179 L-35 -195Z',ice?'#e1fdff':'#fff6e3bc')));
@@ -89,7 +132,7 @@ function scenery(s,id) {
   const hills=repeat(11,i=>place(240*i,475,1,oval(0,0,233,62+i%3*29,hill)
     +repeat(8,j=>place(j*28-125,-50-(i%3)*26+Math.abs(j-4)*5,.5+j%4*.18,tree))))
     +panel(0,444,2700,82,0,s.gradient([water,shadow]))
-    +repeat(48,i=>stripe(i*311%2600,452+i*63%66,8+i%6*12,'#ffffff7d'));
+    +repeat(54,i=>stripe(Math.floor(i/18)*720+(i%18)*311%720,452+(i%18)*63%66,8+i%6*12,'#ffffff7d'));
   const foreground=repeat(16,i=>place(i*234,535,.7+i%4*.21,
     oval(0,0,185,52,edge)+oval(0,-12,134,48,ice?'#c3eeff':rose?'#f7936c':'#76cd70')
     +repeat(5,j=>place(-95+j*31,-35-j%2*13,.68,tree))));
@@ -126,15 +169,29 @@ function runway() {
 
 export function scene(run) {
   const s=stage();
-  const guide=repeat(51,i=>{
+  const guide=repeat(Math.floor((RANGE-350)/38),i=>{
     const x=171+i*38;
     return oval(x,run.guideY(x),6,6,'#ffe273','#754920',1.8);
   });
+  const riders=run.pets.map((pet,i)=>tag('rider'+i,critter(s,pet.kind))).join('');
   const world=tunnel(s,run)+runway()+tag('guide',guide)
-    +run.pets.map((pet,i)=>tag('pet'+i,passenger(pet.kind))).join('')
+    +run.pets.map((pet,i)=>tag('island'+i,island(s,run.course.id))+tag('pet'+i,critter(s,pet.kind))).join('')
     +run.storms.map((_,i)=>tag('storm'+i,storm(s))).join('');
   return s.compose(scenery(s,run.course.id)+tag('world',world)
-    +tag('plane',aircraft(s)),'0 0 1000 '+HEIGHT).still(0);
+    +tag('plane',aircraft(s,riders)),'0 0 1000 '+HEIGHT).still(0);
+}
+
+// The cabin is the moving reference frame. During a jump the pilot may
+// change height. Keeping the arc relative to the seat guarantees a landing.
+export function passengerPose(run,pick,quiet=false) {
+  const age=run.time-pick.time;
+  const p=quiet ? 1 : Math.min(1,age/.78);
+  const x=pick.dx+(seatX[pick.seat]-pick.dx)*p;
+  const lift=Math.min(80,Math.max(28,run.y-59));
+  const hop=4*p*(1-p);
+  const bob=quiet || p<1 ? 0 : 1.65*sin(age*5+pick.seat);
+  const y=(pick.dy+35)*(1-p)+seatY*p-lift*hop+bob;
+  return {x,y,size:.86-.24*p,angle:hop*10*sin(2*Math.PI*p)+bob};
 }
 
 // A single retained SVG. Reposition layers and actors without rebuilding paths.
@@ -154,21 +211,27 @@ export function mount(view,run,quiet) {
   function draw() {
     const d=run.d;
     set('world',at(PILOT_X-d,0));
-    nodes.guide.setAttribute('opacity',run.slow || run.hits>=2 ? '.88' : '0');
+    nodes.guide.setAttribute('opacity',assisted(run) ? '.88' : '0');
     if(!quiet) {
-      set('clouds',at(-d*.11,0));
-      set('ridges',at(-d*.2,0));
-      set('hills',at(-d*.38,0));
-      set('trees',at(-d*.72,0));
+      set('clouds',at(-(d*.11%790),0));
+      set('ridges',at(-(d*.2%987),0));
+      set('hills',at(-(d*.38%720),0));
+      set('trees',at(-(d*.72%936),0));
       set('prop',at(0,0,1,0,.18+.82*Math.abs(sin(run.time*39))));
     }
     run.pets.forEach((pet,i)=>{
-      const sprite=nodes['pet'+i];
-      if(run.saved[i] && !sprite.hasAttribute('opacity')) {
-        sprite.setAttribute('opacity','0');
-        if(!quiet) sprite.animate([{opacity:1},{opacity:0}],{duration:380});
+      const pick=run.saved[i];
+      const y=petY(pet,run.time);
+      set('island'+i,at(pet.x,y+37));
+      nodes['pet'+i].setAttribute('visibility',pick?'hidden':'visible');
+      nodes['rider'+i].setAttribute('visibility',pick?'visible':'hidden');
+      if(!pick) {
+        const jump=quiet ? 0 : Math.max(0,sin(run.time*4+i))**3;
+        set('pet'+i,at(pet.x,y+35-13*jump,.86,-5*jump,.86+.06*jump));
+      } else {
+        const pose=passengerPose(run,pick,quiet);
+        set('rider'+i,at(pose.x,pose.y,pose.size,pose.angle));
       }
-      if(!run.saved[i]) set('pet'+i,at(pet.x,petY(pet,run.time)));
     });
     run.storms.forEach((storm,i)=>set('storm'+i,at(storm.x,stormY(storm,run.time))));
     set('plane',at(PILOT_X,run.y,1,run.tilt));
@@ -178,12 +241,14 @@ export function mount(view,run,quiet) {
 }
 
 export function cover(game) {
-  if(!flights.includes(game)) return '<div class="memory-cover">'+['fox','penguin','fox'].map((id,i)=>
+  if(game.id==='pairs') return '<div class="memory-cover">'+['fox','penguin','fox'].map((id,i)=>
     '<span>'+(i===1?'?':portrait(id))+'</span>').join('')+'</div>';
   const s=stage();
   const run=makeLeg(game,0);
+  run.walls=run.walls.filter(point=>point.x<1230); // Keep the poster small.
   const stageArt=scenery(s,game.id)+place(32,14,.62,tunnel(s,run))
-    +place(213,228,2.12,aircraft(s),-11)+place(479,183,1.47,passenger(flights.indexOf(game)))
+    +place(267,235,1.78,aircraft(s),-10)
+    +place(504,224,1.34,island(s,game.id))+place(504,221,1.32,critter(s,game.guest),-4)
     +(game.gap?'':place(622,321,1.04,storm(s)));
   return s.compose(stageArt,'0 0 740 420').still(0);
 }
@@ -191,8 +256,8 @@ export function cover(game) {
 export function icons(key) {
   const s=stage();
   const shapes={
-    plane:()=>s.compose(aircraft(s),'-79 -55 150 102'),
-    pet:()=>s.compose(animal(1),'-31 -31 62 60'),
+    plane:()=>s.compose(aircraft(s),'-136 -58 217 104'),
+    pet:()=>s.compose(critter(s,1),'-50 -92 98 97'),
     fuel:()=>s.compose(panel(-16,-19,23,37,4,'#22897b',dark)
       +panel(-12,-15,15,12,2,'#b4ffff')+line('M7 1 Q13 -3 13 6 T20 7 V-9 L14 -14',dark,4)
       +stripe(-19,18,28,dark),'-24 -24 49 48'),

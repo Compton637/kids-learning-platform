@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {
-  createFlight, flights, games, launch, steer, tick, contact, count, RUNWAY, GROUND,
+  createFlight, launch, steer, tick, contact, count, assisted, speedOf, RANGE, RUNWAY, GROUND,
 } from '../js/games/flight.js';
-import { cover, scene } from '../js/games/art.js';
+import { flights, games } from '../js/games/catalog.js';
+import { difficultyOptions } from '../js/core/config.js';
+import { cover, scene, passengerPose } from '../js/games/art.js';
 import { getLevelProgress, recordRound, load, exportData, importData, resetProgress } from '../js/core/storage.js';
 
 function untilStopped(r,step=.08) {
@@ -24,7 +26,8 @@ for(const c of flights) for(const index of [0,1,2]) {
     assert.equal(contact(r),null);
   }
   assert.equal(r.hits,6);
-  for(let y=47;y<=457;y++) {
+  assert.equal(assisted(r),true);
+  for(let y=65;y<=457;y++) {
     const fixed=createFlight(c,index);
     launch(fixed);
     steer(fixed,y);
@@ -32,12 +35,15 @@ for(const c of flights) for(const index of [0,1,2]) {
     assert.equal(fixed.phase,'ready',name+' coasting at '+y);
   }
 
-  for(const slow of [true,false]) for(const keyboard of [true,false]) {
-    const flight=createFlight(c,index,slow);
+  const durations=difficultyOptions.map(d=>RANGE/speedOf(createFlight(c,index,d)));
+  assert.ok(durations[0]>durations[1] && durations[1]>durations[2] && durations[2]>24);
+  for(const difficulty of difficultyOptions) for(const keyboard of [true,false]) {
+    const flight=createFlight(c,index,difficulty);
+    assert.equal(assisted(flight),difficulty.id==='easy');
     const events=[];
     launch(flight);
     const step=keyboard ? 1/30 : 1/60;
-    for(let i=0;i<2200 && ['flying','landing'].includes(flight.phase);i++) {
+    for(let i=0;i<3800 && ['flying','landing'].includes(flight.phase);i++) {
       const target=flight.guideY(flight.d);
       const delta=target-flight.y;
       if(!keyboard) steer(flight,target);
@@ -45,18 +51,24 @@ for(const c of flights) for(const index of [0,1,2]) {
       tick(flight,step,axis,e=>events.push(e));
     }
     const end=index===2 ? 'finished' : 'refuel';
-    assert.deepEqual(events,['rescue','rescue','rescue','land',end],name);
+    assert.deepEqual(events,['rescue','rescue','land',end],name);
     assert.equal(flight.d,RUNWAY);
     assert.equal(flight.y,GROUND);
     assert.equal(flight.fuel,0);
-    assert.equal(count(flight),3);
+    assert.equal(count(flight),2);
+    assert.deepEqual(flight.saved.map(p=>p.seat),[0,1]);
+    const [first,second]=flight.saved.map(p=>passengerPose(flight,p,true));
+    assert.ok(second.x<first.x && first.x<0);
+    const pickup=flight.saved[0];
+    const airborne=passengerPose({...flight,time:pickup.time+.39},pickup);
+    assert.ok(airborne.y<first.y,'jump rises above the seats');
     tick(flight,2);
     launch(flight);
     assert.equal(flight.phase,end,'cannot fly past a stop');
   }
 }
 
-// Crash after a pickup and collect it again on the rewind. Only score once.
+// A short rewind must keep earlier passengers and avoid double-scoring.
 const retry=createFlight(flights[0]);
 launch(retry);
 steer(retry,140);
@@ -69,15 +81,16 @@ for(let i=0;i<500;i++) {
 assert.equal(retry.hits,1);
 assert.equal(count(retry),1);
 launch(retry);
-for(let i=0;i<600 && retry.phase==='flying';i++) {
+for(let i=0;i<1500 && retry.phase==='flying';i++) {
   steer(retry,retry.guideY(retry.d));
   tick(retry,1/30,0,(e,i)=>{ if(e==='rescue') saved.push(i); });
 }
-assert.deepEqual(saved,[0,1,2]);
+assert.deepEqual(saved,[0,1]);
 const missed=createFlight(flights[0]);
 launch(missed);
 while(missed.phase==='flying') {
-  steer(missed,missed.d<860 ? 48 : 457);
+  const near=missed.pets.some(p=>Math.abs(p.x-missed.d)<155);
+  steer(missed,near ? 260 : missed.guideY(missed.d));
   tick(missed,1/30);
 }
 untilStopped(missed);

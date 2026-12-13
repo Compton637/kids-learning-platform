@@ -1,11 +1,12 @@
-import { games } from '../games/flight.js';
+import { games } from '../games/catalog.js';
 import { icons as gameArt } from '../games/art.js';
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
 import { applyTheme } from '../core/themes.js';
 import { cast } from '../adventure/cast.js';
-import { getSettings, setSetting } from '../core/storage.js';
+import { difficultyOptions } from '../core/config.js';
+import { getCampaign, getSettings, setSetting } from '../core/storage.js';
 import { sfx, setSoundEnabled } from '../core/audio.js';
 import { moduleStars } from '../core/progress.js';
 import { collection } from '../rewards/catalog.js';
@@ -56,6 +57,14 @@ export function homeScreen(root) {
     });
   }
 
+  const choices=difficultyOptions.map((option,i)=>h('button',{
+    'aria-pressed':String(settings.gameDifficulty===option.id),
+    onclick:()=>{
+      setSetting('gameDifficulty',option.id);
+      choices.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)));
+      sfx.tap();
+    }
+  },h('span',{class:'speed-bars','aria-hidden':'true'},[0,1,2].map(n=>h('i',{class:n<=i?'lit':''}))),tl(option.title)));
   const soundBtn = h('button', {
     class: 'icon-btn',
     'aria-label': t('sound'),
@@ -83,7 +92,10 @@ export function homeScreen(root) {
       h('button',{class:'operation games',onclick:()=>{sfx.tap(); go('games');}},
         h('span',{class:'op-symbol',innerHTML:gameArt('plane'),'aria-hidden':'true'}),
         h('span',{class:'op-text'},t('games'),
-          h('span',{class:'op-stars'},icon('star'),arcade.earned+' / '+arcade.max)),icon('play'))),
+          h('span',{class:'op-stars'},icon('star'),arcade.earned+' / '+arcade.max,
+            getCampaign().pending && h('span',{'aria-label':t('bonus')},'🎁'))),icon('play'))),
+    h('div',{class:'difficulty-switch',role:'group','aria-label':t('gameDifficulty')},
+      h('span',{},t('gameDifficulty')),choices),
     h('footer', { class: 'home-tools' },
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('stickers'); } }, icon('sticker'), t('stickers')),
       h('button', { class: 'btn white', onclick: () => { sfx.tap(); go('tricks'); } }, icon('book'), t('trickBook')))));

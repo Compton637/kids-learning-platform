@@ -3,6 +3,8 @@
 
 import { h, confetti, burstFrom } from '../core/dom.js';
 import { go } from '../core/app.js';
+import { bonusMeter, invitation } from './bonus.js';
+import { levelStars } from '../core/progress.js';
 import { t } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
@@ -19,7 +21,7 @@ export function resultScreen(root, p) {
   const { growth } = collection(modules);
   const index = mod.levels.findIndex((l) => l.id === p.levelId);
   const next = !p.review && index >= 0 ? mod.levels[index + 1] : null;
-  const finishedAll = !p.review && index === mod.levels.length - 1;
+  const finishedAll = !p.review && index === mod.levels.length - 1 && mod.levels.every(l=>levelStars(mod,l));
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
@@ -33,17 +35,19 @@ export function resultScreen(root, p) {
   const playAgain = () => go('play', { ...where, levelId: p.levelId, review: p.review });
   const playNext = () => go('play', { ...where, levelId: next.id });
   const toMap = () => go('map', where);
-  const primary = next ? playNext : toMap;
+  const ticket=p.bonus && invitation(p.bonus);
+  const primary = ticket ? ()=>ticket.click() : next ? playNext : toMap;
 
   root.append(h('main', { class: 'result' },
-    h('div', { class: 'result-card' },
+    h('div', { class: 'result-card'+(ticket?' has-bonus':'') },
       h('div', { class: 'result-mascot' }, companion(growth,p.hero)),
       h('h1', { class: 'result-title' }, finishedAll ? t('pathDone') : t('levelDone')),
       h('div', { class: 'big-stars', 'aria-label': `${p.stars} / 3` }, stars),
       sticker,
+      ticket || (!p.review && mod.id==='arithmetic' && bonusMeter()),
       h('div', { class: 'result-actions' },
-        next && h('button', { class: 'btn big', onclick: () => { sfx.tap(); playNext(); } }, t('next'), ' ▶'),
-        h('button', { class: `btn ${next ? 'white' : 'big'}`, onclick: () => { sfx.tap(); toMap(); } }, '🗺️ ', t('map')),
+        next && h('button', { class: ticket?'btn white':'btn big', onclick: () => { sfx.tap(); playNext(); } }, t('next'), ' ▶'),
+        h('button', { class: `btn ${next || ticket ? 'white' : 'big'}`, onclick: () => { sfx.tap(); toMap(); } }, '🗺️ ', t('map')),
         h('button', { class: 'btn white', onclick: () => { sfx.tap(); playAgain(); } }, '🔁 ', t('again'))))));
 
   function reveal() {
