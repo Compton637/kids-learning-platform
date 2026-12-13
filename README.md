@@ -7,7 +7,7 @@ addition and subtraction. More subjects can be plugged in later.
 
 **Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
 
-**Development build, 13 December 2026** · [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) includes consistent picture hints, campaign rewards and shorter rescue flights with a takeoff countdown. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
+**Development build, 13 December 2026** · Rescue flights are now laid out differently every time, with gems, power-ups and planes to collect. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
 
 For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
@@ -25,8 +25,8 @@ For new work, create a fresh branch from the latest `main` and open a new pull r
 | Home | Choose a maths path, mini-game or collection. Set mini-game difficulty or toggle sound. |
 | Map | All levels are available during development. Normal progression opens the next level on each path after completion. |
 | Play | Clear obstacles with correct answers. Use the bulb for a picture. |
-| Mini-games | Choose the arithmetic for the stops, then pick a rescue flight or a memory game. |
-| Result | Earn stars and a first-completion sticker. Every third level offers a bonus game. |
+| Mini-games | Choose a plane and the arithmetic for the stops, then pick a rescue flight or a memory game. |
+| Result | Earn stars, gems and a first-completion sticker. Every third level offers a bonus game. |
 | Trick book | Watch discovered tricks, surprises and adventures again. |
 | Sticker book | One sticker per level, a golden frame for three stars. The cast shares one collection. |
 | Parent corner | The gear on the home screen, behind a multiplication question. Progress report, settings, backup. |
@@ -87,16 +87,38 @@ default. The browser remembers your choice for both campaign and direct play.
 Each takeoff starts with a 1.5-second **3 → 2 → 1** countdown. You can already
 aim during the countdown. The plane starts moving and using fuel after “1”.
 
-- **Pilvipartio / Cloud patrol** has storm clouds with alternating openings.
-- **Kidekanjoni / Crystal canyon** has a winding tunnel.
+- **Pilvipartio / Cloud patrol** has storm fronts to fly over or under, gaps
+  between two fronts and a cloud that swells and shrinks.
+- **Kidekanjoni / Crystal canyon** has a winding tunnel that narrows and opens
+  into caverns with a floating boulder. The far side of a boulder is a second
+  way through.
 - **Revontuliretki / Polar rescue** combines storms with a narrower ice tunnel.
-- **Muistipeli / Matching pairs** uses a shuffled deck. Turn cards over with
-  a tap, click or Tab and Enter. Solve a sum at each of two breaks.
+- **Muistipeli / Matching pairs** deals a different hand of cards each time.
+  Turn cards over with a tap, click or Tab and Enter. Pairs found in a row
+  are worth one, two, then three gems. Solve a sum at each of two breaks.
+
+No two flights are the same. Each game draws a new layout for its three legs,
+which move from day through dusk into night. Every leg has two animals out of
+six kinds, ten gems, one big gem worth three, and one power-up:
+
+- Gems along the safe line are easy. Single gems, the big gem and the power-up
+  sit off the line and need a detour.
+- A **bubble shield** takes one bump. For a moment afterwards clouds burst on
+  touch. A **magnet** pulls nearby gems in for a few seconds.
+- A refuelling sum that is right first time, without the picture, gives a
+  bubble shield for the next leg. In the memory game it gives a short look at
+  every hidden card.
+
+Gems also come from maths: two for every answer that is right first time
+without the picture and three for every star. A bonus game that was earned
+with three levels pays double. Gems are never spent. The total opens five more
+planes, at 40, 150, 300, 500 and 750 gems. Choose a plane under **Minipelit**.
+A newly opened plane is chosen automatically.
 
 Drag anywhere in the sky or hold the up and down arrow keys. Fly close to the
 animals on floating islands. They jump into the two seats behind the pilot.
-A bump rewinds a short distance and keeps rescued animals. Two bumps in a leg
-slow the plane and show a dotted guide. The pause button lets you take a break.
+A bump rewinds a short distance and keeps rescued animals and gems. Two bumps
+in a leg slow the plane and show a dotted guide. The pause button lets you take a break.
 
 Each flight has three legs. Bring home at least one passenger on each leg.
 When fuel runs out, the plane lands. Answer a question to refuel after the
@@ -130,7 +152,7 @@ node tests/campaign.test.mjs
 ```
 
 These check the arithmetic, number ranges, answer choices, reward rotation,
-path unlocks, fixed route lengths, backups, scene rendering, steering, collisions, rescues, landing, bonus progress, legacy saves and release locks. No dependencies.
+path unlocks, fixed route lengths, backups, scene rendering, bonus progress, legacy saves and release locks. The games suite builds 24 layouts of every flight leg and checks that the safe line is always clear by pointer and by keyboard on all three difficulties, that holding one height never finishes a leg, and how gems, power-ups, rescues, landing and the gem total behave. No dependencies.
 
 ## Project layout
 

@@ -17,7 +17,8 @@ function audio() {
       if (!Ctor) return null;
       ctx = new Ctor();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    // iPad Safari also reports 'interrupted' after a call or an app switch.
+    if (ctx.state !== 'running') ctx.resume();
     return ctx;
   } catch {
     return null;
@@ -40,7 +41,39 @@ function tone(freq, delay, duration, type = 'triangle', volume = 0.14) {
   osc.stop(start + duration + 0.05);
 }
 
+// A note that slides from one pitch to another, for whooshes and pops.
+function sweep(from, to, delay, duration, type = 'sine', volume = 0.1) {
+  const ac = audio();
+  if (!ac) return;
+  const start = ac.currentTime + delay;
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, start);
+  osc.frequency.exponentialRampToValueAtTime(to, start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  osc.connect(gain).connect(ac.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.05);
+}
+
+// Gems picked up in a row climb this scale, so a clean line sings.
+const climb = [0, 2, 4, 7, 9, 12, 14, 16];
+
 export const sfx = {
+  gem: (i = 0) => tone(784 * 2 ** (climb[Math.min(i, climb.length - 1)] / 12), 0, 0.14, 'sine', 0.1),
+  jewel: () => [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, i * 0.06, 0.24, 'triangle', 0.1)),
+  power: () => { sweep(330, 990, 0, 0.3, 'triangle', 0.1); tone(1318.5, 0.26, 0.26, 'sine', 0.1); },
+  pop: () => sweep(900, 240, 0, 0.2, 'sine', 0.13),
+  bump: () => sweep(190, 70, 0, 0.3, 'triangle', 0.16),
+  count: () => tone(440, 0, 0.13, 'triangle', 0.09),
+  takeoff: () => { tone(880, 0, 0.3, 'triangle', 0.1); sweep(220, 520, 0, 0.45, 'sine', 0.06); },
+  land: () => [392, 523.25, 659.25].forEach((f, i) => tone(f, i * 0.12, 0.3, 'sine', 0.1)),
+  flip: () => sweep(420, 640, 0, 0.07, 'triangle', 0.06),
+  peek: () => sweep(520, 1040, 0, 0.35, 'sine', 0.08),
+
   tap: () => tone(620, 0, 0.07, 'triangle', 0.07),
   correct: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.09, 0.24)),
   // Deliberately soft and short: a wrong answer should not feel like a buzzer.

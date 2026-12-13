@@ -2,14 +2,14 @@ import { h, confetti } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
 import { sfx } from '../core/audio.js';
-import { arcadeParent, invitation } from './bonus.js';
+import { arcadeParent, invitation, gemIcon, gemReward } from './bonus.js';
 import { difficultyFor, difficultyOptions } from '../core/config.js';
-import { getCampaign, getLevelProgress, getSettings, setSetting, recordRound } from '../core/storage.js';
+import { getCampaign, getLevelProgress, getSettings, getWallet, setSetting, recordRound, choosePlane } from '../core/storage.js';
 import { isUnlocked, moduleStars } from '../core/progress.js';
 import { createRound, buildQuestions } from '../core/session.js';
 import { course, getModule } from '../modules/index.js';
-import { games, memory } from '../games/catalog.js';
-import { cover, icons } from '../games/art.js';
+import { games, memory, planes, planeFor, nextPlane } from '../games/catalog.js';
+import { cover, icons, planeArt } from '../games/art.js';
 import { flightGame } from '../games/pilot.js';
 import { pairsGame } from '../games/pairs.js';
 import { questionPanel } from './question.js';
@@ -37,6 +37,29 @@ export function gamesScreen(root, params) {
       .map(l=>h('option',{value:l.id,selected:l.id===levelId},tl(l.title))));
   }
   choose(category,params.levelId);
+  // Every plane is on the shelf from the start. A closed one shows how many
+  // gems it needs, and the next one to open shows how far along she is.
+  const wallet=getWallet(), upcoming=nextPlane(wallet.gems);
+  let chosen=planeFor(wallet);
+  const shelf=planes.map(p=>{
+    const open=p.cost<=wallet.gems;
+    const button=h('button',{class:'plane-pick'+(open?'':' locked'),'aria-pressed':String(p===chosen),
+      'aria-label':tl(p.title)+(open?'':' · '+p.cost),onclick:()=>{
+        if(!open) {
+          sfx.wrong();
+          button.animate?.([{transform:'rotate(-3deg)'},{transform:'rotate(3deg)'},{transform:'rotate(0)'}],{duration:260});
+          return;
+        }
+        sfx.tap();
+        chosen=p;
+        choosePlane(p.id);
+        shelf.forEach((b,i)=>b.setAttribute('aria-pressed',String(planes[i]===p)));
+      }},
+      art(planeArt(p)),
+      open ? h('small',{},tl(p.title)) : h('small',{},'🔒 ',gemIcon(),p.cost),
+      p===upcoming && h('span',{class:'plane-progress'},h('i',{style:{transform:'scaleX('+(wallet.gems/p.cost).toFixed(3)+')'}})));
+    return button;
+  });
   const cards=games.map((g,i)=>{
     const best=getLevelProgress('arcade',g.id)?.stars || 0;
     return h('button',{class:'game-ticket','aria-label':tl(g.title),onclick:()=>{
@@ -51,8 +74,10 @@ export function gamesScreen(root, params) {
   });
   root.append(h('main',{class:'hangar'},
     h('header',{class:'game-bar'},back(()=>go('home'),t('home')),h('h1',{},t('games')),
+      h('span',{class:'chip gems','aria-label':label('Timantit','Gems')+' '+wallet.gems},gemIcon(),wallet.gems),
       h('span',{class:'chip'},'★ '+earned+' / '+max)),
     invitation(getCampaign().pending,true),
+    h('div',{class:'plane-shelf',role:'group','aria-label':label('Valitse lentokone','Choose a plane')},shelf),
     h('div',{class:'game-settings'},
       h('div',{class:'game-subject',role:'group','aria-label':tl(subject.title)},buttons),
       difficulty,
@@ -74,23 +99,30 @@ export function arcadeScreen(root, params) {
   const destination=params.bonusNumber ? t('map') : t('games');
   const next=params.bonusNumber && mod.levels[mod.levels.indexOf(level)+1];
   const challenge=difficultyFor(getSettings().gameDifficulty);
+  const plane=planeFor(getWallet());
   let solving=false, resume, timer, over=false;
-  const panel=questionPanel(mod,round,!getLevelProgress(mod.id,level.id),()=>{
+  // A sum answered right first time, without the picture, wins a prize for
+  // the game: a bubble shield for the next flight leg or a peek at the cards.
+  const panel=questionPanel(mod,round,!getLevelProgress(mod.id,level.id),answer=>{
     task.classList.add('solved');
+    task.classList.toggle('won',!!answer.unaided);
+    if(answer.unaided) sfx.power();
     timer=setTimeout(()=>{
       task.hidden=true;
       board.hidden=false;
       solving=false;
-      resume();
-    },900);
+      resume({unaided:!!answer.unaided});
+    },answer.unaided ? 1250 : 900);
   });
+  const prize=game===memory ? h('span',{class:'prize','aria-hidden':'true'},'👀')
+    : h('span',{class:'prize','aria-hidden':'true',innerHTML:icons('shield')});
   const task=h('main',{class:'play game-question',hidden:true},
     h('header',{class:'play-top'},back(leave,destination),
       h('h1',{},game===memory ? label('Laske ja jatka!','Solve to keep playing!') : label('Tankkaa kone!','Refuel the plane!')),
       panel.hintBtn,panel.listenBtn),
     h('div',{class:'task-picture','aria-hidden':'true'},
-      game===memory ? art(cover(game)) : [art(icons('plane')),art(icons('fuel')),
-        h('div',{class:'fuel'},h('i'))]),
+      game===memory ? art(cover(game)) : [art(planeArt(plane)),art(icons('fuel')),
+        h('div',{class:'fuel'},h('i'))],prize),
     panel.prompt);
 
   const board=h('main',{class:'arcade-board'});
@@ -99,18 +131,18 @@ export function arcadeScreen(root, params) {
     resume=next;
     solving=true;
     board.hidden=true;
-    task.classList.remove('solved');
+    task.classList.remove('solved','won');
     task.hidden=false;
     panel.nextQuestion();
   }
-  function finish(stars,score,delay) {
+  function finish(stars,score,delay,{gems=0}={}) {
     if(over) return;
     over=true;
-    recordRound('arcade',game.id,{...round.result(),stars},{bonusNumber:params.bonusNumber});
-    // A player who leaves during touchdown still keeps their stars.
-    timer=setTimeout(()=>showResult(stars,score),delay);
+    const saved=recordRound('arcade',game.id,{...round.result(),stars},{bonusNumber:params.bonusNumber,gems});
+    // A player who leaves during touchdown still keeps their stars and gems.
+    timer=setTimeout(()=>showResult(stars,score,saved),delay);
   }
-  function showResult(stars,score) {
+  function showResult(stars,score,saved) {
     sfx.win();
     confetti(['⭐','✨','🌟']);
     const again=h('button',{class:'btn',onclick:()=>go('arcade',params)},'↻ ',t('again'));
@@ -118,10 +150,12 @@ export function arcadeScreen(root, params) {
       moduleId:mod.id,levelId:next.id,category:params.category})},t('next'));
     board.replaceChildren(h('section',{class:'game-end'},art(cover(game)),
       h('h1',{},t('levelDone')),starRow(stars),h('strong',{},score),
+      saved.record && h('strong',{class:'record'},'🏆 ',label('Uusi ennätys!','New record!')),
+      gemReward(saved),
       h('div',{},resume,h('button',{class:'btn white',onclick:leave},destination),again)));
     (resume || again).focus({preventScroll:true});
   }
-  const opts={board,game,challenge,ask,finish,backBtn:back(leave,destination)};
+  const opts={board,game,challenge,plane,ask,finish,backBtn:back(leave,destination)};
   const controller=game===memory ? pairsGame(opts) : flightGame(opts);
   function onKey(e) {
     if(e.key==='Escape') leave();

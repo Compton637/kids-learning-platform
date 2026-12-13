@@ -1,6 +1,6 @@
 # Tähtipolku development handoff
 
-Updated 13 December 2026 for picture hints, flight pacing and the new difficulty settings.
+Updated 13 December 2026 for varied flights, gems, power-ups and planes to collect.
 
 ## Start here
 
@@ -19,10 +19,13 @@ This is a Finnish-first game for a six-year-old who knows simple addition and su
 | When is a game offered? | Every third completed arithmetic level across paths, including replays. A learner can repeat a favourite level and still earn a turn. Incomplete rounds, review and game questions never increment this count. | [Save transaction](js/core/storage.js), [play](js/screens/play.js), [results](js/screens/result.js) |
 | How does the bonus work? | The result offers a full game between levels. The child can keep doing maths or launch the reward. The most recent unplayed invitation also appears in Mini-games. The two stops use the arithmetic level that earned it. Back returns to that map and the result offers the next level if available. | [Invitation and return path](js/screens/bonus.js), [rotation and course data](js/games/catalog.js) |
 | How do hints work? | Use a separate unnumbered dot for each unit in both parts of an addition. Mixing a numeral with dots made the quantities hard to compare. Keep the two jumps through ten outside the grid. The same renderer handles campaign questions and game stops. | [Visuals](js/modules/arithmetic/visuals.js), [tests](tests/arithmetic.test.mjs) |
+| Why is every flight different? | The old fixed courses became repetitive for a child who plays console games. `makeLeg` now builds each leg from a seed: lanes, storm fronts, a breathing cloud, gates, tunnel squeezes and caverns with a floating boulder. `guideY` is always clear by pointer and keyboard on all difficulties, and holding one height never finishes a leg. Keep both true when adding a feature. The tests check 24 seeds per leg. | [Simulation](js/games/flight.js), [tests](tests/games.test.mjs) |
+| What are gems for? | They tie maths to the games. Maths pays 2 per answer that is right first time without the picture and 3 per star. Flights and memory pay what was collected, and an earned bonus game pays double. The total never falls and opens planes at 40, 150, 300, 500 and 750. Nothing is bought or lost. | [Rates](js/core/config.js), [wallet](js/core/storage.js), [planes](js/games/catalog.js), [reward line](js/screens/bonus.js) |
+| What do power-ups do? | One per leg, off the safe line except on Easy. A bubble shield takes one bump and bursts clouds for a moment. A magnet pulls gems for 7.5 seconds. A refuelling sum that is right first time gives a shield for the next leg. In memory it gives a short look at the hidden cards. | [Simulation](js/games/flight.js), [controls](js/games/pilot.js), [arcade screen](js/screens/games.js) |
 | How long is a flight? | Each leg has seven bends over 5,670 units, down 30% from 8,100 at a given speed. Normal is the default and uses the previous Hard settings, about 17–22 seconds before landing. New Hard is 25% faster with less clearance. Easy has a guide. Two collisions in a leg restore guidance and reduce speed. | [Course data](js/games/catalog.js), [simulation](js/games/flight.js), [settings](js/core/config.js) |
 | When can a child steer? | Every fresh takeoff gives the child three half-second beats to aim, including after refuelling. Fuel and scrolling start together after “1”. Pausing during the count restarts it on resume. A mid-flight checkpoint resumes immediately. | [Controls](js/games/pilot.js) |
 | Why two rescues? | There are two seats behind the fox. Animals hop from islands and travel visibly in the next free seat. A rewind keeps passengers. Each landing drops them off before the next leg. This makes rescues visible without asking a child to read a counter. | [SVG and boarding arc](js/games/art.js), [simulation](js/games/flight.js) |
-| What about memory? | Easy, Normal and Hard use five, eight and ten pairs. Hard adds a plane and a star. The board pauses after about one third and two thirds of the matches. Mismatches flip back after a delay. | [Pairs](js/games/pairs.js), [game styles](css/games.css) |
+| What about memory? | Easy, Normal and Hard use five, eight and ten pairs from a random hand. Hard also deals look-alikes. Pairs found in a row pay one, two, then three gems. The board pauses after about one third and two thirds of the matches. Mismatches flip back after a delay. | [Pairs](js/games/pairs.js), [game styles](css/games.css) |
 
 The old theme picker and tap-a-star interruptions were removed. The five characters rotate by round. A correct answer moves a character along a route. The optional trick book keeps earlier reward scenes available. The [shared question panel](js/screens/question.js) provides hints and the same gentle retry behaviour on routes and at game stops.
 
@@ -30,9 +33,10 @@ The old theme picker and tap-a-star interruptions were removed. The five charact
 
 - For a new operation or lesson, start with [arithmetic levels](js/modules/arithmetic/levels.js). The category's ID list determines the path order. Keep existing save IDs stable.
 - For a new subject, follow [the module contract](docs/ARCHITECTURE.md#module-contract) and register the subject in [the module registry](js/modules/index.js). Campaign bonuses currently use arithmetic levels.
-- For a new flight, edit the catalogue, palette and route data together. Each leg has two island indices into its ordered bend list. `guideY` is the common route for rendering, collision tests and pilot simulations. Change world distances and rates together. A longer range alone can add empty sky.
-- For a new game type, use [the arcade screen](js/screens/games.js) as the interface. It supplies `ask(resume)` for two pauses and `finish(stars, score, delay)` for the final save. Return a cleanup function as `dispose` and remove timers, animation frames, observers and input listeners. Keep text in Finnish and English.
-- Progress is browser-local under `starTrail.v1`. The current bonus invitation survives reload. In-flight positions and card layouts restart. Previous saves keep their stars and begin a fresh bonus count. The parent backup includes the campaign and settings. Avoid putting family backups in Git.
+- For a new flight, edit the catalogue and the three palettes (day, dusk, night) together. `makeLeg` chooses lanes, islands and features from the seed. `guideY` is the common route for rendering, collision tests and pilot simulations. Change world distances and rates together. A longer range alone can add empty sky.
+- For a new plane, add an entry to `planes` in the catalogue. Keep costs ascending and IDs stable, since the chosen ID is saved.
+- For a new game type, use [the arcade screen](js/screens/games.js) as the interface. It supplies `ask(resume)` for two pauses, where `resume` receives `{unaided}`, and `finish(stars, score, delay, {gems})` for the final save. Return a cleanup function as `dispose` and remove timers, animation frames, observers and input listeners. Keep text in Finnish and English.
+- Progress is browser-local under `starTrail.v1`. The current bonus invitation survives reload. In-flight positions and card layouts restart. Previous saves keep their stars and begin a fresh bonus count. The parent backup includes the campaign, gems, chosen plane and settings. Older saves start with no gems. Avoid putting family backups in Git.
 
 ## Quick verification
 
@@ -40,9 +44,10 @@ From the repository root, serve the source with `python3 -m http.server 8000 --b
 
 1. On a fresh browser origin, confirm Normal is selected. Select Hard, reload, open the last addition level and confirm there are no fake stars. To check release behaviour, temporarily turn the development flag off with the parental override off and use a fresh save. Restore the intended flag before publishing.
 2. Finish three short levels. The first two results should show progress. The third should offer Cloud patrol. Leave and relaunch the invitation from Mini-games. Check the question topic and the path back to maths.
-3. Check that the plane and fuel hold still for 3 → 2 → 1. Steer with a drag and arrow keys. Check both seats, a collision, tab switching, pause and both refuelling stops. Test the narrowest tunnel on Hard and small portrait and landscape screens.
-4. Check memory on all three difficulties. A mismatch must hide, a match must stay open, and answering incorrectly during a stop must leave the board intact.
-5. Open an addition hint. Both quantities should use dots matching the equation colours. Check missing operands, subtraction and equal groups.
+3. Check that the plane and fuel hold still for 3 → 2 → 1. Steer with a drag and arrow keys. Check both seats, a collision, tab switching, pause and both refuelling stops. Start the same flight twice and confirm the layouts differ. Collect a shield and a magnet, bump with the shield, and answer a refuelling sum right first time to start the next leg in a bubble. Test the narrowest tunnel on Hard and small portrait and landscape screens.
+4. Check memory on all three difficulties. A mismatch must hide, a match must stay open, and answering incorrectly during a stop must leave the board intact. A sum that is right first time shows every hidden card briefly.
+5. Check that gems on the result screens match the home and hangar totals, that a plane opens at its threshold, and that a locked plane cannot be chosen.
+6. Open an addition hint. Both quantities should use dots matching the equation colours. Check missing operands, subtraction and equal groups.
 
 The private test site and the GitHub branch are separate deployments. Updating GitHub alone does not refresh the private build. The current preview serves a static copy of `index.html`, `css/`, `js/`, the manifest and icons. Keep the two copies aligned. The host's existing audience is private. The most recent checks covered tablet-sized browser layouts and simulated inputs. Physical iPad Safari and playtesting with the child remain useful checks.
 

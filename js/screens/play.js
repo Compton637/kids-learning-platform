@@ -2,7 +2,8 @@
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
-import { getSettings, getLevelProgress, recordRound } from '../core/storage.js';
+import { getSettings, getLevelProgress, recordRound, addGems } from '../core/storage.js';
+import { GEMS_PER_ANSWER } from '../core/config.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
 import { stillMode } from '../rewards/player.js';
@@ -67,7 +68,9 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
 
   function finish() {
     const result = round.result();
-    const saved = review ? { firstCompletion: false } : recordRound(mod.id, level.id, result, {category});
+    // Review practice saves no level, but thinking still pays.
+    const saved = review ? { firstCompletion: false, ...addGems(result.unaided*GEMS_PER_ANSWER) }
+      : recordRound(mod.id, level.id, result, {category});
     finale(subject,level,saved.firstCompletion);
     return {
       category, hero:hero.id,
@@ -77,6 +80,7 @@ export function playScreen(root, { moduleId, levelId, category, review }) {
       stars: result.stars,
       firstCompletion: saved.firstCompletion,
       bonus: saved.bonus,
+      gems: saved.gems, had: saved.had,
     };
   }
 

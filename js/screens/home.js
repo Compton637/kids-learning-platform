@@ -1,12 +1,13 @@
-import { games } from '../games/catalog.js';
-import { icons as gameArt } from '../games/art.js';
+import { games, planeFor } from '../games/catalog.js';
+import { planeArt } from '../games/art.js';
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
 import { applyTheme } from '../core/themes.js';
 import { cast } from '../adventure/cast.js';
 import { difficultyOptions } from '../core/config.js';
-import { getCampaign, getSettings, setSetting } from '../core/storage.js';
+import { getCampaign, getSettings, getWallet, setSetting } from '../core/storage.js';
+import { gemIcon } from './bonus.js';
 import { sfx, setSoundEnabled } from '../core/audio.js';
 import { moduleStars } from '../core/progress.js';
 import { collection } from '../rewards/catalog.js';
@@ -90,9 +91,10 @@ export function homeScreen(root) {
     crew,
     h('div',{class:'operations'},modules.flatMap(paths),
       h('button',{class:'operation games',onclick:()=>{sfx.tap(); go('games');}},
-        h('span',{class:'op-symbol',innerHTML:gameArt('plane'),'aria-hidden':'true'}),
+        h('span',{class:'op-symbol',innerHTML:planeArt(planeFor(getWallet())),'aria-hidden':'true'}),
         h('span',{class:'op-text'},t('games'),
           h('span',{class:'op-stars'},icon('star'),arcade.earned+' / '+arcade.max,
+            h('span',{class:'op-gems','aria-label':tl({fi:'Timantit',en:'Gems'})+' '+getWallet().gems},gemIcon(),getWallet().gems),
             getCampaign().pending && h('span',{'aria-label':t('bonus')},'🎁'))),icon('play'))),
     h('div',{class:'difficulty-switch',role:'group','aria-label':t('gameDifficulty')},
       h('span',{},t('gameDifficulty')),choices),

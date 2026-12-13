@@ -111,10 +111,11 @@ One JSON object in `localStorage` under `starTrail.v1`:
 {
   version: 1,
   campaign: { clears: 3, pending: { number: 1, category: 'add', levelId: 'add10' } },
+  wallet: { gems: 96, plane: 'berry' }, // gems only grow, `plane` is the chosen skin
   settings: { lang, gameDifficulty, journey, celebrations, sound, speech, childName, unlockAll, answerMode, roundLength },
   rewards: ['bow', 'catch'], // shared scene IDs, most recent last
   progress: {
-    arcade: { levels: {}, facts: {} },
+    arcade: { levels: { meadow: { stars: 3, plays: 2, best: 31 } }, facts: {} }, // best = most gems in one game
     arithmetic: {
       levels: { add10: { stars: 3, plays: 2, bestUnaided: 0.875, lastPlayed: 1765600000000 } },
       facts:  { '8+5|r': { r: 2, w: 1, s: 2, t: 1765600000000 } },
@@ -167,19 +168,45 @@ and fact records as a regular route. Only a correct answer resumes play.
 The game saves its own stars under `progress.arcade.levels` at completion.
 These stars cannot unlock maths levels or advance the adventure cast.
 
-- `games/flight.js` owns the flight state. Its small time steps cap travel
-  after a delay. A collision rewinds the plane with its occupied seats intact.
-  A landing with no rescues requires another attempt at the same leg.
+- `games/flight.js` owns the flight state. `makeLeg(course, index, challenge,
+  seed)` builds a leg from a seeded generator, so one seed is always the same
+  sky. Each of the seven bends gets a lane (high, middle or low) and a feature:
+  an island, a storm front, a breathing cloud, a gate between two fronts, or
+  in tunnels a squeeze or a cavern around a floating obstacle. One centre line,
+  `guideY`, places the walls, the islands and the safe side of every obstacle,
+  and it is clear at all times on every difficulty. The bends that block a
+  straight line always include a high and a low one. Gems, one big gem and one
+  power-up are placed on and off that line. Small time steps cap travel
+  after a delay. A collision rewinds the plane with its occupied seats and gems
+  intact. A bubble shield absorbs one. A landing with no rescues requires
+  another attempt at the same leg.
 - `games/art.js` draws a retained SVG from the same world coordinates and
   wall samples used for collisions. Resizing changes the visible horizon.
   The two animal records store pickup time and position relative to the cabin.
   A short parabolic hop ends at the assigned seat even when the pilot moves.
+  A plane skin from `games/catalog.js` only changes paint and trail. Sparks
+  are a fixed pool of nodes, and attributes are written only when they change.
 - `games/pilot.js` handles pointer capture, keyboard steering, the frame
   loop, pause on tab changes and the transition from landing to maths.
   During 3 → 2 → 1 the simulation stays ready. Steering can set the initial
   target. No frames advance until the third 500 ms interval has elapsed.
-- `games/pairs.js` locks the board while resolving pairs and at two maths
-  stops. Both games release their timers and listeners on exit.
+- `games/pairs.js` deals a random hand, locks the board while resolving pairs
+  and at two maths stops, and pays more gems for pairs found in a row. Both
+  games release their timers and listeners on exit.
+
+`ask(resume)` calls `resume({unaided})`. A game may reward an answer that was
+right first time without the picture: a shield for the next leg, a look at the
+cards. `finish(stars, text, delay, {gems})` saves the stars and the gems.
+
+### Gems and planes
+
+`recordRound` adds gems in the same write as the round: `GEMS_PER_ANSWER` for
+each unaided answer and `GEMS_PER_STAR` for each star in maths, or the gems a
+mini-game collected plus its unaided answers. A pending bonus that is played
+pays double. Review practice uses `addGems`. The total never falls, and
+`planes` in `games/catalog.js` lists what it opens. `screens/bonus.js` draws
+the shared reward line for both result screens and selects a newly opened
+plane. A backup carries the wallet. Older saves start with none.
 
 ## The arithmetic curriculum (`modules/arithmetic/levels.js`)
 
@@ -239,7 +266,9 @@ Patterns behind the table:
 - Almost no reading is needed: numbers, icons and a few short words.
 - Maths uses large touch targets and untimed questions. Flights support dragging or arrow keys and pause when the tab loses focus.
 - Sound effects are short and soft; the "wrong" sound is not a buzzer.
-- Rewards are for finishing and for improving, not for speed.
+- Rewards are for finishing and for improving, not for speed. Gems reward
+  thinking first: an answer with the picture open, or after a wrong try, pays none.
+- Mini-games may be fast and demanding, since she plays console games. Maths stays untimed.
 - Children can count picture hints one unit at a time. Track independent
   first tries separately so parents can see when a fact becomes familiar.
 - The read-aloud button is off by default. It uses the device's text-to-speech
@@ -252,4 +281,5 @@ Patterns behind the table:
 - No offline support yet (a service worker would add it).
 - Not tested on old browsers; it needs a browser from about 2022 or later.
 - Ideas: regrouping within 100, a number-line picture, telling the time, a reading subject, recorded Finnish voice clips,
-  a daily "three rounds" goal, more sticker rewards, more routes.
+  a daily "three rounds" goal, more sticker rewards, more routes, a third kind of mini-game,
+  a parent switch that makes mini-games available only as earned bonuses.
