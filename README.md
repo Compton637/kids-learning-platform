@@ -5,7 +5,7 @@ arithmetic. Start with addition or subtraction within ten. Multiplication and
 division begin with equal groups and fair shares. The game also includes mixed
 addition and subtraction. More subjects can be plugged in later.
 
-**Developers and AI assistants** · [Start with CLAUDE.md](CLAUDE.md) for the latest decisions, their rationale, tuning controls and test steps.
+**Developers and AI assistants** · Start with [HANDOFF.md](HANDOFF.md) for what changed last, why, and what is still open. [CLAUDE.md](CLAUDE.md) has the latest decisions, their rationale, tuning controls and test steps.
 
 **Development build, 13 December 2026** · Rescue flights are now laid out differently every time, with gems, power-ups and planes to collect. A rocket game with a laser joins the mini-games. All 27 levels are open while the family tests the game. [Play on GitHub Pages](https://compton637.github.io/kids-learning-platform/) or [run the game locally](#run-it-locally).
 

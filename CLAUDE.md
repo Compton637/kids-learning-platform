@@ -4,7 +4,7 @@ Updated 13 December 2026 for varied flights, gems, power-ups, planes to collect 
 
 ## Start here
 
-Start each new change on a fresh branch from the latest `origin/main`. Run the tests and open a new pull request targeting `main` for review. Leave merging to the project owner unless explicitly asked to merge. [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) records the original adventure and mini-game changes.
+Start each new change on a fresh branch from the latest `origin/main`. Run the tests and open a new pull request targeting `main` for review. Leave merging to the project owner unless explicitly asked to merge. [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) records the original adventure and mini-game changes. [The handoff](HANDOFF.md) explains what pull request #2 added, the reasons, how the game pictures and animations are built, and which choices still wait for the owner.
 
 The [README](README.md) explains the player experience. [Architecture](docs/ARCHITECTURE.md) covers the subject contract, curriculum and save format.
 
