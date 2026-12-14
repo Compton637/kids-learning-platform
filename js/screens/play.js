@@ -3,15 +3,16 @@ import { chase } from '../adventure/comet.js';
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
-import { getSettings, getLevelProgress, recordRound, addGems } from '../core/storage.js';
+import { getSettings, getLevelProgress, recordRound, addGems, recordPractice, getCampaign } from '../core/storage.js';
 import { GEMS_PER_ANSWER } from '../core/config.js';
 import { buildQuestions, createRound } from '../core/session.js';
 import { buildReviewQuestions } from '../core/progress.js';
 import { stillMode } from '../rewards/player.js';
 import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
 import { depart, cast } from '../adventure/cast.js';
-import { crossingSound } from '../core/audio.js';
-import { plan, routeScene, crossingTime } from '../adventure/route.js';
+import { delivery } from '../adventure/delivery.js';
+import { crossingSound, journeyMusic } from '../core/audio.js';
+import { plan, routeScene } from '../adventure/route.js';
 import { getModule, modules, course } from '../modules/index.js';
 import { questionPanel } from './question.js';
 
@@ -31,11 +32,18 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
   const hero=cast.find(c=>c.id===guide)||next;
   const segments = plan(hero,questions.length,review ? 0 : mod.levels.indexOf(level),settings.journey);
   let step = 0, stopTravel, timer, stopFlight, flightGems=0;
+  const history={seed:settings.journey,steps:[]};
+  const wantsFlight=settings.flightFrequency==='always' ||
+    (settings.flightFrequency==='alternate' && getCampaign().clears%2===0);
+  let afterFlight=false, streak=0, trip, stopMusic;
   const quit = () => go('map', { moduleId: mod.id, category });
   const firstVisit = !review && !getLevelProgress(mod.id,level.id);
-  const panel = questionPanel(mod,round,firstVisit,advance);
+  const panel = questionPanel(mod,round,firstVisit,advance,{delivery:true,onMiss(){
+    if(animated) landscape.querySelector('.traveller')?.animate?.(
+      [{rotate:'0deg'},{rotate:'-6deg'},{rotate:'0deg'}],{duration:520,easing:'ease-in-out'});
+  }});
   const { hintBtn, listenBtn, prompt } = panel;
-  const landscape = h('div',{class:'landscape',dataset:{place:hero.id,motion:animated?'on':'off'},'aria-hidden':'true'});
+  const landscape = h('div',{class:'landscape',dataset:{place:hero.id,motion:'off'},'aria-hidden':'true'});
   const counter = h('span',{class:'cleared'});
   const dots = questions.map(()=>h('i'));
   const track = h('div',{class:'checkpoints',role:'progressbar','aria-label':t('steps'),
@@ -54,27 +62,58 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     dots.forEach((dot,i)=>dot.classList.toggle('filled',i<cleared));
   }
 
-  function advance(res, asked) {
-    updateTrack();
+  function advance(res, asked, question, source) {
+    if(!review) recordPractice(afterFlight,res.unaided);
+    afterFlight=false;
+    streak=res.unaided?streak+1:0;
+    history.steps.push({firstTry:res.unaided,streak,
+      quantity:mod.quantity?.(question),groupSize:mod.groupSize?.(question)});
     draw(asked === surpriseAt && !res.done ? surprises : tricks);
     const result = res.done ? finish() : null;
-    const kind = segments[step];
-    const clip = routeScene(hero,segments,step++,growth);
+    const clip = routeScene(hero,segments,step++,growth,history);
+    let stamped=false;
+    const stamp=()=>{
+      if(stamped) return;
+      stamped=true;
+      updateTrack();
+      trip?.dispose();
+      trip=null;
+    };
     const land = () => {
-      if(animated && asked===surpriseAt && !res.done && !review) {
+      landscape.dataset.motion='off';
+      stamp();
+      if(wantsFlight && animated && asked===surpriseAt && !res.done && !review) {
         stopFlight=chase(hero.id,settings.journey+mod.levels.indexOf(level),gems=>{
           stopFlight=null;
+          afterFlight=true;
           flightGems=gems;
           panel.nextQuestion();
         });
         return;
       }
-      timer = setTimeout(()=>result ? go('result',result) : panel.nextQuestion(),result ? 1050 : 245);
+      timer = setTimeout(()=>result ? go('result',result) : panel.nextQuestion(),result ? 450 : 250);
     };
-    if (animated) stopTravel = clip.play(landscape,crossingTime(kind),land,crossingSound(kind));
-    else {
-      landscape.innerHTML = clip.still(1);
-      timer = setTimeout(land,905);
+    if (animated) {
+      landscape.dataset.motion='on';
+      const sound=crossingSound(clip);
+      trip=delivery(landscape,source,question.answer,dots[step-1],clip);
+      stopTravel=clip.play(landscape,clip.ms,land,t=>{
+        sound(t);
+        trip?.tick(t);
+        if(clip.timeline.progress('land',t)>=.93) stamp();
+      });
+    } else {
+      landscape.innerHTML=clip.still(clip.contact);
+      timer=setTimeout(()=>{
+        const before=landscape.firstElementChild;
+        landscape.insertAdjacentHTML('beforeend',clip.still(1).replace(/tale\d+-/g,'landed-$&'));
+        before.style.position='absolute';
+        before.style.inset='0';
+        const fade=before.animate?.([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'});
+        if(fade) fade.onfinish=()=>before.remove();
+        else before.remove();
+        timer=setTimeout(land,275);
+      },600);
     }
   }
 
@@ -82,10 +121,10 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     const result = round.result();
     // Review practice saves no level, but thinking still pays.
     const saved = review ? { firstCompletion: false, ...addGems(result.unaided*GEMS_PER_ANSWER) }
-      : recordRound(mod.id, level.id, result, {category,flightGems});
+      : recordRound(mod.id, level.id, result, {category,flightGems,hero:hero.id});
     finale(subject,level,saved.firstCompletion);
     return {
-      category, hero:hero.id,
+      category, hero:hero.id, parade:Math.floor(questions.length/2),
       moduleId: mod.id,
       levelId: level?.id || null,
       review: !!review,
@@ -130,7 +169,8 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     } else panel.onKey(e);
   }
 
-  landscape.innerHTML = routeScene(hero,segments,0,growth).still(0);
+  landscape.innerHTML = routeScene(hero,segments,0,growth,history).still(0);
+  if(settings.music && settings.sound) stopMusic=journeyMusic(hero.id);
   updateTrack();
   introduce();
   document.addEventListener('keydown', onKey);
@@ -139,6 +179,8 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     panel.dispose();
     stopFlight?.();
     stopTravel?.();
+    trip?.dispose();
+    stopMusic?.();
     clearTimeout(timer);
   };
 }

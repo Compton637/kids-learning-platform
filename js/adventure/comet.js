@@ -52,7 +52,7 @@ export function chase(id,seed,onReturn) {
   const gates=slalom(id,seed,getSettings().gameDifficulty);
   const target={x:.5,y:.5}, body={...target,vx:0,vy:0};
   const held=new Set(), sparks=[], trail=[];
-  let w,hgt,unit,frame,last,time=0,next=0,caught=0,ended=false;
+  let w,hgt,unit,frame,last,time=0,next=0,caught=0,revealed=false,ended=false;
   const dust=Array.from({length:125},(_,i)=>[Math.cos(2.4*i),Math.sin(2.4*i),(i*.618)%1]);
   function resize() {
     const dpr=Math.min(2,window.devicePixelRatio||1);
@@ -136,21 +136,37 @@ export function chase(id,seed,onReturn) {
     ctx.restore();
   }
 
+  // The seven sockets live outside the course. Move this same emblem to
+  // centre stage once the last captured star has reached its socket.
   function crest(age) {
-    const entry=1-Math.pow(1-Math.min(1,age*2.7),3);
-    const x=w*.5, y=hgt*.48;
+    const entry=1-(1-clamp((age-.54)*2.25,0,1))**3;
+    const r=unit*(.064+.176*entry);
+    const x=(w-unit*.106)*(1-entry)+w*.5*entry;
+    const y=(hgt-unit*.108)*(1-entry)+hgt*.48*entry;
     ctx.save();
-    ctx.fillStyle='rgba(2,12,35,'+(.61*entry)+')';
-    ctx.fillRect(0,0,w,hgt);
-    ctx.translate(x,y);
-    ctx.rotate((entry-1)*.52);
-    ctx.strokeStyle='#ffedb9';ctx.lineWidth=unit*.002;
-    ctx.beginPath();ctx.arc(0,0,unit*.242*entry,0,tau);ctx.stroke();
-    stamp(ctx,emblems[id],0,0,unit*.32*entry);
-    for(let i=0;i<gates.length;i++) {
+    if(entry>0) {
+      ctx.fillStyle='rgba(2,12,35,'+(.61*entry)+')';
+      ctx.fillRect(0,0,w,hgt);
+    }
+    ctx.strokeStyle='#ffedb9'; ctx.lineWidth=unit*.002;
+    ctx.fillStyle='#06132f80';
+    ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();ctx.stroke();
+    stamp(ctx,emblems[id],x,y,r*1.38);
+    for(const [i,gate] of gates.entries()) {
       const angle=tau*i/gates.length-Math.PI/2;
-      ctx.globalAlpha=gates[i].lit?1:.3;
-      stamp(ctx,'goldStar',unit*.24*entry*Math.cos(angle),unit*.24*entry*Math.sin(angle),unit*entry*.075);
+      const sx=x+r*Math.cos(angle), sy=y+r*Math.sin(angle);
+      const p=clamp((time-gate.time)/.54,0,1);
+      const size=r*(.45-.13*entry);
+      ctx.globalAlpha=gate.lit && p===1?1:.28;
+      const pop=gate.lit?Math.max(0,1-Math.abs(time-gate.time-.55)*6):0;
+      stamp(ctx,'goldStar',sx,sy,size*(1+pop*.8));
+      if(!gate.lit || p===1) continue;
+      for(let j=4;j>=0;j--) {
+        const a=Math.max(0,p-j*.046);
+        ctx.globalAlpha=j?.5-j*.09:1;
+        stamp(ctx,'goldStar',gate.x*w*(1-a)+sx*a,gate.y*hgt*(1-a)+sy*a-unit*.7*a*(1-a),
+          (size+unit*.064*(1-a))*(1-j*.16));
+      }
     }
     ctx.restore();
   }
@@ -196,7 +212,7 @@ export function chase(id,seed,onReturn) {
     ctx.rotate(.1*Math.cos(time*4)+(id==='robot'?.46:-.17));
     stamp(ctx,craft[id],0,0,unit*(id==='robot'?.105:.255));
     ctx.restore();
-    if(dive>0) crest(time-gates.at(-1).time);
+    crest(time-gates.at(-1).time);
     for(let i=sparks.length-1;i>=0;i--) {
       const p=sparks[i];
       p.life-=dt;
@@ -227,9 +243,13 @@ export function chase(id,seed,onReturn) {
       }
       if(next===gates.length) {
         help.textContent=tl({fi:'Tähtilento',en:'Star flight'})+'  ✦  '+caught;
-        sfx.jewel();
-        shower(w*.25,hgt*.42,70);shower(w*.75,hgt*.42,70);
       }
+    }
+    if(!revealed && time>=gates.at(-1).time+.76) {
+      // Let the last rising pickup note finish before the emblem's chord.
+      revealed=true;
+      sfx.jewel();
+      shower(w*.25,hgt*.42,70);shower(w*.75,hgt*.42,70);
     }
     render(dt);
     if(time>=gates.at(-1).time+1.56) return finish();

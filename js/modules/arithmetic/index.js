@@ -17,6 +17,12 @@ const direct = {
 };
 const useDirect = level => direct[level.id] && !getSettings().missingNumbers;
 
+// Only solved results count pieces. Expressions and missing operands
+// carry their own meaning and use the standard choreography.
+function quantity(q) {
+  return q.data.blank==='r' && Number.isInteger(q.answer) && q.answer>=2 && q.answer<=10 ? q.answer : null;
+}
+
 export default {
   id: 'arithmetic',
   icon: '🔢',
@@ -62,6 +68,12 @@ export default {
       }
     }
     return pictures.concat(questions.filter(q=>!pictures.includes(q))).slice(0,questions.length);
+  },
+
+  quantity,
+  groupSize(q) {
+    // Keep the order taught with the nests: a groups of b objects.
+    return q.data.op==='*' && quantity(q) ? q.data.b : null;
   },
 
   matchPrompt: q=>nestPrompt(q.data),

@@ -83,6 +83,7 @@ export const sfx = {
   flip: () => sweep(420, 640, 0, 0.07, 'triangle', 0.06),
   peek: () => sweep(520, 1040, 0, 0.35, 'sine', 0.08),
 
+  boing: () => effects.boing(),
   tap: () => tone(620, 0, 0.07, 'triangle', 0.07),
   correct: () => [523.25, 659.25, 783.99].forEach((f, i) => tone(f, i * 0.09, 0.24)),
   // Deliberately soft and short: a wrong answer should not feel like a buzzer.
@@ -157,24 +158,66 @@ const effects={
   click() { tone(311,0,.16); tone(622,.05,.22,'sine'); },
   land() { sweep(184,87,0,.18,'triangle',.07); tone(1175,.03,.35,'sine',.06); },
 };
-const scores={
-  jet:[[.09,'charge'],[.19,'thrusters'],[.53,'flutter']],
-  pulse:[[.115,'pulse'],[.26,'pulse'],[.4,'break']],
-  cut:[[.12,'hum'],[.43,'break']],
-  magnet:[[.11,'charge'],[.31,'hum'],[.5,'click']],
-  dragon:[[.08,'flutter'],[.27,'chime'],[.47,'flutter'],[.69,'flutter'],[.85,'flutter']],
-  swing:[[.16,'flutter'],[.45,'spray']], whale:[[.15,'spray'],[.63,'spray']],
-  raft:[[.3,'spray'],[.63,'spray']],slide:[[.22,'flutter'],[.47,'spray']],
-  trap:[[.27,'click'],[.43,'flutter']],stairs:[[.29,'click'],[.48,'click'],[.65,'click']],
-};
-// Called by the animation frame itself. No timers can outlive the route.
-export function crossingSound(kind) {
-  const cues=[...(scores[kind] || [[.13,'chime'],[.48,'flutter']]),[.87,'land']];
+Object.assign(effects,{
+  windup(){sweep(230,420,0,.2,'sine',.032);},
+  stride(){rush(700,210,.17,.047);},
+  rustle(){rush(780,1510,.19,.037);},
+  thud(){sweep(135,41,0,.21,'triangle',.13);rush(630,130,.18,.1);},
+  crackle(){[0,.024,.062,.105].forEach((d,i)=>sweep(1600-i*110,130,d,.054,'triangle',.057));},
+  splash(){rush(1350,3200,.29,.12);rush(2850,525,.48,.12);sweep(270,780,.09,.16,'sine',.05);},
+  creak(){[0,.065,.132].forEach((d,i)=>sweep(254+i*89,185+i*68,d,.11,'sawtooth',.021));},
+  boing(){sweep(410,150,0,.096,'sine',.1);sweep(150,640,.077,.24,'triangle',.075);},
+  whoosh(){rush(380,2070,.31,.095);},
+  sparkleUp(){[523,784,1046].forEach((hz,i)=>tone(hz,.05*i,.21,'sine',.047));}
+});
+const melody=[0,2,4,7,9,12,14,16,19,21];
+melody.forEach((n,i)=>effects['note'+i]=()=>tone(440*2**(n/12),0,.41,'sine',.08));
+
+// Seek silently in the inspector. Real playback consumes each cue once,
+// even when several frames are dropped or the tab has just been restored.
+export function crossingSound(clip) {
   let index=0;
   return progress=>{
-    while(index<cues.length && cues[index][0]<=progress) {
-      const [beat,name]=cues[index++];
-      if(progress-beat<.1) effects[name]();
+    while(index<clip.cues.length && clip.cues[index][0]<=progress) {
+      const [beat,name]=clip.cues[index++];
+      if(progress-beat<.065) effects[name]?.();
     }
+  };
+}
+
+const music={
+  fox:[0,7,9,4,7,2,4,0],robot:[0,7,12,14,7,12,4,9],
+  princess:[0,4,7,12,11,7,9,4],penguin:[0,5,9,12,7,2,5,9],unicorn:[0,9,7,14,12,7,4,2],
+};
+// One quiet, optional world motif. Each note has an envelope and every
+// running voice is released when leaving a lesson or hiding the game.
+export function journeyMusic(id) {
+  const pattern=music[id],ac=audio();
+  if(!ac || !pattern) return ()=>{};
+  const bus=ac.createGain();
+  bus.gain.value=.032;
+  bus.connect(ac.destination);
+  let index=0,handle;
+  function play() {
+    if(!enabled || document.hidden) return;
+    const start=ac.currentTime;
+    const osc=ac.createOscillator(),gain=ac.createGain();
+    osc.type=id==='robot'?'triangle':'sine';
+    osc.frequency.value=196*2**(pattern[index]/12);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(.86,start+.085);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+1.6);
+    osc.connect(gain).connect(bus);
+    osc.start(start); osc.stop(start+1.65);
+    index=(index+1)%pattern.length;
+  }
+  function quiet() { bus.gain.setTargetAtTime(document.hidden?.0001:.032,ac.currentTime,.017); }
+  document.addEventListener('visibilitychange',quiet);
+  play();
+  handle=setInterval(play,id==='robot'?710:895);
+  return ()=>{
+    clearInterval(handle);
+    bus.disconnect();
+    document.removeEventListener('visibilitychange',quiet);
   };
 }

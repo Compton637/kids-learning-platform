@@ -1,18 +1,58 @@
+// The round and its prizes are already saved. Leaving during the celebration
+// cancels the presentation only, and the buttons are live from the first frame.
 import { token } from '../adventure/paint.js';
-// End of a round: stars pop in one by one, a new sticker appears the first
-// time a level is finished, and big buttons lead on.
-
-import { h, confetti, burstFrom } from '../core/dom.js';
+import { portrait } from '../adventure/cast.js';
+import { follower } from '../adventure/procession.js';
+import { h, confetti } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { bonusMeter, invitation, gemReward } from './bonus.js';
-import { levelStars } from '../core/progress.js';
+import { levelStars, stickerFor } from '../core/progress.js';
+import { getSettings } from '../core/storage.js';
 import { t } from '../core/i18n.js';
 import { getTheme } from '../core/themes.js';
 import { sfx } from '../core/audio.js';
-import { stickerFor } from '../core/progress.js';
-import { companion } from '../rewards/player.js';
+import { stillMode } from '../rewards/player.js';
+import { friendArt } from '../rewards/characters.js';
 import { collection } from '../rewards/catalog.js';
 import { getModule, modules, course } from '../modules/index.js';
+import { nextPlane } from '../games/catalog.js';
+
+function celebration(id, growth, count) {
+  const friends = Array.from({length:count}, (_,i) => h('span', {
+    class:'cheering-friend', style:{'--lag':(440+95*i)+'ms'},
+    innerHTML:'<svg viewBox="-20 -20 40 40">'+follower(id)+'</svg>',
+  }));
+  const middle = Math.ceil(friends.length/2);
+  return h('div', {class:'result-mascot','aria-hidden':'true'},
+    h('div', {class:'parade-side'}, friends.slice(0,middle)),
+    h('span', {class:'pony-art',innerHTML:portrait(id,growth,'cheer')},
+      growth.friend && h('span',{class:'pony-friend',innerHTML:friendArt(id)})),
+    h('div', {class:'parade-side'}, friends.slice(middle)));
+}
+
+// Keep the accessible label at the final award. Count the visible gain and
+// plane meter in step without touching the actual wallet or opening planes.
+function countGems(reward, {gems,had}, later) {
+  const gain = reward.querySelector('.gem-gain');
+  const label = [...gain.childNodes].find(n => n.nodeType===Node.TEXT_NODE);
+  const bar = reward.querySelector('.plane-progress i');
+  const total = reward.querySelector('.plane-meter small');
+  const plane = nextPlane(had+gems);
+  function show(n) {
+    label.textContent = '+'+n;
+    if(bar && total && plane) {
+      total.textContent = (had+n)+' / '+plane.cost;
+      bar.style.transform = 'scaleX('+((had+n)/plane.cost).toFixed(3)+')';
+    }
+  }
+  show(0);
+  const interval = Math.min(115, 1450/gems);
+  for(let n=1;n<=gems;n++) later(() => {
+    show(n);
+    if(n===gems) gain.classList.add('paid');
+    sfx.tap();
+  }, 620+n*interval);
+}
 
 export function resultScreen(root, p) {
   const subject = getModule(p.moduleId);
@@ -25,8 +65,12 @@ export function resultScreen(root, p) {
   const finishedAll = !p.review && index === mod.levels.length - 1 && mod.levels.every(l=>levelStars(mod,l));
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const animated = getSettings().celebrations && !stillMode();
+  const reward = gemReward(p);
 
-  const stars = [0, 1, 2].map(() => h('span', { class: 'big-star',innerHTML:token('goldStar') }));
+  const stars = [-1, 0, 1].map(side => h('span', {class:'big-star'},
+    h('span', {class:'star-slot',innerHTML:token('goldStar')}),
+    h('span', {class:'star-prize',style:{'--side':side},innerHTML:token('goldStar')})));
   const sticker = p.firstCompletion && index >= 0
     ? h('div', { class: 'sticker-reveal' },
       h('span', { class: 'sticker-new',innerHTML:token(stickerFor(subject.levels.indexOf(mod.levels[index]))) }),
@@ -35,17 +79,17 @@ export function resultScreen(root, p) {
 
   const playAgain = () => go('play', { ...where, levelId: p.levelId, review: p.review });
   const playNext = () => go('play', { ...where, levelId: next.id });
-  const toMap = () => go('map', where);
+  const toMap = () => go('map', {...where,fromLevel:p.levelId,returning:p.hero});
   const ticket=p.bonus && invitation(p.bonus);
   const primary = ticket ? ()=>ticket.click() : next ? playNext : toMap;
 
-  root.append(h('main', { class: 'result',dataset:{place:p.hero} },
+  root.append(h('main', { class: 'result',dataset:{place:p.hero,motion:animated?'on':'off'} },
     h('div', { class: 'result-card'+(ticket?' has-bonus':'') },
-      h('div', { class: 'result-mascot' }, companion(growth,p.hero)),
+      celebration(p.hero,growth,p.parade),
       h('h1', { class: 'result-title' }, finishedAll ? t('pathDone') : t('levelDone')),
       h('div', { class: 'big-stars', 'aria-label': `${p.stars} / 3` }, stars),
       sticker,
-      gemReward(p),
+      reward,
       ticket || (!p.review && mod.id==='arithmetic' && bonusMeter()),
       h('div', { class: 'result-actions' },
         next && h('button', { class: ticket?'btn white':'btn big', onclick: () => { sfx.tap(); playNext(); } }, t('next'), ' ▶'),
@@ -54,15 +98,19 @@ export function resultScreen(root, p) {
 
   function reveal() {
     sfx.win();
-    confetti(theme.confetti, finishedAll ? 70 : 36);
-    for (let i = 0; i < p.stars; i++) {
-      later(() => {
-        stars[i].classList.add('on');
-        sfx.star(i);
-        burstFrom(stars[i], theme.sparkles, 6);
-      }, 500 + i * 450);
+    if(!animated) {
+      stars.slice(0,p.stars).forEach(star=>star.classList.add('on'));
+      sticker?.classList.add('show');
+      return;
     }
-    if (sticker) later(() => { sticker.classList.add('show'); sfx.sticker(); }, 700 + p.stars * 450);
+    if(finishedAll) confetti(theme.confetti,28);
+    if(reward) countGems(reward,p,later);
+    // Star flight takes 440 ms before the squash, dust ring and chime.
+    stars.slice(0,p.stars).forEach((star,i)=>{
+      later(()=>star.classList.add('on'), 150+i*360);
+      later(()=>sfx.star(i), 590+i*360);
+    });
+    if(sticker) later(()=>{ sticker.classList.add('show'); sfx.sticker(); }, 500+p.stars*360);
   }
   reveal();
   const onKey = (e) => {

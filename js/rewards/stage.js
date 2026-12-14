@@ -56,24 +56,76 @@ export function stage() {
       return svg.replace(/data-track="(\d+)"/g, (_, i) =>
         Object.entries(tracks[i](t)).map(([key, val]) => key + '="' + val + '"').join(' '));
     }
-    function play(host, ms, end, onFrame) {
+    function mount(host) {
       host.innerHTML = svg;
-      const nodes = [...host.querySelectorAll('[data-track]')].map(el => [el, tracks[el.dataset.track]]);
+      const nodes = [...host.querySelectorAll('[data-track]')].map(el => [el, tracks[el.dataset.track], {}]);
+      return t => {
+        for (const [el, fn, last] of nodes) {
+          const values = fn(t);
+          for (const key in values) {
+            if (values[key] === last[key]) continue;
+            el.setAttribute(key, values[key]);
+            last[key] = values[key];
+          }
+        }
+      };
+    }
+    function play(host, ms, end, onFrame) {
+      const render = mount(host);
       let frame, start;
       function draw(now) {
         start ??= now;
         const t = clamp((now - start) / ms);
-        for (const [el, fn] of nodes) {
-          for (const [key, val] of Object.entries(fn(t))) el.setAttribute(key, val);
-        }
-        onFrame?.(t);
+        render(t);
+        onFrame?.(t,now);
         if (t < 1) frame = requestAnimationFrame(draw);
         else end?.();
       }
       draw(performance.now());
       return () => cancelAnimationFrame(frame);
     }
-    return { still, play };
+    return { still, play, mount };
   }
-  return { gradient, move, fade, track, compose };
+  return { gradient, move, fade, track, compose, prefix };
+}
+// A key's easing applies on the way into that key. Time outside the track
+// stays at the closest endpoint, so clips can also be evaluated backwards.
+export const outCubic=x=>1-(1-x)**3;
+export const inCubic=x=>x**3;
+export const outBack=(x,s=1.70158)=>x===0||x===1?x:1+(s+1)*(x-1)**3+s*(x-1)**2;
+export const inBack=(x,s=1.70158)=>(s+1)*x**3-s*x**2;
+export const outElastic=x=>x===0||x===1 ? x : 2**(-10*x)*sin((10*x-.75)*tau/3)+1;
+export const settle=(x,k=6,w=12)=>1-Math.exp(-k*x)*cos(w*x);
+export function outBounce(x) {
+  const d=2.75, n=7.5625;
+  if(x<1/d) return n*x*x;
+  if(x<2/d) return n*(x-1.5/d)**2+.75;
+  if(x<2.5/d) return n*(x-2.25/d)**2+.9375;
+  return n*(x-2.625/d)**2+.984375;
+}
+
+export const keys=frames=>t=>{
+  if(t<=frames[0][0]) return frames[0][1];
+  for(let i=1;i<frames.length;i++) {
+    const [end,value,curve]=frames[i];
+    if(t>end) continue;
+    const [start,from]=frames[i-1];
+    const x=span(t,start,end);
+    return from+(value-from)*(curve?curve(x):x);
+  }
+  return frames.at(-1)[1];
+};
+
+// Beats are authored in milliseconds. Physics and stateless SVG tracks use
+// fractional time. Audio, impact light and shake use the unwarped clock.
+export function beats(lengths) {
+  const total=Object.values(lengths).reduce((sum,n)=>sum+n,0);
+  const windows={total};
+  let elapsed=0;
+  for(const [name,n] of Object.entries(lengths)) {
+    windows[name]=[elapsed/total,(elapsed+=n)/total];
+  }
+  windows.progress=(name,t)=>span(t,...windows[name]);
+  windows.warp=t=>windows.hit && t>=windows.hit[0] && t<windows.hit[1] ? windows.hit[0] : t;
+  return windows;
 }

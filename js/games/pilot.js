@@ -15,6 +15,7 @@ export function flightGame({board,game,challenge,plane,ask,finish,backBtn}) {
   const seed=1+Math.floor(Math.random()*2**30);
   let run, scene, rescued=0, banked=0, frame, last, timer, pointer=null, paused=false, bump;
   let counting=false, countTimer, combo=0, lastGem=-9, shown={}, legShield=false;
+  let parkedAt;
   const keys=new Set();
   const leg=h('span',{class:'leg'});
   const tally=h('strong',{'aria-live':'polite'});
@@ -66,25 +67,27 @@ export function flightGame({board,game,challenge,plane,ask,finish,backBtn}) {
     shown[key]=value;
     apply(value);
   }
-  function draw() {
-    scene.draw();
+  function draw(reunionAge=0) {
+    scene.draw(reunionAge);
     bar.style.transform='scaleX('+run.fuel+')';
     const pct=Math.ceil(100*run.fuel);
     if(fuel.getAttribute('aria-valuenow')!==String(pct)) {
       fuel.setAttribute('aria-valuenow',String(pct));
       fuel.classList.toggle('low',pct<=24);
     }
-    once('gems',banked+run.score,n=>{ gemCount.textContent=String(n); });
+    once('gems',banked+(parkedAt==null?run.score:0),n=>{ gemCount.textContent=String(n); });
     once('shield',run.shield,on=>{ shieldChip.hidden=!on; });
     once('magnet',run.magnet>0,on=>{ magnetChip.hidden=!on; });
     if(run.magnet>0) magnetBar.style.transform='scaleX('+(run.magnet/MAGNET).toFixed(3)+')';
   }
   /** `shield` is the prize for a refuelling sum answered right first time. */
   function prepare(index,shield=false) {
+    cancelAnimationFrame(frame);
+    parkedAt=undefined;
     scene?.dispose();
     legShield=shield;
     run=createFlight(game,index,challenge,seed,{shield});
-    scene=mount(view,run,quiet,plane);
+    scene=mount(view,run,quiet,plane,{icon:gemChip.firstElementChild,bump:big=>pulse(gemChip,big?1.5:1.18)});
     view.append(hud,countdown);
     shown={};
     combo=0;
@@ -151,7 +154,6 @@ export function flightGame({board,game,challenge,plane,ask,finish,backBtn}) {
       lastGem=run.time;
       if(big) sfx.jewel(); else sfx.gem(combo);
       scene.burst(gem.x,gem.y,big?10:4,big?170:75);
-      pulse(gemChip,big?1.5:1.18);
     } else if(name==='shield' || name==='magnet') {
       const power=run.powers[i];
       sfx.power();
@@ -200,10 +202,15 @@ export function flightGame({board,game,challenge,plane,ask,finish,backBtn}) {
   }
   function loop(now) {
     const axis=Number(down.some(k=>keys.has(k)))-Number(up.some(k=>keys.has(k)));
-    tick(run,(now-last)/1000,axis,event);
+    if(parkedAt==null) tick(run,(now-last)/1000,axis,event);
     last=now;
-    draw();
-    if(['flying','landing','recovering'].includes(run.phase)) frame=requestAnimationFrame(loop);
+    // The leg has been banked. Let the passengers disembark during the
+    // existing pause before refuelling or results. No extra physics ticks.
+    if(run.phase==='finished' || run.phase==='refuel') parkedAt??=now;
+    const reunionAge=parkedAt==null?0:quiet?1:(now-parkedAt)/1000;
+    draw(reunionAge);
+    if(['flying','landing','recovering'].includes(run.phase) || (parkedAt!=null && reunionAge<.97))
+      frame=requestAnimationFrame(loop);
   }
 
   // Capture allows a drag to continue past the edges. Touch anywhere ahead

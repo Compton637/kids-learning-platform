@@ -1,0 +1,106 @@
+/* The whole party fits in the space of the old portrait, so a bonus ticket
+   and the navigation buttons stay in the same place while prizes appear. */
+.result .result-mascot {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:end;
+  width:100%; font-size:min(14dvh,26vw,10rem); pointer-events:none;
+}
+.result-mascot .pony-art { transform-origin:50% 95%; }
+.result-mascot .pony-friend { width:32%; bottom:42%; right:-15%; }
+.parade-side { display:flex; justify-content:end; padding-bottom:.06em; }
+.parade-side:last-child { transform:scaleX(-1); }
+.cheering-friend { width:min(6.6dvh,9vw,2.7rem); transform-origin:bottom; }
+.cheering-friend svg { display:block; width:100%; filter:drop-shadow(0 2px 3px #010817); }
+
+.result .big-star, .result .big-star.on {
+  position:relative; filter:none; animation:none; pointer-events:none;
+}
+.star-slot { display:block; filter:grayscale(1) brightness(.46); }
+.star-prize { display:none; position:absolute; inset:0; filter:drop-shadow(0 .08em .2em #ffcd5685); }
+.on .star-prize { display:block; }
+.result .gem-gain, .result .plane-meter small { font-variant-numeric:tabular-nums; }
+.result .sticker-reveal { position:relative; transform:none; transition:none; overflow:hidden; }
+.result[data-motion=off] .result-card, .result[data-motion=off] .plane-new { animation:none; }
+body:is([data-screen=map],[data-screen=result]) #decor * { animation:none; }
+
+/* Use the original upper-right sticker and leave the level number clear. */
+.map .node-sticker { right:-.55em; top:-.4em; font-size:clamp(1.3rem,3.8dvh,2.3rem); }
+.node-beacon {
+  position:absolute; bottom:-.23em; left:-.45em; width:1.04em; aspect-ratio:1;
+  background:radial-gradient(circle at 42% 34%,#ffeeac,#d19751 77%); border:2px solid #fff4bc;
+  box-shadow:0 0 .45em #ffdc79ad,0 .07em .1em #121225; border-radius:50%;
+  display:grid; place-items:center; pointer-events:none;
+}
+.node-beacon .enamel { width:.85em; height:.85em; }
+.map-walker {
+  position:absolute; top:0; left:0; z-index:0; width:clamp(44px,8dvh,84px);
+  pointer-events:none; transform:translateX(-200vw);
+  background:radial-gradient(closest-side,#ffdc87a8,transparent);
+}
+.map-walker span, .map-walker svg { display:block; }
+.map-walker svg { width:100%; filter:drop-shadow(0 2px 2px #09122a); }
+.map .node.current::after { animation:none; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .map[data-motion=on] .node.arrived { animation:stop-pop .47s cubic-bezier(.18,.89,.31,1.66); }
+  .map[data-motion=on] .node.current.arrived::after { animation:compass 1.4s ease-out; }
+  .result[data-motion=on] .pony-art { animation:home-cheer .72s .26s ease-in-out; }
+  .result[data-motion=on] .cheering-friend { animation:home-cheer .61s var(--lag) ease-in-out 2; }
+  .result[data-motion=on] .on .star-prize { animation:star-flight .64s both; }
+  .result[data-motion=on] .big-star.on::before,
+  .result[data-motion=on] .big-star.on::after {
+    content:""; position:absolute; top:50%; left:50%; border-radius:50%;
+    transform:translate(-50%,-50%); opacity:0;
+    animation:golden-dust .42s .44s ease-out;
+  }
+  .result .big-star.on::before { width:1em; height:1em; border:.035em solid #ffe6a3; }
+  .result .big-star.on::after {
+    width:.07em; height:.07em; color:#ffe78b;
+    box-shadow:0 -.64em, .31em -.54em #fff7cd, .49em -.23em, .6em 0 #fff7cd,
+      .5em .32em, .31em .55em, 0 .69em #fff7cd, -.31em .5em,
+      -.48em .32em #fff7cd, -.63em 0, -.55em -.26em #fff7cd, -.34em -.52em;
+  }
+  .result[data-motion=on] .sticker-reveal.show { animation:peel-on .52s ease-out; }
+  .result[data-motion=on] .sticker-reveal.show::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(135deg,#d9af66,#fffadf 40%,#ebbf7a 70%,#ffe8b1);
+    animation:unfold .52s ease-out both;
+  }
+  .result[data-motion=on] .gem-gain.paid .gem-icon { animation:pop .34s; }
+  .result[data-motion=on] .gem-gain { min-width:3.5em; justify-content:center; }
+}
+
+@keyframes home-cheer {
+  13% { transform:scale(1.08,.86); }
+  41% { transform:translateY(-21%) rotate(-7deg) scale(.96,1.08); }
+  72% { transform:scale(1.06,.92); }
+  84% { transform:translateY(-3%) rotate(2deg); }
+}
+@keyframes star-flight {
+  0% { opacity:0; transform:translate(calc(var(--side)*135%),15%) scale(.12) rotate(-78deg); }
+  32% { opacity:1; transform:translate(calc(var(--side)*70%),-85%) scale(.76) rotate(-24deg); animation-timing-function:ease-in; }
+  69% { transform:scale(1.18,.79) translateY(9%); }
+  84% { transform:scale(.94,1.09); }
+}
+@keyframes golden-dust {
+  0% { opacity:.9; transform:translate(-50%,-50%) scale(.48); }
+  100% { opacity:0; transform:translate(-50%,-50%) scale(1.53); }
+}
+@keyframes peel-on {
+  from { clip-path:polygon(0 0,0 0,0 0,0 100%,0 100%); }
+  68% { clip-path:polygon(0 0,100% 0,100% 32%,78% 100%,0 100%); }
+  to { clip-path:polygon(0 0,100% 0,100% 100%,100% 100%,0 100%); }
+}
+@keyframes unfold {
+  from { clip-path:polygon(0 0,0 0,0 100%); }
+  68% { clip-path:polygon(78% 32%,100% 32%,78% 100%); }
+  to { clip-path:polygon(100% 100%,100% 100%,100% 100%); }
+}
+@keyframes stop-pop { from { transform:scale(.66); } to { transform:scale(1); } }
+
+@media (max-height:720px) and (orientation:landscape) {
+  .result .result-card { gap:.45rem; }
+  .result .gem-reward { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.3rem 1.1rem; }
+  .result .result-actions { margin-top:.3rem; }
+  .result .result-mascot { font-size:11dvh; }
+  .result .sticker-new { font-size:2.55rem; }
+}

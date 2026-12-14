@@ -1,0 +1,69 @@
+/* The two tokens move in viewport coordinates, independent of the SVG's
+   letterboxing and of the input method used on the question below it. */
+.answer-comet,.stamp-comet {
+  position:absolute; left:0; top:0; pointer-events:none; transform:translate(-180px,-180px);
+  display:grid; place-items:center; font-size:clamp(2rem,4.6dvh,4rem);
+}
+.answer-comet {
+  background:radial-gradient(ellipse at top,#234e59,#0b3044);
+  border:2px solid #fff3ae; box-shadow:0 0 .45em #ffc64cff,0 0 1.4em #7fffd499;
+  padding:.19em .32em; min-width:1.55em; height:1.55em; border-radius:1em;
+  color:#bcffde; font-family:Georgia,serif; white-space:nowrap;
+}
+.stamp-comet { filter:drop-shadow(0 0 9px #ffcd52); }
+.landscape { position:relative; }
+.landscape:not([data-motion=on]) .air,.landscape:not([data-motion=on]) .meteor { animation:none; }
+.traveller { transform-box:fill-box; transform-origin:center bottom; }
+@media(prefers-reduced-motion:no-preference) {
+  .play:has([data-motion=on]) .checkpoints .filled { animation:star-stamp .36s ease-out; }
+  @keyframes star-stamp {
+    0% {transform:rotate(45deg) scale(.5)}
+    48% {transform:rotate(45deg) scale(1.6); box-shadow:0 0 1.2rem #ffd75e}
+  }
+}
+
+/* Parent preview. Keep the nine frames in one 3 by 3 contact sheet. */
+.adventure-preview { justify-content:safe center; gap:clamp(.65rem,1.8dvh,1.25rem); padding:.75rem; }
+.adventure-preview .cast-options { gap:.6rem; }
+.adventure-preview .cast-options button { width:clamp(48px,8.5vmin,82px); }
+.adventure-preview .crossing-options .btn { font-size:1rem; padding:.45rem 1rem; min-height:46px; }
+.adventure-preview .course-view,.adventure-preview .transport { width:min(100%,128dvh,83rem); margin:0 auto; }
+.adventure-preview .gallery { background:none; border:0; box-shadow:none; width:min(100%,134dvh,90rem); }
+.studio-row,.pin-key { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.55rem; }
+.studio-row>.cast-options { margin-right:1rem; }
+.studio-button {
+  background:var(--glass); color:var(--ivory); border:var(--line);
+  padding:.45rem .88rem; min-height:44px; min-width:44px;
+  font:inherit; font-size:.96rem; border-radius:.72rem;
+}
+.studio-button[aria-pressed=true] { background:var(--brass); color:#102443; }
+.adventure-preview .studio-button[aria-pressed=true] { outline:0; }
+.studio-row input[type=range] { flex:1; min-width:6rem; height:44px; accent-color:var(--gilt); margin:0 .4rem; }
+.clip-time,.frame-meter { font-size:.97rem; font-variant-numeric:tabular-nums; }
+.frame-meter { min-height:1.45em; text-align:center; color:var(--ivory); }
+.frame-meter[data-grade]::before { content:''; display:inline-block; width:.7em; height:.7em; border-radius:50%; margin-right:.6em; background:#74eaca; }
+.frame-meter[data-grade=amber]::before { background:#ffc34a; }
+.frame-meter[data-grade=red]::before { background:#ff7f86; }
+.storyboard,.pose-board { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+.adventure-preview figure { margin:0; position:relative; overflow:hidden; background:#0a1c34eb;
+  border:var(--line); border-radius:.78rem; }
+.adventure-preview figcaption { position:absolute; left:.2rem; bottom:.15rem; background:#071427e3;
+  font:600 .85rem system-ui; padding:.17rem .45rem; border-radius:.42rem; }
+.storyboard .landscape { border-radius:0; }
+.pose-board { grid-template-columns:repeat(4,1fr); width:min(100%,89dvh); margin:auto; }
+.pose-board svg { display:block; width:100%; }
+.pin-key { grid-column:1/-1; gap:.9rem; }
+@media(max-width:850px) {
+  .studio-row>.cast-options { margin:0; width:100%; }
+  .adventure-preview .crossing-options .btn { padding:.48rem .7rem; }
+  .adventure-preview figcaption { font-size:.72rem; }
+}
+.studio-count { font-size:.92rem; color:var(--ivory); }
+.studio-count select { color:var(--ivory); background:#142843; font:inherit; border:var(--line);
+  padding:.42rem; min-height:44px; margin-left:.36rem; border-radius:.64rem; }
+.adventure-preview [hidden] { display:none; }
+@media(min-width:851px) and (max-width:1230px) {
+  .adventure-preview .studio-row { gap:.36rem; }
+  .adventure-preview .studio-button { padding-inline:.62rem; }
+  .adventure-preview .cast-options { gap:.36rem; margin-right:0; }
+}

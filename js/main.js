@@ -29,7 +29,7 @@ defineScreen('map', mapScreen, toHome);
 defineScreen('play', playScreen, toMap);
 defineScreen('games', gamesScreen, toHome);
 defineScreen('arcade', arcadeScreen, arcadeParent);
-defineScreen('result', resultScreen, toMap);
+defineScreen('result', resultScreen, p => ['map', {...toMap(p)[1],fromLevel:p.levelId,returning:p.hero}]);
 defineScreen('stickers', stickersScreen, (p) => (p.from === 'map' ? toMap(p) : toHome()));
 defineScreen('tricks', tricksScreen, p => p.preview ? ['parent', {}] : toHome());
 defineScreen('parent', parentScreen, toHome);

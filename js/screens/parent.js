@@ -64,6 +64,19 @@ function panel(main) {
 function report() {
   const card = h('section', { class: 'card' }, h('h2', null, t('progress')));
   const date = new Intl.DateTimeFormat(getLang(), { dateStyle: 'medium' });
+  const { afterFlight, other } = storage.getPractice();
+  const firstTry = ({ unaided, total }, label) => stat(
+    total ? `${unaided} / ${total} (${Math.round(100 * unaided / total)} %)` : '–',
+    tl(label));
+  card.append(
+    h('h3', null, tl({ fi: 'Heti oikein ilman vihjettä', en: 'Correct on the first try without a hint' })),
+    h('div', { class: 'stats' },
+      firstTry(afterFlight, { fi: 'Ensimmäinen tehtävä tähtilennon jälkeen', en: 'First question after Star flight' }),
+      firstTry(other, { fi: 'Muut tehtävät', en: 'Other questions' })),
+    h('p', { class: 'note' }, tl({
+      fi: 'Luvut kertovat, kuinka moni tehtävä ratkesi heti ilman apua. Pienissä tehtävämäärissä yksikin vastaus voi muuttaa prosenttia paljon.',
+      en: 'Each count shows how many questions were solved unaided out of all questions in that group. With only a few answers, one can change the percentage a lot.',
+    })));
 
   for (const mod of modules) {
     const progress = storage.getModuleProgress(mod.id);
@@ -131,7 +144,18 @@ function settingsCard() {
       refresh();
     })),
     row(t('sounds'), toggle(s.sound, (on) => { storage.setSetting('sound', on); setSoundEnabled(on); })),
+    row(tl({ fi: 'Seikkailumusiikki', en: 'Journey music' }),
+      toggle(s.music, on => storage.setSetting('music', on)),
+      tl({ fi: 'Musiikki soi vain tehtäväkierroksilla.', en: 'Music plays only during lessons.' })),
     row(t('celebrations'), toggle(s.celebrations, on => storage.setSetting('celebrations', on)), t('celebrationNote')),
+    row(tl({ fi: 'Tähtilento', en: 'Star flight' }),
+      select(s.flightFrequency, [
+        ['always', tl({ fi: 'Joka tasolla', en: 'Every level' })],
+        ['alternate', tl({ fi: 'Joka toisella tasolla', en: 'Every other level' })],
+        ['off', tl({ fi: 'Pois', en: 'Off' })],
+      ], v => storage.setSetting('flightFrequency', v)),
+      tl({ fi: 'Lento alkaa tason puolivälissä, jos hahmon liike on käytössä. Kartalta voi aina lähteä harjoituslennolle.',
+        en: 'The flight starts halfway through animated levels. Practice flights are always available on the map.' })),
     h('button', { class: 'btn white', onclick: () => go('tricks', { preview: true }) }, '🎬 ', t('previewTricks')),
     canSpeak() && row(t('speech'), h('span', { class: 'row' },
       h('button', {
