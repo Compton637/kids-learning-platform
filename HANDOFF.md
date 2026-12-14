@@ -1,6 +1,6 @@
 # Tähtipolku · Handoff for Claude and other contributors
 
-**14 December 2026 · [PR #3](https://github.com/Compton637/kids-learning-platform/pull/3) · [Play the main build](https://compton637.github.io/kids-learning-platform/)**
+**14 December 2026 · Implementation of [PR #4](https://github.com/Compton637/kids-learning-platform/pull/4) · [Play the main build](https://compton637.github.io/kids-learning-platform/)**
 
 Start from the latest `main` on a fresh branch. Read [AGENTS.md](AGENTS.md) for the repository rules and [CLAUDE.md](CLAUDE.md) for tuning controls and the Safari checklist. Use the [README](README.md) for player instructions and [architecture](docs/ARCHITECTURE.md) for the curriculum, question format and save schema. The [earlier handoff](https://github.com/Compton637/kids-learning-platform/blob/47d1e8a21363ddb2a445ff17b490ebf71cac6950/HANDOFF.md) preserves the detailed history of PRs #2 and #3.
 
@@ -8,7 +8,7 @@ This is a Finnish-first learning game for a six-year-old. The next contributor c
 
 ## Try these three things first
 
-1. **Vanhemmille → Seikkailujen esikatselu** opens the same renderer as a lesson. Compare the robot’s **Magneettisilta** and **Rakettikengät** with the princess’s **Lohikäärme** and **Taikaletti**. All 24 guide and crossing combinations are available. Switching scenes cancels playback. The preview leaves scores, gems, fact history and guide rotation alone.
+1. **Vanhemmille → Seikkailujen esikatselu** opens the same renderer as a lesson. Compare the robot’s **Magneettisilta** and **Rakettikengät** with the princess’s **Lohikäärme** and **Taikaletti**. All 29 choices are available. Try 0.25× playback, drag the slider, open **Kuvasarja** or **Kiintopisteet** and toggle **Loppuhuipennus**. On a counting bridge, compare **Vastaus → 2 × 3** with **3 × 2**. Switching scenes cancels playback. The preview leaves scores, gems, fact history and guide rotation alone.
 2. **Kertolasku → Pesät ja munat** on a fresh save shows an unscored example. Try a mistake, the crystal ball and a correct answer. Then inspect a later multiplication level before and after finishing the introduction.
 3. **Map → gold star** opens a practice flight with no payout. Compare it with the flight after the third answer of a five-question animated lesson. Catch one ring, select **Jatka** and finish the lesson. Only completion credits the ring.
 
@@ -27,32 +27,37 @@ The painted map connects the levels. A guide choice applies to one round so a fa
 
 | Guide | What happens after a correct answer |
 | --- | --- |
-| Robot | Two pulses crack a crystal, a magnet extends a bridge, rocket boots clear a gap, or a beam separates a hatch. |
-| Princess | A dragon swoops down, flowers form a bridge, the braid catches a hook, a carpet lifts off, or crystal steps appear. |
-| Fox | A vine swing, steps, a trap, a raft and a gate form the jungle route. |
-| Unicorn | Rainbow, crystal steps, a cloud bounce, wings and a gate form the sky route. |
-| Penguin | A whale ride, ice slide, crystal steps, raft and gate form the ice route. |
+| Robot | A lens on a helper drone sends sonic rings into a crystal or cuts a hatch. A hand magnet builds a bridge. Rocket boots and a wrist grapple clear gaps. |
+| Princess | A whistle calls a dragon. Seeds grow lilies, a braid catches a ring, a carpet unrolls, a winch lowers a drawbridge and a music box builds a path. |
+| Fox | The fox catches a vine over a crocodile, calls turtles, triggers a plate, rolls a log, unlocks a temple door and bounces on a mushroom. |
+| Unicorn | The horn draws a rainbow, raises crystals or changes clouds. Wings fold after flight. The unicorn kicks a gem into water or rides a bubble. |
+| Penguin | The penguin calls a whale, slides on its belly, freezes a wave, sails an ice floe, breaks an ice wall with a snowball or rides the aurora. |
 
 [Star flight](js/adventure/comet.js) gives a short, skippable coordination challenge at the midpoint. Steer through seven rings with touch, mouse or arrows. **Jatka** or Escape keeps the rings already caught. Misses have no penalty. Reviews and lessons with motion disabled skip it. The separate full mini-games are still available directly and as a reward every third completed arithmetic level, including replays.
 
 [Rocket controls](js/games/rocketpilot.js) separate steering from firing because trying to do both with one drag caused accidental shots. One finger drags while another can use **Ammu**. A short tap on the field still aims and fires. A keyboard uses ←/→, Space once per shot and P to pause. Difficulty changes the action independently of the selected maths level.
 
-## Where to improve the animation
+## How the crossings work
 
-**Start with [the animation plan](docs/ANIMATION_PLAN.md).** It reviews all 24 crossings against the owner's feedback that the animations are plain and sometimes illogical, sets rules for cause and effect, lists techniques with timings, redesigns each crossing and proposes an order of work. Nothing in it is built yet. The notes below describe the code as it stands.
+The [original design review](docs/ANIMATION_PLAN.md) describes the earlier game. Its central problem was that the character stood still while the blockage went away. Watch a crossing with the sound off. A child should be able to point to the tool or action that opened the path.
 
-**A useful first comparison is the magnetic bridge and the dragon.** The bridge moves in four sections, the field reaches the leading edge and the click coincides with the latch. The dragon currently moves as a single painted image with a change of position, angle and size. An independently moving wing, a dip as the rider lands and a push into the next climb could give the dragon weight. Check that the rider stays seated and lands on the same ledge where the next question begins. These are suggestions for a future pass.
+1. **Keep the maths in the subject.** [Play](js/screens/play.js) passes the solved count and optional group size to a scene only after success. [Delivery](js/adventure/delivery.js) projects from the solved blank or the selected nest expression to the guide, then from the next star to a header diamond. Counted sections never reveal the answer early. For `2 × 3` the bridge shows two groups of three lights. An expression match, missing operand, result outside 2–10 or subject without the hook gets the ordinary scene.
+2. **Use one clock.** [Timeline](js/adventure/timeline.js) groups power, preparation, action, impact, response, travel and landing into millisecond windows. The world holds briefly on contact. Local light, shake and [sound](js/core/audio.js) follow the same timetable. First crossings take 3.03–3.52 seconds, repeats about 15% less with a floor of 2.6 seconds. A finale adds 1.48 seconds. The next question waits another 250 ms. With travel off or Reduce Motion on, contact holds for 600 ms and dissolves into the landing.
+3. **Keep the art attached.** [Paint](js/adventure/paint.js) records crop bounds and pose landmarks for the existing paintings. [Cast](js/adventure/cast.js) clips moving joints, tails, capes and a scarf from those paintings. A six-phase stride reuses three painted steps with lift and bounds. The dragon and whale move in parts. Tools, break states, new scenery, feathers and particle effects use SVG. This preserves the guides' appearance and avoids downloading another set of sheets.
+4. **Build a whole journey.** [Route](js/adventure/route.js) keeps the 960 × 348 camera and renders past and future ledges at their resting positions. [Procession](js/adventure/procession.js) lights a beacon and adds a star to a constellation each step. A follower joins every second answer. The finale brings the parade together. First-try runs get extra sparkles with no change in payout. A mistake leaves progress intact.
+5. **Leave the controls alone during crossings.** The owner chose automatic travel, the helper drone, the parade, count-linked bridges and optional music off by default. Parents can choose every level, alternate levels or no midpoint flight. [Storage](js/core/storage.js) keeps separate totals for the first solved question after returning and for all other regular lesson questions. A skipped flight still counts as a return. Small samples and different question mixes make this a descriptive comparison only. No individual flight log is saved.
 
-| Work area | Implementation and constraints |
-| --- | --- |
-| Guide poses | [paint.js](js/adventure/paint.js) maps six transparent sheets in [art/](art/) to crops. [cast.js](js/adventure/cast.js) selects five poses per guide. Frame 0 is rest, 1–3 are steps and 4 is airborne. The last coordinate in a pose crop anchors the feet horizontally. Check foot contact across frames, even when hair or a cape changes the bounding box. |
-| Timing and camera | [route.js](js/adventure/route.js) uses a 960 × 348 scene. Time `t` runs from 0 to 1. Travel `u(t)` starts after the setup. The pulse, magnet and light beam wait until 49% so the child sees the cause before the crossing. Durations range from 2.42 to 3.25 seconds. Keep neighbouring obstacles still and match the last frame to the next start. |
-| Effects and sound | [engineering.js](js/adventure/engineering.js) handles machinery, exhaust and fragments. [fables.js](js/adventure/fables.js) handles companions, braid, steps and trails. [stage.js](js/rewards/stage.js) calls [crossingSound](js/core/audio.js) from the same clock, so a change in timing should update both contact and sound. Check cancellation, mute and Reduce Motion. |
-| Setting and interface | [vistas.js](js/adventure/vistas.js) layers atmospheric movement over panoramic backgrounds. [starlight.css](css/starlight.css) and [expedition.css](css/expedition.css) load after the base styles. Test the actual lesson and the parent preview. Keep the question, hints and answers easy to read while the camera moves. |
-| Shared art | [index.html](index.html) defines the sheets. SVG uses `sprite` and Canvas uses `stamp` with the same crop data. If a sheet changes, update its dimensions and crop rectangles together. Verify there is no bleed from adjacent frames. Keep nests and eggs separate, and check all 28 pins. The [trick book](js/rewards/) retains its own jointed films. |
-| Full mini-games | [Flight artwork](js/games/art.js) and [rocket artwork](js/games/rocketart.js) build SVG scenes once and update named parts. [Flight](js/games/flight.js) and [rocket](js/games/rocket.js) own hit areas and movement. Keep the visible edges aligned with those areas. Verify both input methods and every difficulty after resizing a craft or obstacle. |
+To add a crossing, create one module in [crossings](js/adventure/crossings/), register it in [index.js](js/adventure/crossings/index.js), add its ID to [cast.js](js/adventure/cast.js) and its two labels to [the preview](js/screens/adventurePreview.js). Follow the [entry contract](docs/ARCHITECTURE.md#building-a-crossing). Keep resting props stable and use the exact emitter anchor for the effect. [Stage](js/rewards/stage.js) mounts once for playback or scrubbing. [Particles](js/adventure/particles.js) derives movement from time and seed. Never build a new DOM tree on each frame.
 
-For a new crossing, add the action to the relevant route in [cast.js](js/adventure/cast.js), name it in both languages in [adventurePreview.js](js/screens/adventurePreview.js), then wire its motion, obstacle and sound into the timeline. Check the resting obstacle in the distance, the active crossing and the frame just after landing. A still preview samples 49% of the action. With motion off, lesson play shows the landing.
+### Other reward moments
+
+- The [result](js/screens/result.js) animates the parade, sticker, star stamps and gem counter. The [map](js/screens/map.js) walks the guide along the actual path and marks the level with its beacon. Older completions retain their stars and use a gold marker until replayed.
+- [Rescue flights](js/games/art.js) add trails, a landing sequence and passenger reunions. [Rocket Run](js/games/rocketart.js) adds debris, saucer reactions and docking details. [Memory](js/games/pairs.js) collects matches on a shelf. Star flight puts rings into a growing emblem. Retain the hit areas, control rules and payout checks below.
+- [Homecoming](css/homecoming.css) and [motion](css/motion.css) load after [expedition](css/expedition.css). Keep the lesson still enough to concentrate once the next question appears.
+
+### Remaining art choices
+
+The new scenes adapt the 24 original actions and add one extra for each guide. This implementation combines the connected phases of PR #4 in one playable change. The original design document also suggests alternative scenes, extra poses and new paintings. The existing five paintings per guide remain the source. A painted seated pose, bespoke running frames and painted wing layers could improve the artwork further. Test them against the anchor view and compare foot contact and rider placement before replacing the current layers. The [trick book](js/rewards/) retains its separate films.
 
 ## Development beyond the artwork
 
@@ -78,9 +83,10 @@ for t in tests/*.test.mjs; do node "$t" || exit 1; done
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [the local game](http://127.0.0.1:8000/) and use [the nine manual checks](CLAUDE.md#quick-verification). Test Finnish and English, touch and keyboard, motion on and off, and an older save as well as a fresh one. Save data belongs to each browser origin. The owner-only preview is a separate deployment. For static copies include `index.html`, `manifest.webmanifest`, `icons/`, `css/`, `js/` and the complete `art/` directory.
+Open [the local game](http://127.0.0.1:8000/) and use [the ten manual checks](CLAUDE.md#quick-verification). Test Finnish and English, touch and keyboard, motion on and off, and an older save as well as a fresh one. Save data belongs to each browser origin. The owner-only preview is a separate deployment. For static copies include `index.html`, `manifest.webmanifest`, `icons/`, `css/`, `js/` and the complete `art/` directory.
 
-- **14 December.** All seven Node suites passed on the PR #3 game code with Node 24.24.0. They cover arithmetic, campaigns, saves, adventures, reward scenes, 360 ring courses, rescue flights and rocket stages. [Tests](tests/) include checks for picture counts, distinct stickers, reachable courses and gem credit.
+- **This implementation.** All eight Node suites passed, including 290 route clips, 261 adjacent transitions, and simulated playback and cancellation for 29 crossings. An offline SVG check rendered contact and travel for all 29. The local browser showed the Finnish controls, a 1194 × 834 nine-frame grid, and the multiplication example, hint and answer. Its display callbacks stalled, so an isolated test page supplied a simulated frame clock. A five-question robot lesson with a retry returned from Star flight, paid two stars, marked the map and reported 1/1 after flight and 3/4 otherwise. The frame meter also reported the supplied 40 ms intervals correctly. These checks do not establish device performance. The test clock is absent from the game.
+- **14 December, previous build.** All seven Node suites passed on the PR #3 game code with Node 24.24.0. They cover arithmetic, campaigns, saves, adventures, reward scenes, 360 ring courses, rescue flights and rocket stages. [Tests](tests/) include checks for picture counts, distinct stickers, reachable courses and gem credit.
 - **13 December.** The [PR verification notes](https://github.com/Compton637/kids-learning-platform/pull/3) report 506 checks in a temporary macOS Safari 27.2 harness with isolated storage. Coverage included both languages, several screen sizes, all 24 preview choices, reduced motion, sound, keyboard, synthetic pointers and refuelling. The harness was temporary, so the repository suites alone do not reproduce the Safari run.
 - **Open.** Test on a physical 11-inch iPad Pro in Safari. Try steering and firing simultaneously, releasing one finger while moving the other, rotating, returning after an audio interruption and playing with a hardware keyboard. Check frame pacing on a busy crossing and how easy it is to resume the maths. Simulated input leaves those questions open.
 

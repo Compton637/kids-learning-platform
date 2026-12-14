@@ -1,8 +1,12 @@
 # Animation plan: crossings that make sense and feel like a reward
 
-**14 December 2026 · reviewed at `62813dc` (PR #3 merged) · a plan, nothing here is built yet**
+**Original review from [PR #4](https://github.com/Compton637/kids-learning-platform/pull/4) · 14 December 2026 · [baseline](https://github.com/Compton637/kids-learning-platform/tree/62813dcfd193daf161095e11b2da06cc4688f94b)**
 
-The owner's verdict on the current build: the pictures are much better, the animations are not. They are plain, the effects are weak, some are illogical (a robot shoots a beam from its body) and sometimes an obstacle simply disappears without the guide doing anything. This document says why that happens in the code, sets rules that prevent it, lists techniques with numbers, redesigns all 24 crossings, proposes ways to make progress through a level feel like a story, and answers the open points in [the handoff](../HANDOFF.md). Implementation is left to the next contributor.
+> **Implementation update.** This document preserves the original review and design, including the state of the earlier build. The [handoff](../HANDOFF.md) records the current implementation and remaining art work. The [architecture guide](ARCHITECTURE.md#building-a-crossing) maps the 29 playable crossings to their files. The owner chose automatic crossings, the drone, the parade, count-linked bridges and optional music off by default. The project keeps the existing paintings and animates separate parts. The suggestions for additional paintings and alternative scenes remain available for future iterations.
+
+## Review of the earlier build
+
+The owner's verdict on the current build: the pictures are much better, the animations are not. They are plain, the effects are weak, some are illogical (a robot shoots a beam from its body) and sometimes an obstacle simply disappears without the guide doing anything. This document says why that happens in the code, sets rules that prevent it, lists techniques with numbers, redesigns all 24 crossings, proposes ways to make progress through a level feel like a story, and answers the open points in [the handoff](../HANDOFF.md).
 
 How it was reviewed: every guide and crossing was rendered at nine points in time with `routeScene(...).still(t)` and laid out as a strip, a real lesson was played at 1194 × 834, and `route.js`, `cast.js`, `engineering.js`, `fables.js`, `stage.js` and `paint.js` were read. Nothing was tested on an iPad or with the child. Treat the ideas as proposals to try with her, and expect to drop some.
 
@@ -23,7 +27,7 @@ The fix is a contract every crossing must meet (section 3), a fixed sequence of 
 | Fault | Where it comes from |
 | --- | --- |
 | The guide is idle while the obstacle is solved. | `stance` in [cast.js](../js/adventure/cast.js) chooses a pose from distance travelled only. Before `launch` the distance is 0, so the pose is rest. For `pulse`, `magnet` and `cut` that is the first 49% of the clip, about 1.6 s. |
-| Emitters are not attached to anything. | [engineering.js](../js/adventure/engineering.js): `charge` at `(55,-47)`, bolts from `(56,-47)`, the beam from `M55 -47`, the magnet at `(57,-46)`. [route.js](../js/adventure/route.js): the conjuring glint starts at `left+42, a-49`. None follows a hand, horn or tool. |
+| Emitters are not attached to anything. | [engineering.js](https://github.com/Compton637/kids-learning-platform/blob/62813dcfd193daf161095e11b2da06cc4688f94b/js/adventure/engineering.js): `charge` at `(55,-47)`, bolts from `(56,-47)`, the beam from `M55 -47`, the magnet at `(57,-46)`. [route.js](../js/adventure/route.js): the conjuring glint starts at `left+42, a-49`. None follows a hand, horn or tool. |
 | Obstacles vanish. | `route.js`, `gate` and `trap`: `at(mid,level,1,0,1-ease(p(t),.1,.42))` scales the hazard's height to zero. The guide's `launch` is .09, so it has barely started to move. The crystal in `pulse` and the hatch in `cut` end in an opacity fade. |
 | Vehicles pop in and out. | `route.js`: `at(0,0,Math.min(1,arch(t)*4))` scales the carpet, sled and raft from nothing after the guide is already airborne. |
 | One easing for everything. | [stage.js](../js/rewards/stage.js) has `ease` (smoothstep) and `jump` (a parabola). Nothing overshoots, anticipates, bounces or settles, apart from a 5-unit `settle` on a few actions. |
