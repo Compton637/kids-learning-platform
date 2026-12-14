@@ -91,8 +91,19 @@ Wrong answers keep the character in place. The first obstacle marks the level. L
 Every crossing starts automatically. The answer flies to the guide, the guide
 solves the obstacle and the star flies into the next diamond. Watch the robot's
 helper drone split a crystal, the fox put a row of turtles to work or the penguin
-freeze a wave. Every second answer adds a follower. At the end, the followers
-cheer and the constellation lights up. The map remembers who finished each level.
+freeze a wave. Every second answer adds a follower. Tools glow while they hold
+the answer, contact throws sparks and each guide leaves a trail of its own. An
+answer that is right first time ends with a small flourish that changes from
+one landing to the next.
+
+**The end of a level is a show.** The lights earned by the answers dive into a
+treasure chest. It shakes and bursts open, the earned stars rise from it and
+fireworks fill the sky. Each world adds something of its own: a rainbow and
+shooting stars for the unicorn, lanterns and a dragon for the princess, a rocket
+launch and a flying saucer for the robot, fireflies and falling hearts for the
+fox, northern lights and a leaping whale for the penguin. Three stars show
+both. Tap the sky to launch more fireworks. **Jatka / Continue** moves on to the
+result at any time. The map remembers who finished each level.
 
 On the robot's magnetic bridge, the princess's drawbridge and the unicorn's
 crystal steps, a result from 2 to 10 determines the number of pieces. Try
@@ -130,6 +141,8 @@ a scene. You can replay it without using a turn or changing the child's
 progress. Drag the time slider, replay at 1×, 0.5× or 0.25×, or choose
 **Kuvasarja / Frames** to compare nine moments. With Reduce Motion on you
 get three stills. **Loppuhuipennus / Finale** adds the closing celebration.
+**Tason loppujuhla / Level ending** plays the full-screen show for one, two or
+three stars without playing a lesson.
 Try the **Vastaus / Answer** menu on the three counting bridges. The meter
 below the scene reports the average and longest frame intervals and the
 number of intervals over 25 ms.
@@ -261,9 +274,10 @@ node tests/rocket.test.mjs
 node tests/campaign.test.mjs
 node tests/expedition.test.mjs
 node tests/playback.test.mjs
+node tests/spectacle.test.mjs
 ```
 
-The playback suite tests simulated frames, cancellation, progress tokens and parent statistics. The expedition suite checks 29 crossings, transitions, bridge counts, the artwork, egg counts, sticker identities, route variety, 360 ring courses, steering and gem credit. The other suites check the arithmetic, number ranges, answer choices, reward rotation,
+The spectacle suite draws the light of all 29 crossings and 180 level endings on a recording canvas and checks that each replays exactly, shows only the earned stars and limits tapped fireworks. The playback suite tests simulated frames, cancellation, progress tokens and parent statistics. The expedition suite checks 29 crossings, transitions, bridge counts, the artwork, egg counts, sticker identities, route variety, 360 ring courses, steering and gem credit. The other suites check the arithmetic, number ranges, answer choices, reward rotation,
 path unlocks, fixed route lengths, backups, scene rendering, bonus progress, legacy saves and release locks. The games suite builds 24 layouts of every flight leg and checks that the safe line is always clear by pointer and by keyboard on all three difficulties, that holding one height never finishes a leg, and how gems, power-ups, rescues, landing and the gem total behave. The rocket suite builds 24 layouts of every stage on each difficulty and flies them with a simulated pilot: a careful pilot always arrives, a rocket that stands still never does, and it checks every hazard, the laser, power-ups, retries and the save. No dependencies.
 
 ## Project layout
@@ -286,6 +300,8 @@ js/core/                   shared engine and arithmetic campaign saves
 js/screens/                screens and shared question controls
 js/games/                  catalogue, flight and rocket simulations, artwork, controls and memory game
 js/adventure/              cast, terrain, timeline, answer and star travel, parade
+  fx.js, crossfx.js        Canvas effects engine and the light layer of a crossing
+  celebration.js           the full-screen level ending
   crossings/               registry and per-guide obstacle scenes
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects

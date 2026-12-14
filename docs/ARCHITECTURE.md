@@ -294,6 +294,35 @@ example of using a count without revealing it while the child thinks.
   repeating phrase for that guide only during lessons with sound and music
   enabled. Hiding the tab quiets the music. Screen cleanup disconnects it.
 
+### Canvas light and the level ending
+
+- [fx.js](../js/adventure/fx.js) is a stateless effects engine. `spray`,
+  `ring`, `glow`, `rays`, `firework` and `custom` each return
+  `{start, end, draw(ctx, time)}` with times in seconds. A particle's position
+  comes from its index, a seed and the time, so drawing a moment twice gives
+  the same picture. `effects()` holds an ordered list. Glows reuse a small
+  cached disc per colour and are blended with `lighter`. Pass `light:false`
+  and an `edge` colour for shapes that must read on a bright background.
+- [crossfx.js](../js/adventure/crossfx.js) builds the light of a crossing from
+  its context: the charge at `c.anchor(c.powerKey)`, contact at `c.origin`,
+  a trail along `c.point`, the pickup and landing, a flourish for a first try
+  and a fountain for a streak. `c.marks` lists the bursts the crossing placed
+  with `c.effect`, and `echo` adds light for each kind. `routeScene` returns
+  the list as `clip.fx` and the camera as `clip.view(t)`, in the 960-unit
+  scene space. `fxCanvas(host)` owns one `<canvas class="fx-layer">` and is
+  driven from the caller's frame callback. It is kept out of `clip.play`, so
+  playback, cancellation and stills are unchanged.
+- [celebration.js](../js/adventure/celebration.js) has two parts.
+  `finaleScene(id, {stars, seed, steps, parade, first}, width, height)` is a
+  pure scene: `duration`, sorted `cues` for `show` in
+  [audio.js](../js/core/audio.js), the `programme` of spectacles and
+  `draw(ctx, time)`. `launch(x, y, time)` adds a tapped shell with a fixed
+  birth time. `celebrate(id, options, done)` opens the modal dialog, runs a
+  clock that pauses in a hidden tab, rebuilds the layout on resize and calls
+  `done` exactly once. It returns a function that closes the show without
+  calling `done`, for screen cleanup. The dialog takes its background from
+  the same `data-place` rules as the lesson strip.
+
 ### Star flight and the parent report
 
 The optional midpoint flight in [comet.js](../js/adventure/comet.js) is
@@ -540,6 +569,7 @@ for t in tests/*.test.mjs; do node "$t" || exit 1; done
 
 | Suite in `tests/` | What it checks |
 | --- | --- |
+| [spectacle](../tests/spectacle.test.mjs) | The effects engine, the light of all 29 crossings and the level ending for every guide, star count and six seeds in landscape and portrait: finite numbers and opacity in range on a recording canvas, exact replay, an end to every effect, a flourish for first tries, sorted cues with a sound each, one rising light per answer, only the earned stars, both spectacles reachable and a limit on tapped shells. |
 | [playback](../tests/playback.test.mjs) | Simulated frame callbacks, answer and star destinations across a resize, cancellation, scrubbing, first-try counters and save migration. |
 | [expedition](../tests/expedition.test.mjs) | Sheet dimensions, crops, registry coverage, source alignment in the emitted SVG, solid prop visibility, contact holds and sounds, countable pieces and cues for 2–10, no early answer reveal, repeat and finale durations, deterministic seeking and continuity across ledges. Also checks Star flight courses, steering and gem credit. |
 | [adventures](../tests/adventures.test.mjs) and [arithmetic](../tests/arithmetic.test.mjs) | Curriculum and review filters, missing-number settings, nest warm-ups, hints, route length, scoring and generated questions. |

@@ -221,3 +221,32 @@ export function journeyMusic(id) {
     document.removeEventListener('visibilitychange',quiet);
   };
 }
+
+// The level ending. Each call is one short sound of the show, scheduled by
+// the celebration's own cue list. Names match adventure/celebration.js.
+export const show={
+  rise:i=>{ tone(523.25*2**(melody[i%melody.length]/12),0,.34,'sine',.075); tone(1046.5*2**(melody[i%melody.length]/12),.02,.2,'sine',.03); },
+  open() {
+    effects.break();
+    sweep(180,1500,0,.5,'sine',.06);
+    [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone(f,.06*i,1,'triangle',.085));
+  },
+  fanfare() {
+    [[523.25,0],[523.25,.14],[523.25,.28],[659.25,.42],[783.99,.62],[1046.5,.84]]
+      .forEach(([f,d])=>tone(f,d,d>.8?.9:.2,'triangle',.09));
+    [329.63,392,523.25].forEach(f=>tone(f,.84,.9,'sine',.05));
+  },
+  star:i=>{ tone(784*1.19**i,0,.5,'sine',.11); [1568,2093,2637].forEach((f,k)=>tone(f*1.06**i,.05*k,.3,'sine',.04)); },
+  launch() { rush(420,2300,.5,.05); sweep(260,880,0,.48,'sine',.028); },
+  burst:i=>{
+    sweep(170-(i%5)*14,42,0,.36,'triangle',.12);
+    rush(2600,280,.55,.1);
+    [.16,.22,.27,.33,.4].forEach((d,k)=>sweep(1900-k*130,500,d,.045,'triangle',.028));
+  },
+  shimmer() { [784,988,1175,1568,1976,2349].forEach((f,i)=>tone(f,.07*i,.6,'sine',.045)); },
+  whoosh() { effects.whoosh(); effects.flutter(); },
+  thrusters() { effects.thrusters(); },
+  hum() { effects.hum(); },
+  splash() { effects.splash(); },
+  chime() { effects.chime(); },
+};
