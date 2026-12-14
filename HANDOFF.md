@@ -39,6 +39,8 @@ The painted map connects the levels. A guide choice applies to one round so a fa
 
 ## Where to improve the animation
 
+**Start with [the animation plan](docs/ANIMATION_PLAN.md).** It reviews all 24 crossings against the owner's feedback that the animations are plain and sometimes illogical, sets rules for cause and effect, lists techniques with timings, redesigns each crossing and proposes an order of work. Nothing in it is built yet. The notes below describe the code as it stands.
+
 **A useful first comparison is the magnetic bridge and the dragon.** The bridge moves in four sections, the field reaches the leading edge and the click coincides with the latch. The dragon currently moves as a single painted image with a change of position, angle and size. An independently moving wing, a dip as the rider lands and a push into the next climb could give the dragon weight. Check that the rider stays seated and lands on the same ledge where the next question begins. These are suggestions for a future pass.
 
 | Work area | Implementation and constraints |

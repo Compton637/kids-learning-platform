@@ -6,7 +6,7 @@
 
 Start new work on a fresh branch from the latest `origin/main`. Run the tests and open a new pull request targeting `main` for review. Leave merging to the project owner unless explicitly asked to merge. [Pull request #1](https://github.com/Compton637/kids-learning-platform/pull/1) records the original adventure and mini-game changes. [The handoff](HANDOFF.md) covers [pull request #3](https://github.com/Compton637/kids-learning-platform/pull/3), the earlier game changes, artwork and open checks. Continue an open change on its existing branch.
 
-The [README](README.md) explains the player experience. [Architecture](docs/ARCHITECTURE.md) covers the subject contract, curriculum and save format.
+The [README](README.md) explains the player experience. [Architecture](docs/ARCHITECTURE.md) covers the subject contract, curriculum and save format. [The animation plan](docs/ANIMATION_PLAN.md) is the next piece of work: it explains what is wrong with the crossings today and how to rebuild them. It is a plan, so nothing in it is implemented.
 
 This is a Finnish-first game for a six-year-old who knows simple addition and subtraction. English can be selected in the parent area. She plays by touch on an iPad and a parent tests with a mouse and keyboard. Keep reading demands low and maths untimed. The runtime uses plain ES modules, locally stored illustrations and SVG and Canvas animation and local sound. No build step, accounts, API keys, model calls or analytics are needed.
 
