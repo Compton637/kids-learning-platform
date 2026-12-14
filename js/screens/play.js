@@ -11,6 +11,8 @@ import { stillMode } from '../rewards/player.js';
 import { collection, draw, finale, surprises, tricks } from '../rewards/catalog.js';
 import { depart, cast } from '../adventure/cast.js';
 import { delivery } from '../adventure/delivery.js';
+import { fxCanvas } from '../adventure/crossfx.js';
+import { celebrate } from '../adventure/celebration.js';
 import { crossingSound, journeyMusic } from '../core/audio.js';
 import { plan, routeScene } from '../adventure/route.js';
 import { getModule, modules, course } from '../modules/index.js';
@@ -31,7 +33,7 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
   const next=depart();
   const hero=cast.find(c=>c.id===guide)||next;
   const segments = plan(hero,questions.length,review ? 0 : mod.levels.indexOf(level),settings.journey);
-  let step = 0, stopTravel, timer, stopFlight, flightGems=0;
+  let step = 0, stopTravel, timer, stopFlight, stopShow, flightGems=0;
   const history={seed:settings.journey,steps:[]};
   const wantsFlight=settings.flightFrequency==='always' ||
     (settings.flightFrequency==='alternate' && getCampaign().clears%2===0);
@@ -49,6 +51,7 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
   const track = h('div',{class:'checkpoints',role:'progressbar','aria-label':t('steps'),
     'aria-valuemin':'0','aria-valuemax':String(questions.length)},...dots);
   const courseView = h('div',{class:'course-view'},landscape);
+  const light = animated ? fxCanvas(courseView) : null;
   root.append(h('main', { class: 'play',style:{'--route':hero.color} },
     h('header', { class: 'play-top' },
       h('button', { class: 'icon-btn quiet', 'aria-label': t('close'), title: t('close'), onclick: quit }, '✕'),
@@ -91,6 +94,15 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
         });
         return;
       }
+      // The level ends with a show before the result. The round is already saved.
+      if(result && animated) {
+        timer = setTimeout(()=>{
+          stopShow=celebrate(hero.id,{stars:result.stars,first:result.firstCompletion,
+            seed:settings.journey*7+Math.max(0,review?0:mod.levels.indexOf(level)),
+            steps:questions.length,parade:result.parade},()=>{ stopShow=null; go('result',result); });
+        },300);
+        return;
+      }
       timer = setTimeout(()=>result ? go('result',result) : panel.nextQuestion(),result ? 450 : 250);
     };
     if (animated) {
@@ -100,6 +112,7 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
       stopTravel=clip.play(landscape,clip.ms,land,t=>{
         sound(t);
         trip?.tick(t);
+        light?.draw(clip,t);
         if(clip.timeline.progress('land',t)>=.93) stamp();
       });
     } else {
@@ -158,7 +171,7 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     prompt.parentNode.append(example);
   }
   function onKey(e) {
-    if(stopFlight) return;
+    if(stopFlight||stopShow) return;
     if (e.key === 'Escape') quit();
     else if(example) {
       // Enter must still activate Close when a keyboard user has focused it.
@@ -178,6 +191,8 @@ export function playScreen(root, { moduleId, levelId, category, review, guide })
     document.removeEventListener('keydown', onKey);
     panel.dispose();
     stopFlight?.();
+    stopShow?.();
+    light?.dispose();
     stopTravel?.();
     trip?.dispose();
     stopMusic?.();

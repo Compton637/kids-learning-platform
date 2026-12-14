@@ -5,6 +5,7 @@ import { bindClock, freeze, context, schedule, score } from './timeline.js';
 import { parade, beacon, sky } from './procession.js';
 import { crossings } from './crossings/index.js';
 import { actor } from './cast.js';
+import { crossFx } from './crossfx.js';
 
 // One crossing per answer. The optional flight does not consume a step.
 // Keep a level's first obstacle recognisable. On repeat visits, deal the
@@ -97,6 +98,8 @@ export function routeScene(hero,segments,index,growth={},round={}) {
     const p=point(t),floorY=c.dy*p.x/gap;
     return at(p.x,floorY+4,Math.max(.15,1-Math.abs(p.y-floorY)/115));
   },oval(0,0,40,6,'#06193266'));
+  // Only the crossing's own bursts are echoed in light. The landing has its own.
+  const marks=[...c.marks];
   const dust=c.effect(id==='penguin'?'leaves':'dust',gap,c.dy,timeline.land[0],
     (timeline.land[1]-timeline.land[0])*.95,{color:id==='penguin'?'#d7faff':undefined,count:6});
   const friends=parade(c);
@@ -117,7 +120,9 @@ export function routeScene(hero,segments,index,growth={},round={}) {
     const pin=c.anchor(c.powerKey,clock(t));
     return {power:screen(pin.x,pin.y,t),star:screen(gap,c.dy-62,t)};
   };
-  return {...clip,ms:total,timeline,contact,project,cues:score(c.entry,c),
+  // The Canvas light layer shares this camera. See crossfx.js.
+  const view=t=>({...cameraAt(t),left,floor:a});
+  return {...clip,ms:total,timeline,contact,project,cues:score(c.entry,c),fx:crossFx(c,{gap,marks}),view,
     sample(t) {
       const f=clock(t),p=point(f);
       return {...p,...screen(p.x,p.y,t),origin:c.origin(f),emitter:c.entry.emitter,

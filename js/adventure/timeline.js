@@ -69,7 +69,14 @@ export function context(s,id,kind,dy,info={}) {
   const c={id,kind,dy,s,seed,timeline,b:timeline.progress,entry,step:info.step||0,
     growth:info.growth||{},streak:info.streak||0,firstTry:!!info.firstTry,
     quantity:info.quantity??null,groupSize:info.groupSize??null,
-    uid:key=>s.prefix+key,effect:particles(s,seed)};
+    uid:key=>s.prefix+key,marks:[]};
+  // Each burst a crossing places is also noted, so the Canvas light layer
+  // can add glow and sparks at the same place and moment. See crossfx.js.
+  const burst=particles(s,seed);
+  c.effect=(kind,x,y,start,duration,opts={})=>{
+    c.marks.push({kind,x,y,start,duration,...opts});
+    return burst(kind,x,y,start,duration,opts);
+  };
   let cachedTime,cached;
   c.point=t=>{
     if(t!==cachedTime) {

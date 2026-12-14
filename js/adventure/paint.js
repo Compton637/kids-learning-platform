@@ -94,6 +94,9 @@ export function stamp(ctx,key,x,y,width) {
   ctx.drawImage(image,c.x,c.y,c.w,c.h,x-width/2,y-height/2,width,height);
 }
 
+// The decoded sheet behind a crop, for Canvas scenes that draw part of one.
+export const sheetOf=key=>sources.get(cells.get(key).sheet);
+
 export function token(icon) {
   const i=pins.indexOf(icon.replaceAll('\uFE0F',''));
   const key=i<0 ? icon : 'pin'+i;

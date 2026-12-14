@@ -7,6 +7,8 @@ import { chase } from '../adventure/comet.js';
 import { cast, portrait, figure } from '../adventure/cast.js';
 import { anchor } from '../adventure/paint.js';
 import { plan, routeScene } from '../adventure/route.js';
+import { fxCanvas } from '../adventure/crossfx.js';
+import { celebrate } from '../adventure/celebration.js';
 import { stillMode } from '../rewards/player.js';
 import { stage, line, dot } from '../rewards/stage.js';
 
@@ -74,7 +76,8 @@ export function adventurePreview(root) {
   const choices=h('div',{class:'crossing-options'});
   const meter=h('output',{class:'frame-meter'});
   const time=h('output',{class:'clip-time'});
-  let stop,hero,flight,clip,render,index,mode=quiet?'frames':'play',speed=1,final=false;
+  let stop,hero,flight,clip,render,index,mode=quiet?'frames':'play',speed=1,final=false,party,partySeed=0;
+  const light=quiet?null:fxCanvas(screen);
   const button=(label,fn)=>h('button',{class:'studio-button',onclick:fn},label);
   const pressed=(el,on)=>el.setAttribute('aria-pressed',String(on));
   const selectAt=(parent,i)=>[...parent.children].forEach((el,j)=>pressed(el,j===i));
@@ -84,6 +87,7 @@ export function adventurePreview(root) {
       render??=clip.mount(view);
       const f=Number(scrub.value)/1000;
       render(f);
+      light?.draw(clip,Math.min(f,.9999));
       update(f);
     }});
   function update(f) {
@@ -93,6 +97,7 @@ export function adventurePreview(root) {
   function pause() {
     stop?.();
     stop=null;
+    light?.clear();
     view.dataset.motion='off';
   }
   function play() {
@@ -111,6 +116,7 @@ export function adventurePreview(root) {
       last=now;
       update(f);
       sound(f);
+      light?.draw(clip,f);
     });
   }
   const speeds=h('div',{class:'studio-row'},[1,.5,.25].map((rate,i)=>button(rate+'×',()=>{
@@ -127,6 +133,15 @@ export function adventurePreview(root) {
   const transport=h('div',{class:'studio-row transport'},
     button('↻ '+tr('Toista','Replay'),play),scrub,time,speeds);
   const finale=button(tr('Loppuhuipennus','Finale'),()=>{ final=!final; show(index); });
+  // The full level ending for this guide, without a round or a save.
+  const stars=h('select',{'aria-label':tr('Tähdet','Stars')},[1,2,3].map(n=>h('option',{value:String(n)},'★'.repeat(n))));
+  stars.value='3';
+  const encore=button('🎆 '+tr('Tason loppujuhla','Level ending'),()=>{
+    if(party||flight) return;
+    pause();
+    party=celebrate(hero.id,{stars:Number(stars.value),seed:++partySeed,steps:8,parade:4,first:partySeed%2===1},
+      ()=>{ party=null; });
+  });
   const tabs=[...(quiet?[]:[['play',tr('Toisto','Playback')]]),
     ['frames',tr('Kuvasarja','Frames')],['pins',tr('Kiintopisteet','Anchors')]];
   const modes=h('div',{class:'studio-row'},tabs.map(([key,label])=>button(label,()=>{
@@ -160,7 +175,7 @@ export function adventurePreview(root) {
     if(mode==='pins') screen.replaceChildren(inspect(hero.id));
     else if(mode==='frames') screen.replaceChildren(storyboard(clip,hero.id,quiet));
     else {
-      screen.replaceChildren(view);
+      screen.replaceChildren(view,...(light?[light.canvas]:[]));
       if(animate) play();
       else {
         render=clip.mount(view);
@@ -188,9 +203,9 @@ export function adventurePreview(root) {
   root.append(h('header',{class:'topbar'},h('button',{class:'icon-btn','aria-label':t('close'),onclick:close},'✕'),
     h('h1',{class:'topbar-title'},tr('Seikkailujen esikatselu','Adventure preview')),!quiet&&tryFlight),
     h('main',{class:'adventure-preview'},h('div',{class:'studio-row'},
-      h('div',{class:'cast-options'},people),modes,finale,sample),screen,transport,choices,meter));
+      h('div',{class:'cast-options'},people),modes,finale,sample,!quiet&&encore,!quiet&&stars),screen,transport,choices,meter));
   select(cast.find(c=>c.id==='robot'));
-  const key=e=>{ if(!flight&&e.key==='Escape') close(); };
+  const key=e=>{ if(!flight&&!party&&e.key==='Escape') close(); };
   document.addEventListener('keydown',key);
-  return ()=>{ flight?.(); pause(); document.removeEventListener('keydown',key); };
+  return ()=>{ flight?.(); party?.(); pause(); light?.dispose(); document.removeEventListener('keydown',key); };
 }
