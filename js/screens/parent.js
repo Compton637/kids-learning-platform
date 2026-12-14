@@ -56,7 +56,8 @@ function gate(main) {
 }
 
 function panel(main) {
-  main.append(report(), settingsCard(), dataCard());
+  main.append(h('button',{class:'btn white',onclick:()=>go('adventurePreview')},
+    tl({fi:'Seikkailujen esikatselu',en:'Adventure preview'})),report(), settingsCard(), dataCard());
 }
 
 // ---------- progress report ----------
@@ -138,6 +139,10 @@ function settingsCard() {
         onclick: () => speak(getLang() === 'fi' ? 'Paljonko on 6 plus 2?' : 'What is 6 plus 2?', speechLang()),
       }, '🔊 ', t('speechTest')),
       toggle(s.speech, (on) => storage.setSetting('speech', on))), t('speechNote')),
+    row(tl({fi:'Puuttuvat luvut', en:'Missing numbers'}),
+      toggle(s.missingNumbers, on => { storage.setSetting('missingNumbers', on); const reportCard=document.querySelector('.parent .card'); reportCard?.replaceWith(report()); }),
+      tl({fi:'Kun valinta on pois päältä, kysymysmerkki on aina lopussa. Ota käyttöön laskut kuten 4 + ? = 10.',
+        en:'Leave off for a question mark at the end. Enable for problems such as 4 + ? = 10.'})),
     row(t('answerMode'), select(s.answerMode,
       [['auto', t('modeAuto')], ['choice', t('modeChoice')], ['pad', t('modePad')]],
       (v) => storage.setSetting('answerMode', v))),

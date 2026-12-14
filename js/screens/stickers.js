@@ -1,3 +1,4 @@
+import { token } from '../adventure/paint.js';
 // The sticker book: one sticker per finished level, a golden frame for three
 // stars. Stickers not yet earned show as shadows, so there is something to
 // look forward to. All characters share the book.
@@ -17,7 +18,7 @@ export function stickersScreen(root, { from, moduleId, category }) {
   const page = (mod) => {
     const earned = mod.levels.filter((level) => levelStars(mod, level) > 0).length;
     return h('section', { class: 'sticker-page' },
-      h('h2', { class: 'sticker-head' }, mod.icon, ' ', tl(mod.title),
+      h('h2', { class: 'sticker-head' }, tl(mod.title),
         h('span', { class: 'chip' }, `${earned} / ${mod.levels.length}`)),
       h('div', { class: 'sticker-grid' }, mod.levels.map((level, index) => {
         const stars = levelStars(mod, level);
@@ -29,7 +30,7 @@ export function stickersScreen(root, { from, moduleId, category }) {
             sfx.star(index % 4);
             burstFrom(tile, theme.sparkles, 8);
           },
-        }, h('span', { class: 'sticker-emoji' }, stickerFor(index)));
+        }, h('span', { class: 'sticker-emoji', innerHTML:token(stickerFor(index)) }));
         return tile;
       })));
   };
@@ -37,7 +38,7 @@ export function stickersScreen(root, { from, moduleId, category }) {
   root.append(
     h('header', { class: 'topbar' },
       h('button', { class: 'icon-btn', 'aria-label': t('back'), title: t('back'), onclick: () => { sfx.tap(); back(); } }, '←'),
-      h('h1', { class: 'topbar-title' }, '📒 ', t('stickers'))),
+      h('h1', { class: 'topbar-title' }, t('stickers'))),
     h('main', { class: 'stickers' }, modules.map(page)));
 
   const onKey = (e) => { if (e.key === 'Escape') back(); };

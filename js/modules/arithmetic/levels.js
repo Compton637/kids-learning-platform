@@ -2,10 +2,11 @@
 //
 // A "fact" is `{ a, b, op, c, blank }` meaning `a op b = c`, where `blank` says
 // which number the child has to find: 'r' (the result c), 'a' or 'b'.
+// 'g' asks for the expression matching a picture of equal groups.
 //
 // Each level has a generator `gen()` that returns one random fact. To add a
-// level, add a generator to G and an entry to LEVELS; the order of LEVELS is
-// the order on the map. See docs/ARCHITECTURE.md for the reasoning behind the
+// level, append an entry to LEVELS to preserve sticker slots. The categories
+// below set the map order. See docs/ARCHITECTURE.md for the reasoning behind the
 // progression.
 
 import { randInt as R, pick } from '../../core/random.js';
@@ -170,6 +171,11 @@ LEVELS.push(
   groupedLevel('/',3,5,'6 ÷ 2','Jaa kahdelle tai kolmelle','Share between two or three'),
   groupedLevel('/',4,6,'12 ÷ 4','Jaa enintään neljälle','Share with up to four'),
   groupedLevel('/',5,8,'30 ÷ 5','Jaa enintään viidelle','Share with up to five'),
+  // Appending preserves every existing sticker slot. Path order puts it first.
+  {id:'nests',world:'groups',example:'🪺 × 🥚 = ?',title:{fi:'Pesät ja munat',en:'Nests and eggs'},
+    input:'choice',choices:3,visual:'match',
+    gen:()=>{const a=R(2,4), b=R(1,4); return {a,b,c:a*b,op:'*',blank:'g'};}},
+
 );
 
 // Keep the original order and IDs for saved stars, stickers and reports.
@@ -179,7 +185,7 @@ export const categories = [
   { id:'sub', sign:'−', ops:['-'], title:{fi:'Miinus',en:'Subtraction'},
     levels:['sub10','sub20','subcross','sub100'] },
   { id:'mul', sign:'×', ops:['*'], title:{fi:'Kertolasku',en:'Multiplication'},
-    levels:['groups3','groups4','groups5'] },
+    levels:['nests','groups3','groups4','groups5'] },
   { id:'div', sign:'÷', ops:['/'], title:{fi:'Jakolasku',en:'Division'},
     levels:['share3','share4','share5'] },
   { id:'mixed', sign:'±', ops:['+','-'], title:{fi:'Plus ja miinus',en:'Mixed addition and subtraction'},

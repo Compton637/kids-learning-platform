@@ -1,6 +1,8 @@
+import { installPaint } from './adventure/paint.js';
 // Entry point: load saved progress, apply language and theme, register the
 // screens, show the home screen.
 
+import { adventurePreview } from './screens/adventurePreview.js';
 import { defineScreen, start } from './core/app.js';
 import * as storage from './core/storage.js';
 import { setLang } from './core/i18n.js';
@@ -31,6 +33,7 @@ defineScreen('result', resultScreen, toMap);
 defineScreen('stickers', stickersScreen, (p) => (p.from === 'map' ? toMap(p) : toHome()));
 defineScreen('tricks', tricksScreen, p => p.preview ? ['parent', {}] : toHome());
 defineScreen('parent', parentScreen, toHome);
+defineScreen('adventurePreview', adventurePreview, () => ['parent',{}]);
 
 // iOS Safari only applies :active (the pressed look of buttons) when a touch
 // listener exists somewhere on the page.
@@ -41,4 +44,5 @@ document.addEventListener('gesturestart', (e) => {
   if (document.body.dataset.screen !== 'parent') e.preventDefault();
 });
 
+installPaint();
 start('home');

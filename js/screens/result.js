@@ -1,3 +1,4 @@
+import { token } from '../adventure/paint.js';
 // End of a round: stars pop in one by one, a new sticker appears the first
 // time a level is finished, and big buttons lead on.
 
@@ -25,10 +26,10 @@ export function resultScreen(root, p) {
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
-  const stars = [0, 1, 2].map(() => h('span', { class: 'big-star' }, '★'));
+  const stars = [0, 1, 2].map(() => h('span', { class: 'big-star',innerHTML:token('goldStar') }));
   const sticker = p.firstCompletion && index >= 0
     ? h('div', { class: 'sticker-reveal' },
-      h('span', { class: 'sticker-new' }, stickerFor(subject.levels.indexOf(mod.levels[index]))),
+      h('span', { class: 'sticker-new',innerHTML:token(stickerFor(subject.levels.indexOf(mod.levels[index]))) }),
       h('span', { class: 'sticker-label' }, t('newSticker')))
     : null;
 
@@ -38,7 +39,7 @@ export function resultScreen(root, p) {
   const ticket=p.bonus && invitation(p.bonus);
   const primary = ticket ? ()=>ticket.click() : next ? playNext : toMap;
 
-  root.append(h('main', { class: 'result' },
+  root.append(h('main', { class: 'result',dataset:{place:p.hero} },
     h('div', { class: 'result-card'+(ticket?' has-bonus':'') },
       h('div', { class: 'result-mascot' }, companion(growth,p.hero)),
       h('h1', { class: 'result-title' }, finishedAll ? t('pathDone') : t('levelDone')),
@@ -48,8 +49,8 @@ export function resultScreen(root, p) {
       ticket || (!p.review && mod.id==='arithmetic' && bonusMeter()),
       h('div', { class: 'result-actions' },
         next && h('button', { class: ticket?'btn white':'btn big', onclick: () => { sfx.tap(); playNext(); } }, t('next'), ' ▶'),
-        h('button', { class: `btn ${next || ticket ? 'white' : 'big'}`, onclick: () => { sfx.tap(); toMap(); } }, '🗺️ ', t('map')),
-        h('button', { class: 'btn white', onclick: () => { sfx.tap(); playAgain(); } }, '🔁 ', t('again'))))));
+        h('button', { class: `btn ${next || ticket ? 'white' : 'big'}`, onclick: () => { sfx.tap(); toMap(); } }, h('span',{innerHTML:token('🗺')}), t('map')),
+        h('button', { class: 'btn white', onclick: () => { sfx.tap(); playAgain(); } }, '↻ ', t('again'))))));
 
   function reveal() {
     sfx.win();

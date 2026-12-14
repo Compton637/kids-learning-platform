@@ -35,14 +35,22 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
   const hud=h('div',{class:'flight-hud'},gemChip,shieldChip,twinChip);
   // Messages and the one button sit on the picture, so the sky can be tall.
   const message=h('strong',{'aria-live':'polite'});
-  const help=h('small',{},label('Ohjaa vetämällä tai nuolilla ← →. Ammu napauttamalla tai välilyönnillä.',
-    'Drag or use ← → to steer. Tap or press Space to fire.'));
+  const help=h('small',{},label('Ohjaa vetämällä tai nuolilla ← →. Ammu painikkeella tai välilyönnillä.',
+    'Drag or use ← → to steer. Use the fire button or Space.'));
+  const fire=h('button',{class:'fire-control','aria-label':label('Ammu','Fire'),
+    onpointerdown:e=>{
+      if(e.button!==0) return;
+      e.preventDefault();
+      if(!paused) shoot(run);
+    },
+    onclick:e=>{if(e.detail===0 && !paused) shoot(run);}},
+    icon(rocketIcons('twin')),label('Ammu','Fire'));
   const note=h('div',{class:'rocket-note'},h('p',{},message,help));
   const action=h('button',{class:'btn launch',onclick:start});
   const deck=h('div',{class:'rocket-deck'},action);
   board.classList.add('flight-board','rocket-board');
   board.append(h('header',{class:'game-bar'},backBtn,h('h1',{},tl(game.title)),leg,
-    h('div',{class:'gauge'},way,icon(rocketIcons('station'),' wide')),lives,pauseBtn),view);
+    h('div',{class:'gauge'},way,icon(rocketIcons('station'),' wide')),lives,pauseBtn),view,fire);
 
   /** A message stays while the game waits. During flight it fades after a moment. */
   function show(text,button,tips=false) {
@@ -52,6 +60,7 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
     note.hidden=!text;
     action.hidden=!button;
     action.textContent=button ? '▶  '+button : '';
+    fire.disabled=paused || run.phase!=='flying';
     pauseBtn.disabled=paused || (!counting && run.phase!=='flying');
     view.classList.toggle('paused',paused);
     if(text && !button && run.phase==='flying') noteTimer=setTimeout(()=>{ note.hidden=true; },2300);
@@ -244,9 +253,9 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
     if(['flying','docking'].includes(run.phase)) frame=requestAnimationFrame(loop);
   }
 
-  // The first finger steers, and putting it down also fires: the rocket
-  // slides under the finger and shoots what was tapped. Any other finger only
-  // fires. A mouse steers by moving and fires with a click.
+  // A short tap aims and fires. A drag solely steers, leaving the other
+  // hand free to use the fire button or Space without changing lanes.
+  let tap=null;
   const across=e=>{
     const rect=view.getBoundingClientRect();
     return (e.clientX-rect.left)*WIDTH/rect.width;
@@ -256,17 +265,23 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
     if(e.target.closest?.('button') || (e.pointerType==='mouse' && e.button!==0) || !playing()) return;
     if(pointer===null) {
       pointer=e.pointerId;
+      tap=run.phase==='flying' ? {x:e.clientX,y:e.clientY,time:e.timeStamp} : null;
       // Capture lets a drag carry on past the edges of the picture.
       try { view.setPointerCapture(pointer); } catch { /* the finger is already gone */ }
       steer(run,across(e));
-      shoot(run,true);
+      if(e.pointerType==='mouse') { shoot(run,true); tap=null; }
     } else shoot(run);
   });
   view.addEventListener('pointermove',e=>{
+    if(tap && e.pointerId===pointer && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10) tap=null;
     if(playing() && (e.pointerId===pointer || (pointer===null && e.pointerType==='mouse'))) steer(run,across(e));
   });
   const lift=e=>{ if(e.pointerId===pointer) pointer=null; };
-  view.addEventListener('pointerup',lift);
+  view.addEventListener('pointerup',e=>{
+    if(e.pointerId===pointer && tap && playing() && e.timeStamp-tap.time<280 &&
+        Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=10) shoot(run,true);
+    lift(e);
+  });
   view.addEventListener('pointercancel',lift);
   view.addEventListener('lostpointercapture',lift);
   view.addEventListener('contextmenu',e=>e.preventDefault());

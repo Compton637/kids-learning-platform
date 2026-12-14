@@ -5,7 +5,7 @@
   <title>Tähtipolku</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A gentle learning game for young children. Explore five adventures while practicing addition, subtraction, multiplication and division.">
-  <meta name="theme-color" content="#f6d9ff">
+  <meta name="theme-color" content="#081b35">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Tähtipolku">
@@ -16,8 +16,20 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/rewards.css">
   <link rel="stylesheet" href="css/games.css">
+  <link rel="stylesheet" href="css/starlight.css">
+  <link rel="stylesheet" href="css/expedition.css">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs id="paint">
+      <image id="sheet-royal" href="art/royal.png" width="1774" height="887"/>
+      <image id="sheet-field" href="art/field.png" width="1536" height="1024"/>
+      <image id="sheet-wild" href="art/wild.png" width="1774" height="887"/>
+      <image id="sheet-terrain" href="art/terrain.png" width="1536" height="1024"/>
+      <image id="sheet-props" href="art/props.png" width="1536" height="1024"/>
+      <image id="sheet-enamel" href="art/enamel.png" width="1659" height="948"/>
+    </defs>
+  </svg>
   <!-- Theme scenery, drawn behind everything. -->
   <div id="decor" aria-hidden="true"></div>
   <!-- Every screen renders into this element (see js/core/app.js). -->
