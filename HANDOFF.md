@@ -1,240 +1,85 @@
-# Handoff, 13 December 2026
+# Tähtipolku · Handoff for Claude and other contributors
 
-This page covers [pull request #3](https://github.com/Compton637/kids-learning-platform/pull/3) and keeps the background on [pull request #2](https://github.com/Compton637/kids-learning-platform/pull/2) below. Use these pages for current details.
+**14 December 2026 · [PR #3](https://github.com/Compton637/kids-learning-platform/pull/3) · [Play the main build](https://compton637.github.io/kids-learning-platform/)**
 
-| Page | Use it for |
+Start from the latest `main` on a fresh branch. Read [AGENTS.md](AGENTS.md) for the repository rules and [CLAUDE.md](CLAUDE.md) for tuning controls and the Safari checklist. Use the [README](README.md) for player instructions and [architecture](docs/ARCHITECTURE.md) for the curriculum, question format and save schema. The [earlier handoff](https://github.com/Compton637/kids-learning-platform/blob/47d1e8a21363ddb2a445ff17b490ebf71cac6950/HANDOFF.md) preserves the detailed history of PRs #2 and #3.
+
+This is a Finnish-first learning game for a six-year-old. The next contributor can work across teaching, game design, controls, accessibility, performance and art. **The main opportunity in the animation is to show the guide solving the obstacle.** A child should be able to tell what blocked the path, what the guide did and why it is safe to cross. The arithmetic stays untimed, with little reading and a gentle retry.
+
+## Try these three things first
+
+1. **Vanhemmille → Seikkailujen esikatselu** opens the same renderer as a lesson. Compare the robot’s **Magneettisilta** and **Rakettikengät** with the princess’s **Lohikäärme** and **Taikaletti**. All 24 guide and crossing combinations are available. Switching scenes cancels playback. The preview leaves scores, gems, fact history and guide rotation alone.
+2. **Kertolasku → Pesät ja munat** on a fresh save shows an unscored example. Try a mistake, the crystal ball and a correct answer. Then inspect a later multiplication level before and after finishing the introduction.
+3. **Map → gold star** opens a practice flight with no payout. Compare it with the flight after the third answer of a five-question animated lesson. Catch one ring, select **Jatka** and finish the lesson. Only completion credits the ring.
+
+## What changed and why
+
+### Learning and feedback
+
+- **Find the result first.** A child who can solve `6 + 4 = ?` may still be learning what `4 + ? = 10` asks. **Vanhemmille → Puuttuvat luvut** defaults to off, including on older saves. [Arithmetic](js/modules/arithmetic/index.js) adapts the examples, titles, questions and review eligibility for `bonds10`, `missing10` and `missing20`. Totals of 8–10 in `bonds10` prevent guessing 10 every time. Old facts remain saved for when a parent switches the setting on.
+- **See equal groups before calculating a product.** Two nests of three model `2 × 3`. In [nests.js](js/modules/arithmetic/nests.js) each egg is placed separately from the question data. The first factor counts nests, the second counts eggs in one nest. Each distractor changes one count. Reversed pairs or equivalent products would make the choice ambiguous. The three expressions remain available in number-pad mode and work with arrows and Enter.
+- **Practise the right skill.** Seeing the nests is part of the task. Revealing counts or retrying makes an answer assisted. [Fact keys](js/modules/arithmetic/questions.js) distinguish recognising `4*3|g` from computing `4*3|r`, so reviews can revisit the actual difficulty. [The question panel](js/screens/question.js) serves both lessons and game stops. In a normal calculation, each unit in a ten-frame has an unnumbered counter.
+- **Keep all 28 levels testable.** Until `nests` has stars, `prepareRound` puts up to three picture matches before product questions, retaining missed pictures in reviews and keeping the round length fixed. Both stops of a multiplication mini-game therefore use pictures. Completing the introductory level itself ends this warm-up. Division is unchanged.
+
+### Journeys, practice and rewards
+
+The painted map connects the levels. A guide choice applies to one round so a favourite is easy to find and the rotation continues. [The cast](js/adventure/cast.js) shares the same maths progress. [The route planner](js/adventure/route.js) uses the level index for the first obstacle, then varies the order between visits without repeating adjacent actions. This gives a familiar opening and variety on replays.
+
+| Guide | What happens after a correct answer |
 | --- | --- |
-| [CLAUDE.md](CLAUDE.md) | The current decisions in one table, where to tune each one, and the manual verification steps. Despite its name it is the shared page for every contributor. Update it when behaviour changes. |
-| [README.md](README.md) | What the player sees and does, game by game. |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The subject contract, the curriculum, the save format and how each game is put together. |
+| Robot | Two pulses crack a crystal, a magnet extends a bridge, rocket boots clear a gap, or a beam separates a hatch. |
+| Princess | A dragon swoops down, flowers form a bridge, the braid catches a hook, a carpet lifts off, or crystal steps appear. |
+| Fox | A vine swing, steps, a trap, a raft and a gate form the jungle route. |
+| Unicorn | Rainbow, crystal steps, a cloud bounce, wings and a gate form the sky route. |
+| Penguin | A whale ride, ice slide, crystal steps, raft and gate form the ice route. |
 
-## Storybook adventures in PR #3
+[Star flight](js/adventure/comet.js) gives a short, skippable coordination challenge at the midpoint. Steer through seven rings with touch, mouse or arrows. **Jatka** or Escape keeps the rings already caught. Misses have no penalty. Reviews and lessons with motion disabled skip it. The separate full mini-games are still available directly and as a reward every third completed arithmetic level, including replays.
 
-The change is on `codex/storybook-adventures`. GitHub Pages follows `main`
-at [the live game](https://compton637.github.io/kids-learning-platform/).
-The owner decides when to merge. Check the PR for deployment status.
-The private test site has its own source and access settings. For each
-refresh, copy only the runtime files listed in [CLAUDE.md](CLAUDE.md)
-and retain its existing owner-only audience.
+[Rocket controls](js/games/rocketpilot.js) separate steering from firing because trying to do both with one drag caused accidental shots. One finger drags while another can use **Ammu**. A short tap on the field still aims and fires. A keyboard uses ←/→, Space once per shot and P to pause. Difficulty changes the action independently of the selected maths level.
 
-### Expedition edition
+## Where to improve the animation
 
-The [map](js/screens/map.js) lets the player choose one of five guides.
-Tap the gold star to practise **Tähtilento**, or start a level and fly
-after the middle crossing. The [flight](js/adventure/comet.js) adds a gem
-per ring on level completion. Use **Jatka** or Escape to skip the rest.
-The setting for journey motion also controls the automatic flight. Reviews
-and Reduce Motion skip it. The parent's preview and map practice never pay.
+**A useful first comparison is the magnetic bridge and the dragon.** The bridge moves in four sections, the field reaches the leading edge and the click coincides with the latch. The dragon currently moves as a single painted image with a change of position, angle and size. An independently moving wing, a dip as the rider lands and a push into the next climb could give the dragon weight. Check that the rider stays seated and lands on the same ledge where the next question begins. These are suggestions for a future pass.
 
-Include the full [art](art/) directory in each static copy. The title,
-kingdom and two panorama files accompany six transparent sheets of original
-generated illustrations. [Paint](js/adventure/paint.js) defines the crops.
-The 25 guide poses use foot anchors and distance-based strides. The
-[expedition stylesheet](css/expedition.css) also covers controls, the map,
-results, the hangar and collections. The older trick films keep their
-jointed character animation.
-
-### What to try
-
-- **Kertolasku → Pesät ja munat** presents two nests of three eggs, then
-  asks which expression matches a new picture. The opening example is free.
-  Use arrows and Enter or tap an expression. The crystal ball reveals counts.
-  The introduction sits first on the path and last in storage. All 27 old
-  sticker positions stay intact, making 28 levels on five paths.
-- Before completing the introduction, starting a product level leads with
-  three picture questions. Both multiplication stops in a mini-game use
-  pictures too. Reviews keep previously missed pictures when filling those
-  slots. See [arithmetic](js/modules/arithmetic/index.js) and
-  [the question panel](js/screens/question.js).
-- **Vanhemmille → Puuttuvat luvut** opts into missing operands on three
-  existing levels and in review. Switching it off keeps older facts saved.
-- **Vanhemmille → Seikkailujen esikatselu** lets a parent choose from 24
-  crossings across five characters without advancing progress. Try the
-  robot's magnetic bridge, the princess's dragon and the penguin's whale.
-  [Route timing](js/adventure/route.js) drives the [sound cues](js/core/audio.js).
-  [Vistas](js/adventure/vistas.js), [engineering](js/adventure/engineering.js)
-  and [fables](js/adventure/fables.js) hold the new scenery and effects.
-- **Minipelit → Rakettiretki** separates steering and firing. Drag with one
-  finger and tap **Ammu** with another, or tap a target to aim and shoot.
-  Arrows steer, Space shoots once and P pauses. The updated aircraft,
-  rocket, backgrounds and impact rings use the existing simulation geometry.
-
-### Verification
-
-Seven Node suites passed on 13 December 2026, including 360 slalom courses
-and a check that all 28 stickers are distinct. A temporary local test page loaded the branch modules in macOS Safari 27.2 with an isolated save.
-It checked guide selection, map practice, an animated lesson with one
-ring credited on completion, skipping the rest of the flight and cancelling
-on exit. It also checked arrow navigation, hint scoring, direct entry, the
-parent setting and all 24 preview choices in animated and simulated
-reduced-motion modes. Native keyboard input also advanced the counter.
-Reload restored stars and gems. Web Audio produced a signal in a robot
-scene and the mute check passed.
-
-Layout checks covered 768 × 1024, 1024 × 768, 1194 × 834 and 1366 × 820.
-At 1024 × 768 and 1366 × 820 the test used synthetic pointers and an
-accelerated pilot to reach the station. Both runs covered steering while
-firing, cancelling a touch, keyboard focus, pause and both refuelling stops.
-The first stop gave a shield and the assisted second stop did not. The
-[manual checks](CLAUDE.md#quick-verification) still need a physical iPad
-for real two-finger gestures, audio interruption and frame pacing.
-
-## What the owner asked for
-
-These came from the owner during this work. They explain most of the choices below.
-
-- The child must have to think. Optional pictures are hints. Asking for one costs first-try credit. In picture matching the nests are the prompt and the counts are the hint.
-- She plays console games and handles real game mechanics. The mini-games may be detailed and demanding. The old flight was called repetitive because it was the same clouds every time.
-- The platform should be intuitive, varied enough to stay interesting, and make her want to come back to the maths.
-- Every number on screen has to explain itself. A bare "0–10" on a banner next to a bare "9 − 4" under a level read like two unrelated sums.
-- Finnish first. If anything is ever spoken aloud it must sound natural, so device text-to-speech stays off by default.
-- She plays by touch on an iPad. The owner tests with a mouse and keyboard, so both always have to work.
-- Personal use, no accounts, nothing to install. The repository is public so that several assistants can read it. Keep names, photos, save backups and other family details out of it.
-
-## What changed in pull request #2 and why
-
-### Bugs fixed first
-
-| Bug | Fix | Where |
-| --- | --- | --- |
-| Two levels gave the same sticker. | Every level has its own. The first 24 are unchanged, so old saves keep their stickers. | [progress.js](js/core/progress.js) |
-| Multiplication and division offered wrong answers nobody would pick (4 × 5 with "2"). | Choices come from the neighbouring tables. | [questions.js](js/modules/arithmetic/questions.js) |
-| Sound could stay silent on an iPad after a call or an app switch. | The audio context is resumed whenever it is not running. | [audio.js](js/core/audio.js) |
-| A two-finger touch could zoom the page in the middle of a game. | Pinch is blocked outside the parent area. | [main.js](js/main.js), [styles.css](css/styles.css) |
-| Maps without a review round showed the word "false". | The review button is only added when there is one. | [map.js](js/screens/map.js) |
-
-### Flights are different every time
-
-Each leg used to be a fixed course. `makeLeg` now builds it from a seed: lanes, storm fronts to pass over or under, a cloud that swells and shrinks, gaps between two fronts, tunnel squeezes, and caverns with a floating boulder and a second way round it. One seed lays out all three legs, which go from day through dusk into night. Six kinds of animals wait on the islands.
-
-Two promises keep a random layout fair, and the tests hold both for 24 seeds per leg: the line `guideY` is always clear on every difficulty, by pointer and by keyboard, and holding one height never finishes a leg.
-
-### Gems and planes tie maths to the games
-
-Before, maths and games only met at the bonus invitation. Now both pay into one total:
-
-- Maths pays 2 gems for each answer that is right first time without a hint, and 3 per star. Star flight adds up to 7 more gems on level completion.
-- A game pays what was collected in it. A bonus game that was earned with three levels pays double.
-- The total is never spent and never falls. It opens five more planes at 40, 150, 300, 500 and 750. Nothing can be bought, so nothing can be lost or regretted.
-- A sum at a game stop that is right first time gives a prize inside the game: a bubble shield for the next leg or stage, or a short look at the hidden cards.
-
-Rates are in [config.js](js/core/config.js), the wallet in [storage.js](js/core/storage.js), planes in [catalog.js](js/games/catalog.js), and the reward line on result screens in [bonus.js](js/screens/bonus.js). The parent area has a button that adds 100 gems for testing.
-
-### Memory game
-
-A random hand each game, cards that turn over, look-alike cards on Hard, and pairs found in a row pay one, two, then three gems. See [pairs.js](js/games/pairs.js).
-
-### The map says what its numbers mean
-
-Banners now say in words what the sums of a stage share ("Luvut 0–10", "Kymmenylitys"). The chip under a level is one sample sum written as a question ("9 − 4 = ?"). The words are in `WORLDS` and each level's `example` in [levels.js](js/modules/arithmetic/levels.js).
-
-### Rocket run, a second kind of action game
-
-The owner asked for more variety and suggested it: a rocket that flies upwards, avoids asteroids, other space objects and hostile aliens, and shoots a laser with the space bar or a tap. What was built, and why:
-
-| Choice | Reason |
+| Work area | Implementation and constraints |
 | --- | --- |
-| A fixed field of 600 by 720 units with seven lanes, as tall as the screen allows. | An iPad, a laptop and a phone play exactly the same game, and a simulated pilot can test it. |
-| A tap first slides the rocket under the finger and then fires. | "Tap the asteroid to shoot it" needs no explanation. A second finger fires without steering. |
-| The space bar fires once per press. | The same effort as a tap. Holding the key would make the keyboard far easier than touch. |
-| Asteroids break, boulders take two hits, a belt fills every lane. | Shooting has to matter. A belt cannot be dodged. |
-| Old satellites cannot be shot. | Steering has to matter too. From Normal up, shooting from one spot never clears a stage. |
-| The golden asteroid holds a jewel, and crashing into it gives nothing. | A reason to aim at one particular thing. |
-| UFOs keep pace and drop slime from stage two. Comets cross at a slant in stage three, and already in stage two on Hard. | Each stage adds one new idea. |
-| Three hearts per stage. With none left the same layout starts again 20% slower. | Failing costs a little and teaches the layout. It never ends the game or the maths. |
-| Stars count hearts lost in the whole game. | Finishing always earns one star. Three stars are worth replaying for. |
-| Messages and the resume button sit on the picture. | The separate Fire control added in PR #3 stays outside the field. |
+| Guide poses | [paint.js](js/adventure/paint.js) maps six transparent sheets in [art/](art/) to crops. [cast.js](js/adventure/cast.js) selects five poses per guide. Frame 0 is rest, 1–3 are steps and 4 is airborne. The last coordinate in a pose crop anchors the feet horizontally. Check foot contact across frames, even when hair or a cape changes the bounding box. |
+| Timing and camera | [route.js](js/adventure/route.js) uses a 960 × 348 scene. Time `t` runs from 0 to 1. Travel `u(t)` starts after the setup. The pulse, magnet and light beam wait until 49% so the child sees the cause before the crossing. Durations range from 2.42 to 3.25 seconds. Keep neighbouring obstacles still and match the last frame to the next start. |
+| Effects and sound | [engineering.js](js/adventure/engineering.js) handles machinery, exhaust and fragments. [fables.js](js/adventure/fables.js) handles companions, braid, steps and trails. [stage.js](js/rewards/stage.js) calls [crossingSound](js/core/audio.js) from the same clock, so a change in timing should update both contact and sound. Check cancellation, mute and Reduce Motion. |
+| Setting and interface | [vistas.js](js/adventure/vistas.js) layers atmospheric movement over panoramic backgrounds. [starlight.css](css/starlight.css) and [expedition.css](css/expedition.css) load after the base styles. Test the actual lesson and the parent preview. Keep the question, hints and answers easy to read while the camera moves. |
+| Shared art | [index.html](index.html) defines the sheets. SVG uses `sprite` and Canvas uses `stamp` with the same crop data. If a sheet changes, update its dimensions and crop rectangles together. Verify there is no bleed from adjacent frames. Keep nests and eggs separate, and check all 28 pins. The [trick book](js/rewards/) retains its own jointed films. |
+| Full mini-games | [Flight artwork](js/games/art.js) and [rocket artwork](js/games/rocketart.js) build SVG scenes once and update named parts. [Flight](js/games/flight.js) and [rocket](js/games/rocket.js) own hit areas and movement. Keep the visible edges aligned with those areas. Verify both input methods and every difficulty after resizing a craft or obstacle. |
 
-The rules are in [rocket.js](js/games/rocket.js), the drawings in [rocketart.js](js/games/rocketart.js), input and effects in [rocketpilot.js](js/games/rocketpilot.js). [covers.js](js/games/covers.js) picks the poster and the craft for a game, so screens do not need to know which game draws what. The game shelf now shows three games to a row.
+For a new crossing, add the action to the relevant route in [cast.js](js/adventure/cast.js), name it in both languages in [adventurePreview.js](js/screens/adventurePreview.js), then wire its motion, obstacle and sound into the timeline. Check the resting obstacle in the distance, the active crossing and the frame just after landing. A still preview samples 49% of the action. With motion off, lesson play shows the landing.
 
-## How the pictures and animations are built
+## Development beyond the artwork
 
-SVG combines the painted poses with moving scenery and effects. Star flight uses Canvas 2D with the same art. Sound effects are synthesised.
+- **Teaching.** Start in [levels.js](js/modules/arithmetic/levels.js), [questions.js](js/modules/arithmetic/questions.js) and [visuals.js](js/modules/arithmetic/visuals.js). Check whether wrong choices reveal a real misunderstanding. A useful playtest is whether a child can recognise four groups of three without the count hint, then solve a small product. Observe whether a midpoint flight helps the return to maths or breaks concentration.
+- **Progress.** [The session](js/core/session.js) records a fact when solved. [Play](js/screens/play.js) saves the round on the last correct answer, before the final landing. Exiting early retains fact practice. [Storage](js/core/storage.js) credits stars, gems, rings and bonus eligibility together. A five-question round with four independent answers earns two stars and 14 gems before rings. Review earns answer gems only and never advances the bonus counter. Full games save under `arcade`.
+- **Compatibility.** Preserve `starTrail.v1`, module, level, game and plane IDs, and the flat level order. `nests` was appended in storage and put first on the multiplication path to preserve all 27 previous sticker positions. Add new levels at the end of the flat list and order them through categories. [DEVELOPMENT_OPEN_LEVELS](js/core/config.js) keeps all levels playable during development without granting stars. The normal unlock rules are in [progress.js](js/core/progress.js).
+- **A future subject.** Start with [the module contract](docs/ARCHITECTURE.md#module-contract) and [registry](js/modules/index.js). Some shared screens still assume arithmetic. [Play](js/screens/play.js) checks `nests` and displays `2 × 3`, [the map](js/screens/map.js) special-cases its label and [the panel](js/screens/question.js) splits expressions at ` × `. Move subject-specific formatting and examples behind module hooks before reusing matching for words. [Games](js/screens/games.js), [bonus tickets](js/screens/bonus.js) and storage currently use arithmetic levels. Decide how a new subject earns and resumes a bonus before changing that logic.
+- **Tuning.** Gem rates, aircraft unlock thresholds, automatic plane selection and rocket difficulty are adjustable design choices. Keep maths untimed and let a retry advance the same question. Use an isolated test save and keep personal information, exported saves and private preview addresses out of the public repository.
 
-### The shared toolkit
+## What to preserve in the games
 
-[stage.js](js/rewards/stage.js) has small helpers that return SVG strings: `path`, `line`, `oval`, `dot`, `star`, `glint`, `group`, `repeat`, and `at(x, y, scale, rotation, scaleY)` for a transform. `stage()` gives one drawing its own gradient ids through `s.gradient(colors, horizontal)` and wraps the result with `s.compose(art, viewBox)`.
+- [Rescue flights](js/games/flight.js) use seeded layouts. The safe line `guideY` must stay clear on touch and keyboard at each difficulty. Holding a fixed height must fail. Preserve the two passenger seats and keep the rescued animals visible.
+- [Rocket run](js/games/rocket.js) uses a 600 × 720 field with seven lanes. A careful pilot can pass. Standing still must fail. On Normal and Hard, firing from one spot must also fail. Three lost hearts restart the same layout more slowly so the player can learn it.
+- [Memory](js/games/pairs.js) keeps the board through a maths stop. Each full game has two stops. Solving one unaided gives a temporary shield or a peek at the hidden cards. Mini-game stars and full-game scores stay separate from lesson stars.
+- Keep the moving parts in the SVG scenes named consistently. The controllers reuse them each frame. Trigger effects from existing simulation events and cancel timers, animation frames and input handlers when leaving a screen. Keep essential information visible without sound or motion.
 
-Two ways of animating are built on it:
+## Verification
 
-- **Timelines** for reward scenes, tricks and the adventure cast. `s.move` and `s.fade` take a function of time from 0 to 1, and `compose(...).play(host, ms)` runs them. These live in [js/rewards](js/rewards) and [js/adventure](js/adventure).
-- **Retained scenes** for the action games. The whole picture is built once as a string. Parts that move are wrapped in `<g data-part="name">`. `mount(view, run, quiet, plane)` looks the parts up once and returns `{draw, burst, dispose}`. `draw()` runs every frame and only writes `transform`, `opacity` and whether a part is shown, and only when the value changed.
-
-### Where each picture is
-
-| Picture | File | Notes |
-| --- | --- | --- |
-| Plane, animals, islands, storms, boulder, gems, power-ups, runway, three places at three times of day | [art.js](js/games/art.js) | World height is 520 units. The viewBox width follows the shape of the screen. Layers `clouds`, `ridges`, `hills` and `trees` scroll at different speeds. |
-| Rocket, asteroids, satellite, comet, saucer, slime, laser, station, three space backdrops | [rocketart.js](js/games/rocketart.js) | Fixed viewBox of 600 by 720. Layers `far`, `mid` and `near`. Static things sit in one `world` group that scrolls. |
-| Paint for the six planes | `planes` in [catalog.js](js/games/catalog.js) | `body` and `trim` gradients, a mark, a horn, glints and a trail. The rocket reads the trim and mark. The plane uses its matching painted livery. |
-| Memory cards | [pairs.js](js/games/pairs.js), [games.css](css/games.css) | The flip turns a card edge-on and swaps the sides, because `backface-visibility` is unreliable inside buttons on iPad Safari. |
-| Posters on the shelf and result cards | `cover` in [covers.js](js/games/covers.js) | 740 by 420. The shelf crops to the middle band, so keep the subject there. |
-| Layout, HUD chips, buttons, overlays | [games.css](css/games.css), [styles.css](css/styles.css) | Pulses and screen shake use `element.animate` in the controllers. |
-| Sounds | `sfx` in [audio.js](js/core/audio.js) | `tone` and `sweep` on Web Audio. No audio files. |
-
-### How an effect gets triggered
-
-A simulation knows nothing about pictures. `tick(run, seconds, axis, emit)` calls `emit` with an event name such as `gem`, `boom`, `crack`, `zap`, `pop`, `bump` or `dock`. The controller ([pilot.js](js/games/pilot.js) or [rocketpilot.js](js/games/rocketpilot.js)) turns each event into a sound, a burst of sparks, a pulse on the HUD, a shake or a short message. A new effect usually only needs a new reaction to an event that already exists.
-
-Sparks are a fixed pool of nodes. `scene.burst(x, y, count, reach)` reuses them, so an explosion never creates DOM nodes during play.
-
-### Rules that keep the games fair and fast
-
-- **Draw to the size the simulation uses.** A collision is a circle or a line in the simulation, not the picture. The rocket's hull is two circles (`hull` in rocket.js) and every object has a radius in `things`. Flight obstacles get their sizes in flight.js. If a drawing grows, change the number too and run the tests.
-- **Keep each drawing around its own origin.** The controllers place parts by their centre, and the rocket's nose is where the laser starts.
-- **Keep the part names.** `ship`, `flame`, `bubble`, `twin`, `world`, `obj3`, `gem2` and the others are looked up by name. Rocket objects also carry `data-kind`, which lets a browser test read the picture.
-- **Nested parts.** The rocket scene hides parts with `display` because a crack inside an asteroid has to vanish with it. The flight scene uses `visibility`, which is fine there because nothing it hides has a tagged child.
-- **Reduced motion.** `stillMode()` reads the system setting. Scenes then get `quiet`: no parallax, spinning or sparks. Anything that matters for play must still be visible.
-- **Cost.** A frame took 16.7 ms in headless Chromium on Hard with about 1,200 SVG nodes. That measurement predates the new artwork. The traveller now has a small CSS drop shadow. Recheck on an iPad.
-- **Never put meaning only in motion or colour.** Messages are short, in Finnish and English, and the HUD repeats what matters.
-
-### Where better graphics would show most
-
-These are plain today and safe to improve without touching the rules:
-
-- PR #3 added expanding rings to the glints and stone chips in rocket explosions. The saucer simply slides in and spins away. Docking is a slide to the station. The space clouds now use layered contours.
-- The landing and the gem pickup are simple, and the plane has one pose apart from its tilt.
-- The map and result screens are mostly still.
-- Sounds are single tones and sweeps. There is no music.
-
-## Simulations and tests
-
-Each action game is a pure simulation that runs in Node, so the tests can play it.
+Run from the root with a recent Node version and Python 3. The game itself has no build step, external packages, analytics, accounts or remote model calls.
 
 ```sh
-for t in tests/*.test.mjs; do node "$t"; done
+for t in tests/*.test.mjs; do node "$t" || exit 1; done
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Promises the tests hold. Keep them true:
+Open [the local game](http://127.0.0.1:8000/) and use [the nine manual checks](CLAUDE.md#quick-verification). Test Finnish and English, touch and keyboard, motion on and off, and an older save as well as a fresh one. Save data belongs to each browser origin. The owner-only preview is a separate deployment. For static copies include `index.html`, `manifest.webmanifest`, `icons/`, `css/`, `js/` and the complete `art/` directory.
 
-- Flights: `guideY` is always clear, and holding one height never finishes a leg.
-- Rocket: a careful simulated pilot reaches the station on every layout losing at most two hearts, a rocket that stands still never does, and from Normal up neither does one that only shoots.
-- Pictures: no drawing contains `NaN`, `undefined` or `Infinity`, for every plane, poster and scene.
-- Saves: gems only grow, a closed plane cannot be flown, and older saves load.
+- **14 December.** All seven Node suites passed on the PR #3 game code with Node 24.24.0. They cover arithmetic, campaigns, saves, adventures, reward scenes, 360 ring courses, rescue flights and rocket stages. [Tests](tests/) include checks for picture counts, distinct stickers, reachable courses and gem credit.
+- **13 December.** The [PR verification notes](https://github.com/Compton637/kids-learning-platform/pull/3) report 506 checks in a temporary macOS Safari 27.2 harness with isolated storage. Coverage included both languages, several screen sizes, all 24 preview choices, reduced motion, sound, keyboard, synthetic pointers and refuelling. The harness was temporary, so the repository suites alone do not reproduce the Safari run.
+- **Open.** Test on a physical 11-inch iPad Pro in Safari. Try steering and firing simultaneously, releasing one finger while moving the other, rotating, returning after an audio interruption and playing with a hardware keyboard. Check frame pacing on a busy crossing and how easy it is to resume the maths. Simulated input leaves those questions open.
 
-For the screen, serve the folder with `python3 -m http.server 8000 --bind 127.0.0.1` and follow the eight steps in [CLAUDE.md](CLAUDE.md#quick-verification). Use a separate test save. Verify keyboard focus as well as pointer input.
-
-## Choices that still wait for the owner
-
-Nothing here was confirmed. Ask before building on them, and expect them to change after the child has played.
-
-- Gem rates and the five plane thresholds.
-- A newly opened plane is selected automatically.
-- Rocket: three hearts per stage, the star rule, tap to aim and fire, one shot per press of the space bar, and its place as second in the bonus rotation.
-- On Easy, a bubble shield can carry a plane through one cloud front without steering, and a rocket that only shoots from the middle can finish a stage with one star.
-- All 28 levels are open while the family tests (`DEVELOPMENT_OPEN_LEVELS`).
-
-## Not done
-
-- Testing on the iPad itself, and playtesting with the child. Difficulty was tuned against simulated pilots, not a six-year-old.
-- Ideas that were offered and not built: a parent switch for "mini-games only as earned bonuses", a daily goal or streak, and offline use.
-- A second subject. The [module contract](docs/ARCHITECTURE.md#module-contract) is ready for one. Bonuses currently use arithmetic levels.
-
-## Working on it
-
-- Start from the latest `main` on a fresh branch and open a pull request. The owner merges unless they ask otherwise.
-- To try a branch before merging, serve the branch locally or refresh the existing owner-only preview. Browser origins keep separate saves.
-- No build step and no dependencies. Plain ES modules run as they are.
-- Keep save ids stable: the key `starTrail.v1`, level ids, game ids (`meadow`, `canyon`, `arctic`, `rocket`, `pairs`) and plane ids.
-- Every new text needs Finnish and English.
-- When behaviour changes, update the affected row in CLAUDE.md and the player instructions in the README.
+For the next change, update this handoff, the relevant decision in [CLAUDE.md](CLAUDE.md) and the [player instructions](README.md). Open a pull request against `main` and leave merging to the owner unless asked.

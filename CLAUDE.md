@@ -1,6 +1,6 @@
 # Tähtipolku development handoff
 
-Updated 13 December 2026 for the five illustrated journeys and Star flight, picture matching, optional missing numbers and separate rocket controls.
+**[Read HANDOFF.md first](HANDOFF.md)** · Updated 14 December 2026. The handoff explains the learning design, artwork, animation timing, save compatibility and opportunities beyond graphics.
 
 ## Start here
 
@@ -39,7 +39,7 @@ The old theme picker and tap-a-star interruptions were removed. The default guid
 ## Editing the game
 
 - For a new operation or lesson, start with [arithmetic levels](js/modules/arithmetic/levels.js). The category's ID list determines the path order. Keep existing save IDs stable.
-- For a new subject, follow [the module contract](docs/ARCHITECTURE.md#module-contract) and register the subject in [the module registry](js/modules/index.js). Campaign bonuses currently use arithmetic levels.
+- For a new subject, follow [the module contract](docs/ARCHITECTURE.md#module-contract) and register the subject in [the module registry](js/modules/index.js). Check [the arithmetic assumptions in shared screens](HANDOFF.md#development-beyond-the-artwork), including the matching example and bonus tickets.
 - For a new flight, edit the catalogue and the three palettes (day, dusk, night) together. `makeLeg` chooses lanes, islands and features from the seed. `guideY` is the common route for rendering, collision tests and pilot simulations. Change world distances and rates together. A longer range alone can add empty sky.
 - For a new plane, add an entry to `planes` in the catalogue. Keep costs ascending and IDs stable, since the chosen ID is saved. The rocket wears the same paint.
 - For a new rocket hazard, add its size and hits to `things`, a row type to `makeStage` and a drawing to `thing` in the rocket artwork. The field is always 600 by 720 units with seven lanes. Change row gaps and speed together and run the rocket tests, which fly every stage with a simulated pilot.

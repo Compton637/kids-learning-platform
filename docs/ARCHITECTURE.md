@@ -1,6 +1,6 @@
 # Architecture
 
-See [the development handoff](../CLAUDE.md) for the current branch, decisions and playtest steps.
+See [HANDOFF.md](../HANDOFF.md) for the latest changes and rationale and [CLAUDE.md](../CLAUDE.md) for tuning and playtest steps.
 
 ## Goals and constraints
 
@@ -34,7 +34,7 @@ through games to arcade. Other screens include stickers, tricks, parent and the 
 
 ## Module contract
 
-A subject is one object, registered in `js/modules/index.js`:
+Register each subject in `js/modules/index.js`. The [handoff](../HANDOFF.md#development-beyond-the-artwork) identifies arithmetic assumptions to address when adding another subject. A subject has this shape.
 
 ```js
 {

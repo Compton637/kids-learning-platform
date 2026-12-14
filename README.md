@@ -5,9 +5,9 @@ arithmetic. Start with addition or subtraction within ten. Multiplication and
 division begin with equal groups and fair shares. The game also includes mixed
 addition and subtraction. More subjects can be plugged in later.
 
-**Developers and AI assistants** · Start with [HANDOFF.md](HANDOFF.md) for what changed last, why, and what is still open. [CLAUDE.md](CLAUDE.md) has the latest decisions, their rationale, tuning controls and test steps.
+**[Claude and other contributors — start with HANDOFF.md](HANDOFF.md)** for what changed, why, where to edit and what to test. [CLAUDE.md](CLAUDE.md) lists the current settings and verification steps.
 
-**Development build, 13 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. On the map, pick a traveller and tap the gold star to try **Tähtilento**. Use **Vanhemmille → Seikkailujen esikatselu** to watch all 24 crossings. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To play these changes before they merge, [run this branch locally](#run-it-locally).
+**Development build, 14 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. On the map, pick a traveller and tap the gold star to try **Tähtilento**. Use **Vanhemmille → Seikkailujen esikatselu** to watch all 24 crossings. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To test a branch, [run it locally](#run-it-locally).
 
 For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
@@ -278,8 +278,7 @@ Add its number limit to `tests/arithmetic.test.mjs`.
 
 **Add a subject.** Create `js/modules/<name>/index.js` exporting a module object with
 the same shape as `js/modules/arithmetic/index.js`, then add it to the array in
-`js/modules/index.js`. Home, map, play, stickers and the parent report pick it up
-with no other change. The contract is in `docs/ARCHITECTURE.md`.
+`js/modules/index.js`. See the [module contract](docs/ARCHITECTURE.md#module-contract) and [remaining arithmetic assumptions](HANDOFF.md#development-beyond-the-artwork) before reusing the matching controls and campaign rewards.
 
 **Add a traveller.** Add a character and action sequence to `js/adventure/cast.js`
 and scenery to `js/adventure/vistas.js`. Connect the actions in
@@ -293,7 +292,7 @@ and modules.
 ## For AI reviewers
 
 This repository is meant to be read by AI assistants so they can suggest improvements.
-Start with [the handoff](CLAUDE.md) and [architecture](docs/ARCHITECTURE.md), then `js/modules/arithmetic/levels.js` (the
+Start with [the handoff](HANDOFF.md) and [architecture](docs/ARCHITECTURE.md), then `js/modules/arithmetic/levels.js` (the
 curriculum) and `js/screens/play.js` (the main interaction). Useful things to review:
 
 - Is the level progression right for a six-year-old who starts out knowing sums within 10?
