@@ -16,6 +16,7 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
   const seed=1+Math.floor(Math.random()*2**30);
   let run, scene, banked=0, lost=0, rocks=0, chased=0, frame, last, timer, noteTimer, pointer=null, paused=false;
   let counting=false, countTimer, combo=0, lastGem=-9, shown={}, prize=false, pinged=-9;
+  let hitStop=0;
   const keys=new Set();
   const leg=h('span',{class:'leg'});
   const bar=h('i');
@@ -83,7 +84,8 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
       bar.style.transform='scaleX('+pct/100+')';
       way.setAttribute('aria-valuenow',String(pct));
     });
-    once('gems',banked+run.score,n=>{ gemCount.textContent=String(n); });
+    const bankedStage=run.phase==='finished' || run.phase==='refuel';
+    once('gems',banked+(bankedStage?0:run.score),n=>{ gemCount.textContent=String(n); });
     once('hearts',run.hearts,n=>{
       hearts.forEach((el,i)=>el.classList.toggle('spent',i>=n));
       lives.setAttribute('aria-label',label('Sydämiä ','Hearts ')+n+' / '+HEARTS);
@@ -98,6 +100,7 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
    */
   function prepare(index,shield=false,assist=false) {
     scene?.dispose();
+    hitStop=0;
     prize=shield;
     run=createRocket(index,challenge,seed,{shield,assist});
     scene=mount(view,run,quiet,plane);
@@ -164,6 +167,7 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
   }
   const spot=o=>where(o,run);
   function event(name,i) {
+    if(!quiet && (name==='jewel' || (name==='boom' && ['boulder','gold'].includes(run.objects[i].type)))) hitStop=.04;
     if(name==='shot') sfx.laser();
     else if(name==='gem') {
       const gem=run.gems[i];
@@ -203,6 +207,7 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
       sfx.zap(name==='zap');
       scene.burst(alien.x,alien.y,name==='zap' ? 10 : 4,name==='zap' ? 180 : 90);
       if(name==='zap') {
+        scene.zap(i,sfx.boing);
         pulse(gemChip,1.3);
         show(label('Ufo lähti karkuun! Sait timantin.','The UFO ran away! You got a gem.'));
       }
@@ -247,7 +252,12 @@ export function rocketGame({board,game,challenge,plane,ask,finish,backBtn}) {
   }
   function loop(now) {
     const axis=Number(right.some(k=>keys.has(k)))-Number(left.some(k=>keys.has(k)));
-    tick(run,(now-last)/1000,axis,event);
+    // Halt the complete world for the impact. Never catch up later or
+    // skip a collision. Input remains active during these 40 milliseconds.
+    const dt=(now-last)/1000;
+    const hold=Math.min(hitStop,dt);
+    hitStop-=hold;
+    if(dt>hold) tick(run,dt-hold,axis,event);
     last=now;
     draw();
     if(['flying','docking'].includes(run.phase)) frame=requestAnimationFrame(loop);

@@ -1,6 +1,6 @@
 // Coordinates are in the native sheets. SVG and canvas share the same crops.
 // The last number on a pose is its ground anchor, independent of hair and capes.
-const cells = new Map();
+export const cells = new Map();
 function row(sheet, keys, boxes) {
   keys.split(' ').forEach((name, i) => {
     const [x,y,right,bottom,pivot] = boxes[i];
@@ -47,12 +47,12 @@ const pins = [...'🦄👑🤖🦊🌈🌹⚡🐧🌸🎀🔧🐊🦋💎🚀�
 row('enamel',pins.map((_,i)=>'pin'+i).join(' '),[
   [20,10,261,240],[266,8,506,233],[512,25,724,230],[734,14,939,231],
   [945,49,1186,207],[1190,20,1400,234],[1448,20,1607,234],
-  [21,249,199,474],[209,253,441,472],[444,267,669,468],[668,254,810,470],
-  [805,277,1046,470],[1034,269,1269,448],[1269,274,1467,448],[1466,250,1645,466],
+  [21,249,199,474],[209,253,441,472],[445,267,668,468],[668,254,805,470],
+  [805,277,1040,470],[1040,269,1269,448],[1269,274,1466,448],[1466,250,1645,466],
   [7,479,200,712],[212,477,444,706],[445,488,668,695],[669,509,954,676],
   [955,483,1183,684],[1204,483,1365,700],[1399,466,1644,699],
-  [7,710,237,939],[237,731,494,923],[509,708,682,935],[701,684,919,938],
-  [925,699,1163,935],[1165,698,1399,938],[1404,700,1648,930],
+  [7,712,237,939],[237,731,494,923],[509,708,682,935],[701,684,919,938],
+  [925,699,1163,935],[1165,700,1399,938],[1404,700,1648,930],
 ]);
 
 // Keep one decoded source per sheet. Only the small references travel with a scene.
@@ -99,4 +99,70 @@ export function token(icon) {
   const key=i<0 ? icon : 'pin'+i;
   return '<svg class="enamel" aria-hidden="true" viewBox="0 0 100 100">'+
     sprite(cells.has(key)?key:'goldStar',0,0,100,100)+'</svg>';
+}
+// In native image coordinates, taken from the visible fingers, nose or horn
+// of each painting. Do not use the centre of a bounding box as an emitter.
+export const sizes={robot:.39,princess:.37,unicorn:.52,fox:.41,penguin:.41};
+const marks={
+  // head, mouth, leading hand or hoof, back
+  robot:[[188,59,208,84,235,248,134,173],[612,96,630,117,647,178,538,156],
+    [944,98,952,122,954,212,879,151],[1306,95,1325,120,1338,182,1242,157],[1673,50,1686,75,1734,96,1594,119]],
+  princess:[[196,480,206,498,243,665,144,560],[608,518,623,535,667,577,563,576],
+    [948,519,960,536,980,580,884,580],[1303,519,1318,535,1360,579,1240,573],[1660,477,1677,495,1745,522,1614,528]],
+  fox:[[282,54,322,76,281,265,186,148],[659,93,708,113,692,232,547,145],
+    [990,94,1038,115,961,235,880,146],[1358,87,1397,112,1394,219,1246,146],[1716,48,1754,59,1712,164,1595,99]],
+  unicorn:[[276,332,305,364,246,551,162,393],[650,357,679,390,661,543,525,406],
+    [999,351,1019,389,943,548,886,410],[1373,357,1396,389,1406,510,1246,406],[1722,329,1745,363,1716,450,1590,386]],
+  penguin:[[215,605,259,608,269,792,148,665],[592,622,644,624,646,746,511,685],
+    [945,622,991,624,966,764,850,687],[1306,618,1350,620,1350,755,1196,680],[1684,595,1731,599,1741,699,1583,658]]
+};
+const horns=[[330,285],[709,317],[1051,306],[1423,316],[1772,286]];
+const boots=[[[134,400],[216,382]],[[407,312],[655,353]],[[850,372],[851,298]],
+             [[1107,339],[1359,352]],[[1514,299],[1626,236]]];
+export const poseNames=['rest','ready','act','ride','leap','land','cheer','kick','belly','run1','run2','run3','run4','run5','run6'];
+export function frameFor(id,name) {
+  if(typeof name==='number') return name;
+  if(name.startsWith('run')) return [1,1,2,3,3,2][+name.slice(3)-1];
+  if(name==='leap'||name==='ride') return 4;
+  if(name==='kick') return 1;
+  if(name==='act'&&id==='penguin') return 2;
+  if(name==='land'&&['fox','unicorn'].includes(id)) return 2;
+  return 0;
+}
+export function localMark(id,i,x,y) {
+  const box=cells.get(id+i),scale=sizes[id];
+  return {x:(x-box.pivot)*scale,y:(y-box.y+6-box.h)*scale};
+}
+export function rotatePoint(p,x,y,angle) {
+  const a=angle*Math.PI/180, u=p.x-x,v=p.y-y;
+  return {x:x+Math.cos(a)*u-Math.sin(a)*v,y:y+Math.sin(a)*u+Math.cos(a)*v};
+}
+// The visual joints and the anchor solver use identical pivots.
+export const joints={
+  robot:{x:10,y:-107,angle:-75,outline:'M9 -114 Q27 -113 26 -68 L34 -54 23 -48 14 -65Z'},
+  princess:{x:9,y:-119,angle:-76,outline:'M8 -125Q24 -123 25 -90L32 -74 22 -67 12 -94Z'},
+  fox:{x:19,y:-60,angle:26,outline:'M-4 -99L12 -121 70 -122 71 -47 43 -46 14 -58Z'},
+  unicorn:{x:20,y:-85,angle:32,outline:'M-8 -123L17 -150 90 -152 83 -82 48 -83 18 -86Z'}
+};
+export function anchor(id,name,key) {
+  const i=frameFor(id,name);
+  const a=marks[id][i];
+  const mark=(x,y)=>localMark(id,i,x,y);
+  if(key==='feet') return {x:0,y:0};
+  if(key==='seat') return {x:0,y:-44};
+  if(key==='tail') return {x:-58,y:-45};
+  if(key==='hoof') return name==='kick'?mark(377,539):{x:-45,y:-6};
+  if(id==='robot'&&key.startsWith('boot')) return mark(...boots[i][key==='bootL'?0:1]);
+  const hand=['paw','hand','tool'].includes(key);
+  let p=key==='horn'&&id==='unicorn'?mark(...horns[i])
+    :hand?mark(a[4],a[5]):key==='back'?mark(a[6],a[7])
+    :['mouth','beak'].includes(key)?mark(a[2],a[3]):mark(a[0],a[1]);
+  const human=id==='robot'||id==='princess';
+  if(joints[id] && (name==='act'||(name==='cheer'&&human)) &&
+      (human?hand:!hand&&key!=='back')) {
+    const j=joints[id];
+    p=rotatePoint(p,j.x,j.y,name==='cheer'?-122:j.angle);
+  }
+  if(name==='belly') p=rotatePoint(p,0,-49,66),p.y+=12;
+  return p;
 }

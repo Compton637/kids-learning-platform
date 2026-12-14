@@ -5,6 +5,7 @@ Read these before changing anything:
 1. [HANDOFF.md](HANDOFF.md): what changed last and why, how the pictures and animations are built, and which checks remain open.
 2. [CLAUDE.md](CLAUDE.md): the current decisions, where to tune each one, and the verification steps. Despite its name it is the shared page for every contributor.
 3. [README.md](README.md) for the player's view, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the subject contract and the save format.
+4. [docs/ANIMATION_PLAN.md](docs/ANIMATION_PLAN.md) before touching a crossing, an effect or a reward animation. It holds the rules every crossing must meet and the original review. See the handoff for what shipped and which art ideas are still open.
 
 Rules that always apply:
 

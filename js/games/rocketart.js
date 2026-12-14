@@ -1,5 +1,5 @@
 import { sprite } from '../adventure/paint.js';
-import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin } from '../rewards/stage.js';
+import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin, ease, jump, clamp } from '../rewards/stage.js';
 import { panel } from '../rewards/characters.js';
 import { heart, colors as rainbowColors } from '../rewards/art.js';
 import { place, pair, tag, gemArt, jewelArt, orb, shieldArt } from './art.js';
@@ -25,6 +25,9 @@ function ship(s,plane=planes[0],live=false) {
   // Only the rocket in the game has parts that come and go.
   const part=(name,art)=>live ? tag(name,art) : '';
   return (live ? tag('flame',flame) : place(0,26,1,flame))
+    +part('retro',pair(()=>path('M21 -16 Q57 -31 65 -61 Q38 -55 21 -27Z','#98fbffe0')
+      +path('M20 -17 Q44 -29 53 -49 Q29 -40 20 -25Z','#fffdee')
+      +dot(48,-58,7,'#c7ffff94')+dot(69,-46,5,'#c7ffff99')))
     +part('twin',pair(()=>panel(20,-36,6,27,3,'#ff6fb5',dark,2)+panel(21,-41,4,7,2,'#fff',dark,1)))
     +horn+sprite('rocket',-30,-68,60)
     +path('M-12 -14 Q0 -7 12 -14 L12 -8 Q0 -2 -12 -8Z',band,'#fce5b5',1)
@@ -67,10 +70,11 @@ const gooArt=path('M0 -17 Q11 -3 10 5 Q8 15 0 15 Q-8 15 -10 5 Q-11 -3 0 -17Z','#
   +dot(-3,4,2.6,'#e2ffc9');
 const boltArt=line('M0 -14V13','#ff5fc88f',13)+line('M0 -14V13','#ffb3e6',8)+line('M0 -14V13','#fff',4);
 const twinArt=pair(()=>line('M8 -11V11','#ff5fc8',8)+line('M8 -11V11','#fff',3.4));
-const chipArt=path('M-8 -3 L-2 -9 L7 -5 L8 5 L-3 8Z','#8f7bb8','#33244f',2);
+const chipArt=path('M-8 -3 L-2 -9 L7 -5 L8 5 L-3 8Z','#8f7bb8','#33244f',2)
+  +path('M-7 -3L-2 -8 6 -5 -1 0Z','#ffdcaf')+path('M0 1L7 -4 7 4 -3 7Z','#554387');
 
 // The station at the end of a stage. Its port, at the bottom, is at y=80.
-function station(s) {
+function station(s,live=false) {
   const metal=s.gradient(['#f7f8ff','#c3cbec','#8088ba']);
   const glass=s.gradient(['#fdffff','#8fe0ff','#4a8fd6']);
   const wing=pair(()=>line('M60 0H96',dark,9)+line('M60 0H96','#aeb6da',4)
@@ -78,13 +82,23 @@ function station(s) {
     +repeat(6,i=>line('M97 '+(-21+i*8)+'h78','#689af8',1.3))
     +path('M99 -24H124L109 26H96Z M135 -24H145L133 24H123Z','#b0d7ff4a')
     +line('M115 -26V26 M136 -26V26 M157 -26V26 M94 0H178','#9fc3ff',2));
-  return wing+line('M0 -76V-106',dark,3.6)+dot(0,-108,6.5,'#ff5d7a')+dot(-2,-110,2,'#fff')
-    +path('M-31 -44 Q-31 -80 0 -80 Q31 -80 31 -44Z',glass,dark,3)+line('M-20 -56 Q-17 -68 -7 -72','#fff',3.4)
+  const arms=pair(side=>tag(side<0?'left':'right',
+    line('M39 21 V78 L27 105',dark,14)+line('M39 21 V78 L27 105',metal,8)
+    +dot(39,77,9,'#ffb93d',dark,3)+dot(39,77,3,dark)
+    +panel(19,95,13,22,4,'#ffc252',dark,3)));
+  const glove=path('M-3 0L-9 -7Q-11 -12 -6 -11L-5 -18Q0 -25 6 -18L7 -10L4 0Z','#fff6db',dark,2)
+    +panel(-5,-4,11,6,2,'#ee8351',dark,1.5);
+  const cabin=path('M-41 -40 Q-43 -98 0 -98 Q43 -98 41 -40Z',glass,dark,3)
+    +line('M-32 -67 Q-27 -84 -17 -86','#fff',3)
+    +sprite('pet1',-24,-92,40,50)+place(17,-58,1,tag('wave',glove));
+  return wing+(live?arms:'')+line('M0 -76V-106',dark,3.6)+dot(0,-108,6.5,'#ff5d7a')+dot(-2,-110,2,'#fff')
+    +(live?cabin:path('M-31 -44 Q-31 -80 0 -80 Q31 -80 31 -44Z',glass,dark,3)+line('M-20 -56 Q-17 -68 -7 -72','#fff',3.4))
     +panel(-25,44,50,36,9,metal,dark,3.2)+panel(-25,63,50,9,0,'#ffcf4a',dark,2)
     +repeat(4,i=>path('M'+(-21+i*12)+' 63.5 l6 0 -5 8 -6 0Z',dark))
     +oval(0,0,66,53,metal,dark,3.4)
     +path('M-65 -9 Q0 9 65 -9 L65.6 5 Q0 24 -65.6 5Z','#ff8a5c',dark,2.4)
-    +[-39,-13,13,39].map(x=>dot(x,-25-Math.abs(x)*.05,9.5,dark)+dot(x,-25-Math.abs(x)*.05,7.4,'#ffe98a')
+    +[-39,-13,13,39].map((x,i)=>dot(x,-25-Math.abs(x)*.05,9.5,dark)+dot(x,-25-Math.abs(x)*.05,7.4,'#ffe98a')
+      +(live?tag('light'+i,dot(x,-25,16,'#58ff9b40')+dot(x,-25-Math.abs(x)*.05,7.4,'#18ed83')):'')
       +dot(x-2,-27-Math.abs(x)*.05,2,'#fff')).join('')
     +star(0,31,.82)+oval(0,80,19,4.6,'#2a2f66');
 }
@@ -151,8 +165,8 @@ export function scene(run,plane=planes[0]) {
   const world=run.gems.map((gem,i)=>tag('gem'+i,small)).join('')
     +run.powers.map((power,i)=>tag('power'+i,orb(power.kind==='shield'?shieldArt(s):twinArt))).join('')
     +run.objects.map((o,i)=>'<g data-part="obj'+i+'" data-kind="'+o.type+'">'+thing(s,paints,o,i)+'</g>').join('');
-  return s.compose(backdrop(s,run.index)+tag('station',station(s))+tag('world',world)
-    +run.aliens.map((_,k)=>tag('alien'+k,saucer(s,paints,k))).join('')
+  return s.compose(backdrop(s,run.index)+tag('station',station(s,true))+tag('world',world)
+    +run.aliens.map((_,k)=>tag('alien'+k,saucer(s,paints,k))+tag('drop'+k,small)).join('')
     +repeat(GOO,j=>tag('goo'+j,gooArt))+repeat(BOLTS,j=>tag('bolt'+j,boltArt))
     +tag('prize',place(0,0,.55,jewelArt(s)))
     +repeat(TRAIL,i=>tag('spark'+i,trailArt(plane)))
@@ -196,7 +210,8 @@ export function mount(view,run,quiet,plane=planes[0]) {
   function spark(kind,x,y,vx,vy,life,size) {
     const p=kind===2 ? sparks[TRAIL+SPARKS+(nextChip++%CHIPS)]
       : kind ? sparks[TRAIL+(nextSpark++%SPARKS)] : sparks[nextTrail++%TRAIL];
-    Object.assign(p,{x,y,vx,vy,size,born:run.time,until:run.time+life});
+    const spin=kind===2 ? (nextChip%2?1:-1)*(330+nextChip%4*51) : 90;
+    Object.assign(p,{x,y,vx,vy,size,spin,chip:kind===2,born:run.time,until:run.time+life});
   }
   /** Glints fly out from a point on the screen. `chips` adds bits of stone. */
   function burst(x,y,n=6,reach=120,chips=0) {
@@ -213,7 +228,51 @@ export function mount(view,run,quiet,plane=planes[0]) {
     }
   }
   /** The jewel from the golden asteroid flies down to the rocket. */
-  function award(x,y) { prize={x,y,at:run.time}; }
+  function award(x,y) { if(!quiet) prize={x,y,at:run.time}; }
+  // The simulation releases the target as soon as the gem is earned.
+  // This independent, non-colliding departure starts at its last exact pose.
+  const departures=[];
+  function zap(k,boing) {
+    const {x,y}=run.aliens[k];
+    if(!quiet) departures[k]={x,y,at:run.time,boing};
+  }
+  function depart(k,flight) {
+    const {x,y}=flight, age=run.time-flight.at;
+    const direction=x<WIDTH/2?1:-1;
+    const tip=ease(age,.13,.31), exit=clamp((age-.34)/.37);
+    const wobble=sin(age*49)*(1-tip);
+    const dx=x+direction*(wobble*9+160*exit*exit);
+    const dy=y+tip*21-(y+125)*exit*exit;
+    if(exit>0 && flight.boing) { flight.boing(); flight.boing=null; }
+    show('alien'+k,exit<1);
+    show('dizzy'+k,true);
+    show('eyes'+k,false);
+    set('alien'+k,at(dx,dy,1-.42*exit,18*wobble+direction*(38*tip-57*exit),1-.26*jump(tip)-.24*exit));
+    const fall=clamp((age-.2)/.57);
+    show('drop'+k,fall>0 && fall<1);
+    set('drop'+k,at(x+(run.x-x)*fall*fall-36*direction*jump(fall),y+18+(SHIP_Y-38-y)*fall*fall,
+      .8+.65*jump(fall),360*fall));
+    if(fall===1) departures[k]=null;
+  }
+  // Ship nose (-66) and port (+80) meet at 400. Hold the contact
+  // through the clamp and lights, entirely inside the docking interval.
+  function dockShip() {
+    const age=run.elapsed;
+    const approach=quiet?run.dock:ease(age,0,1.33);
+    const lock=quiet?run.dock:ease(age,1.32,1.54);
+    const braking=quiet?0:jump(clamp((age-.85)/.48));
+    set('station',at(WIDTH/2,-250+570*approach));
+    for(const side of ['left','right']) set(side,at(18*(1-lock),-55*(1-lock)));
+    for(let i=0;i<4;i++) show('light'+i,quiet?approach===1:age>=1.43+.094*i);
+    set('wave',at(0,0,1,quiet?18:18+31*sin((age-1)*23)));
+    show('retro',braking>0);
+    if(braking>0) {
+      const size=.68+.45*braking+.14*sin(age*45);
+      set('retro',at(0,0,size));
+      fade('retro',braking);
+    }
+    return approach;
+  }
   const objectY=(o,d)=>SHIP_Y-(o.along-d);
   run.gems.forEach((gem,i)=>set('gem'+i,at(gem.x,-gem.along,1.05)));
   run.powers.forEach((power,i)=>set('power'+i,at(power.x,-power.along)));
@@ -256,12 +315,13 @@ export function mount(view,run,quiet,plane=planes[0]) {
       if(near && !quiet) set('power'+i,at(power.x,-power.along+5*sin(time*3.2+i),1+.06*sin(time*6)));
     });
     run.aliens.forEach((alien,k)=>{
-      const name='alien'+k, here=!['away','done'].includes(alien.state);
+      if(departures[k]) return depart(k,departures[k]);
+      show('drop'+k,false);
+      const name='alien'+k, here=!['away','done','zapped'].includes(alien.state);
       show(name,here);
       if(!here) return;
-      const spun=alien.state==='zapped', shake=Math.max(0,1-(time-alien.hurt)/.3);
-      set(name,at(Math.round(alien.x*10)/10,Math.round(alien.y*10)/10,spun ? Math.max(.4,1-alien.t*.9) : 1+.1*shake,
-        spun ? Math.round(alien.t*620) : Math.round(7*Math.cos(time*alien.rate+alien.phase)+16*shake*sin(time*46))));
+      const shake=quiet?0:Math.max(0,1-(time-alien.hurt)/.3);
+      set(name,at(alien.x,alien.y,1+.1*shake,quiet?0:7*Math.cos(time*alien.rate+alien.phase)+16*shake*sin(time*46)));
       show('dizzy'+k,alien.hurt>=0);
       show('eyes'+k,alien.hurt<0);
     });
@@ -283,9 +343,9 @@ export function mount(view,run,quiet,plane=planes[0]) {
     }
     // The station comes down to meet the rocket, which rises to its port.
     const docking=run.phase==='docking' || run.phase==='refuel' || run.phase==='finished';
-    const dock=docking ? run.dock ?? 1 : 0;
     show('station',docking);
-    if(docking) set('station',at(WIDTH/2,-250+570*dock));
+    if(!docking) show('retro',false);
+    const dock=docking?dockShip():0;
     const down=run.phase==='down';
     set('ship',at(Math.round(run.x*10)/10,SHIP_Y-130*dock+(down?10:0),1,down ? 24 : Math.round(run.tilt*10)/10));
     fade('ship',down ? '.6' : run.ghost>0 && Math.floor(time*12)%2 ? '.45' : '1');
@@ -312,12 +372,14 @@ export function mount(view,run,quiet,plane=planes[0]) {
       if(age>=1 || age<0) { p.until=-1; show(p.name,false); continue; }
       const t=time-p.born;
       show(p.name,true);
-      set(p.name,at(Math.round(p.x+p.vx*t),Math.round(p.y+p.vy*t),p.size*(1-.5*age),Math.round(age*90)));
+      const drop=p.chip?145*t*t:0;
+      const scale=p.size*(1-.5*age);
+      set(p.name,at(p.x+p.vx*t,p.y+p.vy*t+drop,scale,age*p.spin,p.chip?scale*(.67+.33*sin(12*age)):scale));
       nodes[p.name].setAttribute('opacity',(1-age*age).toFixed(2));
     }
   }
   draw();
-  return {draw,burst,award,dispose(){}};
+  return {draw,burst,award,zap,dispose(){}};
 }
 
 /** The poster on the game shelf and the result card. */

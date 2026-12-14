@@ -126,7 +126,12 @@ export function arcadeScreen(root, params) {
       panel.hintBtn,panel.listenBtn),
     h('div',{class:'task-picture','aria-hidden':'true'},
       game===memory ? art(cover(game)) : [h('span',{class:'game-art'+(game===rocket?' tall':''),'aria-hidden':'true',
-        innerHTML:craft(game,plane)}),art(icons('fuel')),
+        innerHTML:craft(game,plane)}),
+        h('span',{class:'fuel-hose',innerHTML:
+          '<svg viewBox="0 0 100 80" fill="none" stroke-linecap="round">'+
+          '<path d="M96 16 C96 86 13 86 4 25" stroke="#14283b" stroke-width="14"/>'+
+          '<path d="M96 16 C96 86 13 86 4 25" stroke="#71f6bd" stroke-width="5"/></svg>'}),
+        art(icons('fuel')),
         h('div',{class:'fuel'},h('i'))],prize),
     panel.prompt);
 

@@ -9,7 +9,7 @@ import { sfx, speak, canSpeak, stopSpeaking } from '../core/audio.js';
 
 const NUDGE_AFTER = 12000;
 
-export function questionPanel(mod, round, firstVisit, onCorrect) {
+export function questionPanel(mod, round, firstVisit, onCorrect, feedback={}) {
   const settings = getSettings(), theme = getTheme();
   let q = null;          // current question
   let mode = 'choice';   // 'choice' | 'pad' for the current question
@@ -191,11 +191,13 @@ export function questionPanel(mod, round, firstVisit, onCorrect) {
       }
       sfx.correct();
       say(pick(t('praise')), 'good');
-      burstFrom(blankEl, theme.sparkles, 12);
-      onCorrect(res, asked);
+      // A lesson already carries the solved answer into the scene.
+      if(!feedback.delivery) burstFrom(blankEl, theme.sparkles, 12);
+      onCorrect(res, asked, q, q.match ? answers.querySelector('.right') : blankEl);
       return;
     }
 
+    feedback.onMiss?.();
     sfx.wrong();
     if (!hintBtn.hidden && !hintBtn.disabled) hintBtn.classList.add('nudge');
     say(res.showAnswer ? t('copyAnswer') : pick(t('retry')), 'soft');

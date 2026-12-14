@@ -14,6 +14,8 @@ const freshState = () => ({
     journey: 0,       // rotate the cast even across reloads
     celebrations: true, // animate travel between stops
     sound: true,         // sound effects
+    music: false,        // optional journey music during lessons
+    flightFrequency: 'always', // midpoint flight in animated lessons: 'always' | 'alternate' | 'off'
     speech: false,       // "listen" button that reads the question with the device voice
     childName: '',
     missingNumbers: false, // opt into unknown operands when the learner is ready
@@ -22,12 +24,14 @@ const freshState = () => ({
     roundLength: 8,
   },
   // progress[moduleId] = {
-  //   levels: { [levelId]: { stars, plays, bestUnaided, lastPlayed } },
+  //   levels: { [levelId]: { stars, plays, bestUnaided, lastPlayed, hero? } },
   //   facts:  { [factKey]: { r, w, s, t } }  r = answered unaided (first try, no picture),
   //                                          w = needed tries or the picture,
   //                                          s = current unaided streak, t = last seen
   // }
   campaign: { clears:0, pending:null },
+  // Keep only aggregate counts for the parent's Star flight comparison.
+  practice: { afterFlight: { unaided: 0, total: 0 }, other: { unaided: 0, total: 0 } },
   // Gems come from maths answers and from the mini-games. The total only ever
   // grows and opens new planes. `plane` is the one chosen in the hangar.
   wallet: { gems:0, plane:'sun' },
@@ -44,6 +48,17 @@ function merge(saved) {
   const settings = { ...base.settings, ...(saved.settings || {}) };
   delete settings.theme;
   settings.gameDifficulty=difficultyFor(settings.gameDifficulty).id;
+  settings.music = settings.music === true;
+  if (!['always', 'alternate', 'off'].includes(settings.flightFrequency)) {
+    settings.flightFrequency = base.settings.flightFrequency;
+  }
+  const practice = base.practice;
+  for (const key of Object.keys(practice)) {
+    const { unaided, total } = saved.practice?.[key] || {};
+    if (Number.isSafeInteger(unaided) && Number.isSafeInteger(total) && unaided >= 0 && unaided <= total) {
+      practice[key] = { unaided, total };
+    }
+  }
   const {clears,pending}=saved.campaign || {};
   const campaign=base.campaign;
   if(Number.isSafeInteger(clears) && clears>=0) campaign.clears=clears;
@@ -59,7 +74,7 @@ function merge(saved) {
   if (![5,8,10].includes(settings.roundLength)) settings.roundLength = 8;
   return {
     version: 1,
-    settings, campaign, wallet,
+    settings, campaign, wallet, practice,
     rewards: Array.isArray(saved.rewards) ? [...new Set(saved.rewards.filter(id => typeof id === 'string'))] : [],
     progress: saved.progress && typeof saved.progress === 'object' ? saved.progress : {},
   };
@@ -109,7 +124,7 @@ export const getLevelProgress = (moduleId, levelId) => moduleProgress(moduleId).
  * `gems` is what a mini-game collected. Maths pays for thinking: every answer
  * that was right first time without the picture, and every star.
  */
-export function recordRound(moduleId, levelId, { stars, unaided, total }, {category,bonusNumber,gems=0,flightGems=0}={}) {
+export function recordRound(moduleId, levelId, { stars, unaided, total }, {category,bonusNumber,gems=0,flightGems=0,hero}={}) {
   const levels = moduleProgress(moduleId).levels;
   const before = levels[levelId];
   const ratio = total ? unaided / total : 0; // share answered first time without the picture
@@ -122,6 +137,8 @@ export function recordRound(moduleId, levelId, { stars, unaided, total }, {categ
     lastPlayed: Date.now(),
   };
   if(arcade) levels[levelId].best=Math.max(found, before?.best || 0);
+  const guide = hero ?? before?.hero;
+  if (!arcade && typeof guide === 'string') levels[levelId].hero = guide;
   // Save the level and the bonus in one write. Only completed campaign
   // rounds pass a category. Replays count, review and arcade practice don't.
   const campaign=state.campaign;
@@ -147,6 +164,17 @@ export function recordRound(moduleId, levelId, { stars, unaided, total }, {categ
 }
 
 export const getWallet = () => state.wallet;
+
+export const getPractice = () => state.practice;
+
+/** Call once per solved lesson question, including ones that took several tries. */
+export function recordPractice(afterFlight, unaided) {
+  const counts = afterFlight ? state.practice.afterFlight : state.practice.other;
+  if (counts.total >= Number.MAX_SAFE_INTEGER) return;
+  counts.total++;
+  if (unaided) counts.unaided++;
+  save();
+}
 
 /** Extra gems outside a saved round (review practice, the parent's test button). */
 export function addGems(count) {
@@ -195,9 +223,6 @@ export function saveRewards(ids) {
 export const getCampaign = () => state.campaign;
 
 export function resetProgress() {
-  state.campaign=freshState().campaign;
-  state.wallet=freshState().wallet;
-  state.rewards = [];
-  state.progress = {};
+  state = { ...freshState(), settings: state.settings };
   save();
 }

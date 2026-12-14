@@ -1,9 +1,9 @@
 import { sprite } from '../adventure/paint.js';
-import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin } from '../rewards/stage.js';
+import { stage, at, group, path, line, oval, dot, star, glint, repeat, sin, clamp, jump } from '../rewards/stage.js';
 import { panel } from '../rewards/characters.js';
 import { heart } from '../rewards/art.js';
 import { portrait } from '../adventure/cast.js';
-import { PILOT_X, HEIGHT, RANGE, GROUND, stormY, petY, makeLeg, assisted } from './flight.js';
+import { PILOT_X, HEIGHT, RANGE, RUNWAY, GROUND, stormY, petY, makeLeg, assisted } from './flight.js';
 import { planes } from './catalog.js';
 
 const dark='#34264d';
@@ -122,6 +122,12 @@ export function scene(run,plane=planes[0]) {
     return oval(x,run.guideY(x),6,6,'#ffe273','#754920',1.8);
   });
   const riders=run.pets.map((pet,i)=>tag('rider'+i,critter(s,pet.kind))).join('');
+  const families=run.pets.map((pet,i)=>
+    tag('family'+i,critter(s,pet.kind))+tag('child'+i,critter(s,pet.kind))+tag('love'+i,heart)).join('');
+  const wake=tag('wake',line('M-25 16 Q-95 16 -193 62','#e5fbffbe',3)
+    +line('M-35 -13 Q-100 -13 -164 17','#e5fbff99',2))
+    +repeat(5,i=>tag('puff'+i,dot(0,0,9,'#e6f4fa')))
+    +repeat(7,i=>tag('dust'+i,oval(0,0,18,11,'#ffecbd')));
   const small=gemArt(s), large=jewelArt(s);
   const world=tunnel(s,run)+runway()+tag('guide',guide)
     +run.pets.map((pet,i)=>tag('island'+i,island(s,run.course.id))+tag('pet'+i,critter(s,pet.kind))).join('')
@@ -131,7 +137,7 @@ export function scene(run,plane=planes[0]) {
     +repeat(TRAIL,i=>tag('spark'+i,trailArt(plane)))
     +repeat(SPARKS,i=>tag('spark'+(TRAIL+i),glint(0,0,.9,i%3?'#fff':'#ffe98a')));
   return s.compose(scenery(s,run.course.id,run.index)+tag('world',world)
-    +tag('plane',tag('aura',auraArt)+aircraft(s,riders,plane)+tag('bubble',bubbleArt)),'0 0 1000 '+HEIGHT).still(0);
+    +wake+tag('plane',tag('aura',auraArt)+aircraft(s,riders,plane)+tag('bubble',bubbleArt))+families,'0 0 1000 '+HEIGHT).still(0);
 }
 
 // The cabin is the moving reference frame. During a jump the pilot may
@@ -148,7 +154,7 @@ export function passengerPose(run,pick,quiet=false) {
 }
 
 // A single retained SVG. Reposition layers and actors without rebuilding paths.
-export function mount(view,run,quiet,plane=planes[0]) {
+export function mount(view,run,quiet,plane=planes[0],counter) {
   view.dataset.place=flightPlaces[run.course.id];
   view.innerHTML=scene(run,plane);
   const svg=view.querySelector('svg');
@@ -161,7 +167,10 @@ export function mount(view,run,quiet,plane=planes[0]) {
     shown[name]=on;
     nodes[name].setAttribute('visibility',on?'visible':'hidden');
   }
+  let gemTarget;
+  const arrived=new Set();
   function resize() {
+    gemTarget=null;
     if(!view.clientHeight || !view.clientWidth) return;
     const ratio=view.clientWidth/Math.max(1,view.clientHeight);
     svg.setAttribute('viewBox','0 0 '+Math.round(HEIGHT*ratio)+' '+HEIGHT);
@@ -188,7 +197,57 @@ export function mount(view,run,quiet,plane=planes[0]) {
   run.gems.forEach((gem,i)=>set('gem'+i,at(gem.x,gem.y,gem.big?1:1.05)));
   run.powers.forEach((power,i)=>set('power'+i,at(power.x,power.y)));
 
-  function draw() {
+  // Stop effects stay in view coordinates. Once the simulation is parked,
+  // the controller supplies a final second of presentation time only.
+  function reunion(i,pick,age) {
+    const home=PILOT_X+RUNWAY-run.d+140+pick.seat*129;
+    const floor=GROUND+46;
+    const t=age-.20*pick.seat;
+    const p=clamp(t/.54), hug=clamp((t-.54)/.22);
+    const bounce=quiet?0:jump(hug);
+    set('family'+i,at(home+52-8*hug,floor-12*bounce,-.93,-10*hug,.93));
+    if(p===0) return;
+    show('rider'+i,false);
+    show('child'+i,true);
+    const start=PILOT_X+seatX[pick.seat];
+    set('child'+i,at(start+(home-start)*p,GROUND+seatY+(46-seatY)*p-114*jump(p),
+      .62+.07*bounce,16*sin(2*Math.PI*p)+9*hug,.62-.09*bounce));
+    if(hug>0) {
+      show('love'+i,true);
+      set('love'+i,at(home+19,floor-89-24*hug,.8*hug+.3*bounce));
+    }
+  }
+  function airflow() {
+    const turn=run.phase==='flying' ? run.tilt/15 : 0;
+    show('wake',Math.abs(turn)>.32);
+    if(Math.abs(turn)>.32) {
+      set('wake',at(PILOT_X,run.y,1,run.tilt,-turn));
+      nodes.wake.setAttribute('opacity',Math.abs(turn));
+    }
+    for(let i=0;i<5;i++) {
+      const t=(run.time*2.7+i*.2)%1;
+      const name='puff'+i;
+      show(name,run.phase==='flying');
+      if(run.phase!=='flying') continue;
+      set(name,at(PILOT_X-80-125*t,run.y+7-22*turn-42*t*turn+sin(7*t+i)*8,.22+.89*t));
+      nodes[name].setAttribute('opacity',.58*(1-t));
+    }
+  }
+  function touchdown() {
+    // At 77% of the 1.82 s glide the wheels meet the runway. Scale around
+    // the contact line, then release the suspension against the ground.
+    const impact=run.phase==='landing'?clamp((run.elapsed-1.82*.77)/.40):0;
+    for(let i=0;i<7;i++) {
+      const t=clamp((impact-.027*i)*1.21);
+      const name='dust'+i;
+      show(name,t>0 && t<1);
+      if(t===0 || t===1) continue;
+      set(name,at(PILOT_X+12-9*i-(40+14*i)*t,GROUND+38-(12+i%3*13)*t,.38+.92*t));
+      nodes[name].setAttribute('opacity',.82*(1-t));
+    }
+    return .24*sin(impact*2*Math.PI)*(1-impact)**2;
+  }
+  function draw(reunionAge=0) {
     const d=run.d, time=run.time;
     set('world',at(PILOT_X-d,0));
     nodes.guide.setAttribute('opacity',assisted(run) ? '.88' : '0');
@@ -205,21 +264,42 @@ export function mount(view,run,quiet,plane=planes[0]) {
       set('island'+i,at(pet.x,y+37));
       show('pet'+i,!pick);
       show('rider'+i,!!pick);
+      const arriving=!!pick && d>=RANGE-1000;
+      show('family'+i,arriving);
+      show('child'+i,false);
+      show('love'+i,false);
       if(!pick) {
         const jump=quiet ? 0 : Math.max(0,sin(time*4+i))**3;
         set('pet'+i,at(pet.x,y+35-13*jump,.86,-5*jump,.86+.06*jump));
       } else {
         const pose=passengerPose(run,pick,quiet);
         set('rider'+i,at(pose.x,pose.y,pose.size,pose.angle));
+        if(arriving) reunion(i,pick,reunionAge);
       }
     });
-    // A collected gem flies into the cabin. A magnet makes that a long trip.
+    // Score is immediate. The picture trails it by one arc to the actual
+    // HUD icon. Cache its position until resize rather than measuring each frame.
     run.gems.forEach((gem,i)=>{
-      const age=gem.got ? (time-gem.at)/.24 : -1;
-      if(age>=1 || (age>=0 && quiet)) return show('gem'+i,false);
+      const p=gem.got ? clamp((time-gem.at)/.44) : -1;
+      if(gem.got && (quiet || p===1)) {
+        if(!quiet && !arrived.has(i)) {
+          arrived.add(i);
+          counter?.bump(gem.big);
+        }
+        return show('gem'+i,false);
+      }
       show('gem'+i,true);
-      if(age>=0) set('gem'+i,at(gem.x+(d-gem.x)*age,gem.y+(run.y-gem.y)*age,(gem.big?1:1.05)*(1-.55*age)));
-      else if(gem.big && !quiet && Math.abs(gem.x-d)<1100) set('gem'+i,at(gem.x,gem.y+5*sin(time*3),1+.06*sin(time*5)));
+      if(gem.got) {
+        if(!gemTarget && counter) {
+          const icon=counter.icon.getBoundingClientRect(), box=svg.getBoundingClientRect();
+          const scale=HEIGHT/Math.max(1,box.height);
+          gemTarget={x:(icon.left+icon.width/2-box.left)*scale,y:(icon.top+icon.height/2-box.top)*scale};
+        }
+        const {x,y}=gemTarget || {x:38,y:36};
+        const dx=d-PILOT_X+x-gem.x;
+        set('gem'+i,at(gem.x+dx*p+48*jump(p),gem.y+(y-gem.y)*p-Math.min(63,gem.y*.35)*jump(p),
+          (gem.big?1:1.05)*(1-.55*p),330*p));
+      } else if(gem.big && !quiet && Math.abs(gem.x-d)<1100) set('gem'+i,at(gem.x,gem.y+5*sin(time*3),1+.06*sin(time*5)));
     });
     run.powers.forEach((power,i)=>{
       show('power'+i,!power.got);
@@ -232,7 +312,9 @@ export function mount(view,run,quiet,plane=planes[0]) {
     show('bubble',run.shield);
     show('aura',run.magnet>0 && (run.magnet>1.6 || Math.floor(time*7)%2===0));
     nodes.plane.setAttribute('opacity',run.ghost>0 && Math.floor(time*12)%2 ? '.55' : '1');
-    set('plane',at(PILOT_X,run.y,1,run.tilt));
+    if(!quiet) airflow();
+    const spring=quiet?0:touchdown();
+    set('plane',at(PILOT_X,run.y+38*spring,1+.28*spring,run.tilt,1-spring));
     if(!quiet && plane.trail && run.phase==='flying' && Math.floor(time/.075)!==puffed) {
       puffed=Math.floor(time/.075);
       spark(0,d-118,run.y+2+6*sin(time*23),-26,10*sin(time*9),.5,1);
@@ -246,6 +328,11 @@ export function mount(view,run,quiet,plane=planes[0]) {
       set(p.name,at(p.x+p.vx*t,p.y+p.vy*t,p.size*(1-.5*age),age*70));
       nodes[p.name].setAttribute('opacity',String(1-age*age));
     }
+  }
+  if(quiet) {
+    show('wake',false);
+    for(let i=0;i<5;i++) show('puff'+i,false);
+    for(let i=0;i<7;i++) show('dust'+i,false);
   }
   draw();
   return {draw,burst,dispose:()=>observer.disconnect()};

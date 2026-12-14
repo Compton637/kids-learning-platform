@@ -79,19 +79,47 @@
 .pair-card.open .card-flip { transform:rotateY(180deg); }
 .pair-card.open .card-back { opacity:0; }
 .pair-card.open .card-face { opacity:1; }
-.pair-card.matched { animation:pair-found .5s ease-out; }
+
 .pair-card.matched .card-face { background:#b9ffdf; border-color:#38c198; }
-.still .card-flip,.still .card-back,.still .card-face { transition:none; }
-.still .pair-card.matched { animation:none; }
-@keyframes pair-found { 40% { transform:scale(1.12) rotate(3deg); } }
+.pair-card.matched .card-face svg { opacity:.64; transition:opacity .16s .34s; }
+.still .card-flip,.still .card-back,.still .card-face,.still .pair-card.matched .card-face svg { transition:none; }
+
+.pair-rail { --picture:min(3.9vw,4dvh,2.4rem); display:grid; place-items:center; min-height:calc(var(--picture) + 4px); }
+.pair-rail > * { grid-area:1/1; }
+.pair-shelf { display:flex; gap:min(.6vw,.45rem); z-index:2; pointer-events:none; }
+.pair-slot { display:flex; position:relative; width:calc(2 * var(--picture)); height:var(--picture); }
+.pair-slot:not(:empty) { border-radius:35%; box-shadow:0 3px #ffd78d,0 6px #8f512c; background:#ffdf961f; }
+.pair-slot span,.pair-spark { width:var(--picture); height:100%; }
+.pair-slot svg { width:100%; height:100%; display:block; }
+.pair-spark { position:absolute; left:0; background:#ffe188; opacity:0;
+  clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%); }
+.pair-slot span ~ .pair-spark { left:50%; }
 .game-question { max-width:58rem; justify-content:center; }
 .task-picture { display:flex; align-items:center; justify-content:center; gap:1rem; }
 .task-picture .game-art { width:17dvh; height:12dvh; border-radius:0; }
-.task-picture .game-art + .game-art { width:8dvh; height:8dvh; }
+.task-picture .fuel-hose + .game-art { width:8dvh; height:8dvh; }
 .task-picture .game-art:only-child { width:24dvh; border-radius:1.1rem; }
 .task-picture .memory-cover span:nth-child(2) { font-size:2rem; }
 .game-question .play-main { max-height:29rem; }
+.fuel-hose { width:9dvh; margin:4dvh calc(-1rem - 1.2dvh) 0; z-index:1; }
+.fuel-hose svg { display:block; overflow:visible; width:100%; }
+.fuel-hose path:last-child { opacity:0; stroke-dasharray:12 15; }
+.solved .fuel-hose path:last-child { opacity:1; }
 .task-picture .fuel i { transform:scaleX(0); }
+@media(prefers-reduced-motion:no-preference) {
+  .fuel-hose path:first-child { animation:couple .54s ease-out; }
+  .solved .fuel-hose path:last-child { animation:refill .75s linear forwards; }
+  .won .fuel-hose ~ .prize { animation:inflate .75s .32s both; }
+}
+@keyframes couple { from { stroke-dasharray:170; stroke-dashoffset:170; } to { stroke-dasharray:170; stroke-dashoffset:0; } }
+@keyframes refill { from { stroke-dashoffset:81; } to { stroke-dashoffset:0; opacity:0; } }
+@keyframes inflate {
+  0% { transform:scale(.7); }
+  36% { transform:scale(1.48,1.08); }
+  52% { transform:scale(1.18,1.46); }
+  72% { transform:scale(1.36,1.22); }
+  100% { transform:scale(1.3); }
+}
 .solved .task-picture .fuel i { transform:scaleX(1); transition:transform .65s ease-out; }
 .game-end { margin:auto; width:min(100%,28rem); padding:.48rem .48rem 1.6rem; display:grid; justify-items:center; gap:.8rem; text-align:center; border-radius:2rem; box-shadow:0 .46rem var(--shade); background:#fff; }
 .game-end .game-art { width:100%; aspect-ratio:740/420; }
@@ -294,8 +322,8 @@
   .hud-chip .game-icon { width:1.35rem; height:1.35rem; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .card-flip,.card-back,.card-face,.prize { transition:none; }
-  .pair-card.matched,.plane-new { animation:none; }
+  .card-flip,.card-back,.card-face,.prize,.solved .task-picture .fuel i { transition:none; }
+  .plane-new { animation:none; }
 }
 /* Keep the second thumb off the 600 × 720 playfield. */
 .rocket-board { position:relative; }

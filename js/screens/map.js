@@ -1,13 +1,13 @@
 import { chase } from '../adventure/comet.js';
 import { token } from '../adventure/paint.js';
 // The map of one subject: a winding trail of levels grouped into worlds.
-// Finished levels show their stars and sticker, the next one has the mascot
-// beside it, later ones are locked.
+// The guide follows the same dotted path between stops on a return from play.
 
 import { h } from '../core/dom.js';
 import { go } from '../core/app.js';
 import { t, tl } from '../core/i18n.js';
-import { upcoming, cast } from '../adventure/cast.js';
+import { upcoming, cast, portrait } from '../adventure/cast.js';
+import { getSettings, getLevelProgress } from '../core/storage.js';
 import { sfx } from '../core/audio.js';
 import { isUnlocked, currentIndex, levelStars, moduleStars, stickerFor, reviewAvailable } from '../core/progress.js';
 import { collection } from '../rewards/catalog.js';
@@ -20,11 +20,59 @@ const lock='<svg width="24" viewBox="0 0 24 24" fill="none" stroke="currentColor
 export const starRow = (count) => h('span', { class: 'stars', 'aria-label': `${count} / 3` },
   [0, 1, 2].map((i) => h('span', { class: i < count ? 'star on' : 'star' }, '★')));
 
-export function mapScreen(root, { moduleId, category }) {
+// Match the beacons that lit up on the ledges. Saves from before the guide
+// was recorded get a gold star. Never pass an imported value to the painter.
+const beaconArt = new Map([
+  ['robot','sapphire'], ['penguin','crystal'], ['princess','lotus'], ['fox','pin8'], ['unicorn','pin4'],
+]);
+
+// Use the very same curve as the trail, including the reversed districts.
+// The walker stays behind the buttons, and never handles touches.
+function walk(body, leg, id, growth) {
+  const rail = document.createElementNS(SVG,'path');
+  rail.setAttribute('d',leg.d);
+  rail.setAttribute('visibility','hidden');
+  body.querySelector('.trail-line').append(rail);
+  const length = rail.getTotalLength();
+  const ms = Math.min(1320,Math.max(850,length*3.1));
+  const frames = ['run1','run2','run4'].map(name =>
+    h('span',{innerHTML:portrait(id,growth,name)}));
+  const walker = h('div',{class:'map-walker','aria-hidden':'true'},frames);
+  body.append(walker);
+  let frame, start, previous;
+  function dispose() {
+    cancelAnimationFrame(frame);
+    walker.remove();
+    rail.remove();
+  }
+  function step(now) {
+    start ??= now;
+    const t = Math.min(1,(now-start)/ms);
+    const stride = (now-start)/335;
+    const foot = rail.getPointAtLength(length*t);
+    const pose = [0,1,2,1][Math.floor(stride*4)%4];
+    if(previous!==pose) {
+      frames.forEach((f,i)=>{f.hidden=i!==pose;});
+      previous=pose;
+    }
+    const hop = 5*Math.abs(Math.sin(stride*2*Math.PI));
+    walker.style.transform = `translate(${foot.x}px,${foot.y-hop}px) translate(-50%,-68%) scaleX(${leg.direction})`;
+    if(t<1) frame=requestAnimationFrame(step);
+    else {
+      dispose();
+      leg.target.classList.add('arrived');
+    }
+  }
+  frame=requestAnimationFrame(step);
+  return dispose;
+}
+
+export function mapScreen(root, { moduleId, category, fromLevel, returning }) {
   const subject = getModule(moduleId);
   const mod = course(subject,category);
   const now = currentIndex(mod);
   const total = moduleStars(mod);
+  const animated = getSettings().celebrations && !stillMode();
   let currentStop = null, guide=upcoming();
   let flight,practice=0;
   const {growth}=collection(modules);
@@ -51,6 +99,7 @@ export function mapScreen(root, { moduleId, category }) {
     const state = !open ? 'locked' : stars ? 'done' : 'open';
     const node = h('button', {
       class: `node ${state}${index === now ? ' current' : ''}`,
+      dataset:{level:level.id},
       'aria-label': `${t('level')} ${index + 1}: ${tl(level.title)}${open ? '' : ` (${t('locked')})`}`,
       title: tl(level.title),
       onclick: () => {
@@ -66,6 +115,8 @@ export function mapScreen(root, { moduleId, category }) {
       },
     },
       open ? String(index + 1) : h('span',{innerHTML:lock}),
+      stars > 0 && h('span', {class:'node-beacon','aria-hidden':'true',
+        innerHTML:token(beaconArt.get(getLevelProgress(mod.id,level.id)?.hero) || 'goldStar')}),
       stars > 0 && h('span', { class: 'node-sticker',innerHTML:token(stickerFor(subject.levels.indexOf(level))) }));
 
     const el = h('div', { class:'stop' },node,open && starRow(stars),
@@ -97,7 +148,7 @@ export function mapScreen(root, { moduleId, category }) {
       h('h1', { class: 'topbar-title' }, mod.icon, ' ', tl(mod.title)),
       h('span', { class: 'chip' }, `✦ ${total.earned}`),
       h('button', { class: 'icon-btn', 'aria-label': t('stickers'), title: t('stickers'), onclick: () => { sfx.tap(); go('stickers', { from: 'map', moduleId: mod.id, category }); },innerHTML:token('book')})),
-    h('main', { class: 'map' }, body),
+    h('main', { class: 'map',dataset:{motion:animated?'on':'off'} }, body),
     h('div',{class:'guides'},title,options,fly));
   // `root.append(false)` would print the word "false" under the map.
   if (reviewAvailable(mod)) root.append(h('button', {
@@ -108,7 +159,8 @@ export function mapScreen(root, { moduleId, category }) {
   // Draw the dotted trail through the middle of every level button.
   function drawTrail() {
     const box = body.getBoundingClientRect();
-    const points = [...body.querySelectorAll('.node')].map((node) => {
+    const nodes = [...body.querySelectorAll('.node')];
+    const points = nodes.map((node) => {
       const r = node.getBoundingClientRect();
       return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top];
     });
@@ -116,27 +168,36 @@ export function mapScreen(root, { moduleId, category }) {
     svg.setAttribute('width', box.width);
     svg.setAttribute('height', box.height);
     let d = '';
+    let leg;
     points.forEach(([x, y], i) => {
       if (i === 0) { d = `M ${x} ${y}`; return; }
       const [px, py] = points[i - 1];
       const mid = (py + y) / 2;
       const bend=Math.min(65,Math.abs(px-x)*.28)*(i%2?1:-1);
-      d += Math.abs(px-x)>Math.abs(py-y)
+      const curve = Math.abs(px-x)>Math.abs(py-y)
         ? ` C ${px} ${py+bend}, ${x} ${y+bend}, ${x} ${y}`
         : ` C ${px} ${mid}, ${x} ${mid}, ${x} ${y}`;
+      d += curve;
+      if(nodes[i-1].dataset.level===fromLevel && !nodes[i].classList.contains('locked'))
+        leg = {d:`M ${px} ${py}`+curve,target:nodes[i],direction:px>x?-1:1};
     });
     path.setAttribute('d', d);
+    return leg;
   }
 
-  drawTrail();
+  const leg = drawTrail();
   if (currentStop) currentStop.scrollIntoView({ block: 'center' });
-  window.addEventListener('resize', drawTrail);
+  const stopWalk = animated && leg && cast.some(c=>c.id===returning)
+    ? walk(body,leg,returning,growth) : null;
+  const resize = () => { stopWalk?.(); drawTrail(); };
+  window.addEventListener('resize', resize);
 
   const onKey = (e) => { if (!flight && e.key === 'Escape') go('home'); };
   document.addEventListener('keydown', onKey);
   return () => {
     flight?.();
-    window.removeEventListener('resize', drawTrail);
+    stopWalk?.();
+    window.removeEventListener('resize', resize);
     document.removeEventListener('keydown', onKey);
   };
 }

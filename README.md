@@ -1,13 +1,13 @@
 # Tähtipolku (Star Trail)
 
+**[Claude and other contributors — start with HANDOFF.md](HANDOFF.md)** · [PR #5 changes and rationale](HANDOFF.md#what-changed-in-pr-5) · [Next development ideas](HANDOFF.md#development-beyond-the-artwork) · [Testing checklist](CLAUDE.md#quick-verification)
+
 A small browser learning platform for children of about six. The first subject is
 arithmetic. Start with addition or subtraction within ten. Multiplication and
 division begin with equal groups and fair shares. The game also includes mixed
 addition and subtraction. More subjects can be plugged in later.
 
-**[Claude and other contributors — start with HANDOFF.md](HANDOFF.md)** for what changed, why, where to edit and what to test. [CLAUDE.md](CLAUDE.md) lists the current settings and verification steps.
-
-**Development build, 14 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. On the map, pick a traveller and tap the gold star to try **Tähtilento**. Use **Vanhemmille → Seikkailujen esikatselu** to watch all 24 crossings. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To test a branch, [run it locally](#run-it-locally).
+**Development build, 14 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. On the map, pick a traveller and tap the gold star to try **Tähtilento**. Use **Vanhemmille → Seikkailujen esikatselu** to watch all 29 crossings. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To test a branch, [run it locally](#run-it-locally).
 
 For new work, create a fresh branch from the latest `main` and open a new pull request back to `main`.
 
@@ -80,13 +80,23 @@ level's stars stay saved.
 The title screen opens on a mountain castle between the princess and robot.
 In play, look for birds over the jungle, light on the lake, shuttles above
 the star station, rose petals in the palace gardens and snow over the fjord.
-Turn on Reduce Motion on your device for still backgrounds and crossings.
+Turn on Reduce Motion for still backgrounds and a brief transition from the moment of contact to the landing.
 
 A fox swings over crocodiles and a unicorn crosses rainbows. The robot can
 pull a bridge into place and fly with rocket boots. The princess can ride a
 dragon, grow a flower bridge or swing by her braid. The penguin slides on ice
 and rides a whale. Replays rotate the cast too. A level takes 5, 8 or 10 correct answers.
 Wrong answers keep the character in place. The first obstacle marks the level. Later crossings change order on replays.
+
+Every crossing starts automatically. The answer flies to the guide, the guide
+solves the obstacle and the star flies into the next diamond. Watch the robot's
+helper drone split a crystal, the fox put a row of turtles to work or the penguin
+freeze a wave. Every second answer adds a follower. At the end, the followers
+cheer and the constellation lights up. The map remembers who finished each level.
+
+On the robot's magnetic bridge, the princess's drawbridge and the unicorn's
+crystal steps, a result from 2 to 10 determines the number of pieces. Try
+**2 × 3** and **3 × 2**. Both make six pieces, but the lights show different rows.
 
 ### Tähtilento · Star flight
 
@@ -98,6 +108,13 @@ gives you gentler turns. Hard spreads the rings further apart and shortens
 the flight. Your guide's emblem lights up with the stars you caught.
 
 The same flight appears halfway through animated levels between questions.
+Under **Vanhemmille → Tähtilento**, choose every level, every other level
+or off. The progress report compares first tries without a hint on the
+first question after a flight with first tries on other lesson questions.
+These are local counts. They can help you decide how often to offer a flight.
+**Seikkailumusiikki / Journey music** adds a quiet tune for each world during
+lessons. It starts off and also follows the main sound switch.
+
 **Jatka / Continue** or Escape returns you to the lesson at any time. Each
 ring you catch adds one gem when you finish the level. Missing a ring never
 changes your maths stars. Review, still journeys and Reduce Motion skip the
@@ -110,7 +127,12 @@ Parents can turn off travel motion. The game also respects reduced motion.
 To see any crossing, open the gear, answer the parent question and choose
 **Seikkailujen esikatselu / Adventure preview**. Choose a character and then
 a scene. You can replay it without using a turn or changing the child's
-progress. With reduced motion enabled, each scene shows a still picture.
+progress. Drag the time slider, replay at 1×, 0.5× or 0.25×, or choose
+**Kuvasarja / Frames** to compare nine moments. With Reduce Motion on you
+get three stills. **Loppuhuipennus / Finale** adds the closing celebration.
+Try the **Vastaus / Answer** menu on the three counting bridges. The meter
+below the scene reports the average and longest frame intervals and the
+number of intervals over 25 ms.
 
 The 72 original clips remain available in the optional **Temppukirja / Trick
 book**. They never interrupt play. Parents can preview the collection without
@@ -155,17 +177,18 @@ No two flights are the same. Each game draws a new layout for its three legs,
 which move from day through dusk into night. Every leg has two animals out of
 six kinds, ten gems, one big gem worth three, and one power-up:
 
-- Gems along the safe line are easy. Single gems, the big gem and the power-up
-  sit off the line and need a detour.
+- Follow the safe line for the easiest gems. Some gems and the big jewel
+  need a detour. The power-up sits on the safe line on Easy and off it on
+  Normal and Hard.
 - A **bubble shield** takes one bump. For a moment afterwards clouds burst on
   touch. A **magnet** pulls nearby gems in for a few seconds.
 - A refuelling sum that is right first time, without a hint, gives a
   bubble shield for the next leg. In the memory game it gives a short look at
   every hidden card.
 
-Gems also come from maths: two for every answer that is right first time
-without a hint and three for every star. A bonus game that was earned
-with three levels pays double. Gems are never spent. The total opens five more
+A lesson pays two gems per unaided first try and three per star. Full
+mini-games pay the gems collected plus two per unaided maths stop. Using
+an earned bonus invitation doubles that whole mini-game payout. Gems are never spent. The total opens five more
 planes, at 40, 150, 300, 500 and 750 gems. Choose a plane under **Minipelit**.
 A newly opened plane is chosen automatically.
 
@@ -237,19 +260,20 @@ node tests/games.test.mjs
 node tests/rocket.test.mjs
 node tests/campaign.test.mjs
 node tests/expedition.test.mjs
+node tests/playback.test.mjs
 ```
 
-The expedition suite checks the artwork, egg counts, sticker identities, route variety, 360 ring courses, steering and gem credit. The other suites check the arithmetic, number ranges, answer choices, reward rotation,
+The playback suite tests simulated frames, cancellation, progress tokens and parent statistics. The expedition suite checks 29 crossings, transitions, bridge counts, the artwork, egg counts, sticker identities, route variety, 360 ring courses, steering and gem credit. The other suites check the arithmetic, number ranges, answer choices, reward rotation,
 path unlocks, fixed route lengths, backups, scene rendering, bonus progress, legacy saves and release locks. The games suite builds 24 layouts of every flight leg and checks that the safe line is always clear by pointer and by keyboard on all three difficulties, that holding one height never finishes a leg, and how gems, power-ups, rescues, landing and the gem total behave. The rocket suite builds 24 layouts of every stage on each difficulty and flies them with a simulated pilot: a careful pilot always arrives, a rocket that stands still never does, and it checks every hazard, the laser, power-ups, retries and the save. No dependencies.
 
 ## Project layout
 
 ```
 index.html                 one page; every screen renders into #app
-art/                       title painting and two three-scene panoramas
+art/                       title painting, kingdom map, two panoramas and six sprite sheets
 css/                       layout, theme variables and reward player styles
 js/main.js                 entry point: registers screens, starts the app
-js/core/                   the engine, knows nothing about arithmetic
+js/core/                   shared engine and arithmetic campaign saves
   config.js                development access, reward frequency and difficulty
   app.js                   screen manager, browser Back handling
   session.js               one round, retries and stars
@@ -261,7 +285,8 @@ js/core/                   the engine, knows nothing about arithmetic
   dom.js, random.js        small helpers
 js/screens/                screens and shared question controls
 js/games/                  catalogue, flight and rocket simulations, artwork, controls and memory game
-js/adventure/              cast, terrain and obstacle motion
+js/adventure/              cast, terrain, timeline, answer and star travel, parade
+  crossings/               registry and per-guide obstacle scenes
 js/rewards/                scenery, characters, animation timelines and player
 js/modules/                the subjects
   index.js                 the list of subjects
@@ -280,10 +305,13 @@ Add its number limit to `tests/arithmetic.test.mjs`.
 the same shape as `js/modules/arithmetic/index.js`, then add it to the array in
 `js/modules/index.js`. See the [module contract](docs/ARCHITECTURE.md#module-contract) and [remaining arithmetic assumptions](HANDOFF.md#development-beyond-the-artwork) before reusing the matching controls and campaign rewards.
 
-**Add a traveller.** Add a character and action sequence to `js/adventure/cast.js`
-and scenery to `js/adventure/vistas.js`. Connect the actions in
-`js/adventure/route.js` and give them Finnish and English names in
-`js/screens/adventurePreview.js`. Keep lesson IDs independent of the cast.
+**Add a traveller.** Follow the [crossing guide](docs/ARCHITECTURE.md#building-a-crossing).
+Register the guide and actions in `js/adventure/cast.js` and
+`js/adventure/crossings/index.js`. Add poses and anchors in `paint.js`,
+scenery in `vistas.js` and the ledge in `route.js`. Check the guide mappings
+in `comet.js`, `procession.js`, `js/core/audio.js` and `js/screens/map.js`.
+Give each action Finnish and English names in `js/screens/adventurePreview.js`.
+Keep lesson IDs independent of the cast.
 
 **Add a language.** Add a block to `STRINGS` and an entry to `LANGS` in
 `js/core/i18n.js`, and add that language to the `{ en, fi }` title objects in themes
