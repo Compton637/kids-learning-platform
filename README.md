@@ -1,11 +1,11 @@
 # Tähtipolku (Star Trail)
 
+**[Claude and other contributors — start with HANDOFF.md](HANDOFF.md)** · [PR #5 changes and rationale](HANDOFF.md#what-changed-in-pr-5) · [Next development ideas](HANDOFF.md#development-beyond-the-artwork) · [Testing checklist](CLAUDE.md#quick-verification)
+
 A small browser learning platform for children of about six. The first subject is
 arithmetic. Start with addition or subtraction within ten. Multiplication and
 division begin with equal groups and fair shares. The game also includes mixed
 addition and subtraction. More subjects can be plugged in later.
-
-**[Claude and other contributors — start with HANDOFF.md](HANDOFF.md)** for what changed, why, where to edit and what to test. [CLAUDE.md](CLAUDE.md) lists the current settings and verification steps.
 
 **Development build, 14 December 2026** · All 28 levels are open for testing. Start with **Kertolasku → Pesät ja munat** to try the new multiplication lesson. On the map, pick a traveller and tap the gold star to try **Tähtilento**. Use **Vanhemmille → Seikkailujen esikatselu** to watch all 29 crossings. [GitHub Pages](https://compton637.github.io/kids-learning-platform/) follows `main`. To test a branch, [run it locally](#run-it-locally).
 
@@ -131,7 +131,8 @@ progress. Drag the time slider, replay at 1×, 0.5× or 0.25×, or choose
 **Kuvasarja / Frames** to compare nine moments. With Reduce Motion on you
 get three stills. **Loppuhuipennus / Finale** adds the closing celebration.
 Try the **Vastaus / Answer** menu on the three counting bridges. The meter
-below the scene reports how long each frame took on your device.
+below the scene reports the average and longest frame intervals and the
+number of intervals over 25 ms.
 
 The 72 original clips remain available in the optional **Temppukirja / Trick
 book**. They never interrupt play. Parents can preview the collection without
@@ -176,17 +177,18 @@ No two flights are the same. Each game draws a new layout for its three legs,
 which move from day through dusk into night. Every leg has two animals out of
 six kinds, ten gems, one big gem worth three, and one power-up:
 
-- Gems along the safe line are easy. Single gems, the big gem and the power-up
-  sit off the line and need a detour.
+- Follow the safe line for the easiest gems. Some gems and the big jewel
+  need a detour. The power-up sits on the safe line on Easy and off it on
+  Normal and Hard.
 - A **bubble shield** takes one bump. For a moment afterwards clouds burst on
   touch. A **magnet** pulls nearby gems in for a few seconds.
 - A refuelling sum that is right first time, without a hint, gives a
   bubble shield for the next leg. In the memory game it gives a short look at
   every hidden card.
 
-Gems also come from maths: two for every answer that is right first time
-without a hint and three for every star. A bonus game that was earned
-with three levels pays double. Gems are never spent. The total opens five more
+A lesson pays two gems per unaided first try and three per star. Full
+mini-games pay the gems collected plus two per unaided maths stop. Using
+an earned bonus invitation doubles that whole mini-game payout. Gems are never spent. The total opens five more
 planes, at 40, 150, 300, 500 and 750 gems. Choose a plane under **Minipelit**.
 A newly opened plane is chosen automatically.
 
@@ -268,10 +270,10 @@ path unlocks, fixed route lengths, backups, scene rendering, bonus progress, leg
 
 ```
 index.html                 one page; every screen renders into #app
-art/                       title painting and two three-scene panoramas
+art/                       title painting, kingdom map, two panoramas and six sprite sheets
 css/                       layout, theme variables and reward player styles
 js/main.js                 entry point: registers screens, starts the app
-js/core/                   the engine, knows nothing about arithmetic
+js/core/                   shared engine and arithmetic campaign saves
   config.js                development access, reward frequency and difficulty
   app.js                   screen manager, browser Back handling
   session.js               one round, retries and stars
@@ -303,10 +305,13 @@ Add its number limit to `tests/arithmetic.test.mjs`.
 the same shape as `js/modules/arithmetic/index.js`, then add it to the array in
 `js/modules/index.js`. See the [module contract](docs/ARCHITECTURE.md#module-contract) and [remaining arithmetic assumptions](HANDOFF.md#development-beyond-the-artwork) before reusing the matching controls and campaign rewards.
 
-**Add a traveller.** Add a character and action sequence to `js/adventure/cast.js`
-and scenery to `js/adventure/vistas.js`. Connect the actions in
-`js/adventure/route.js` and give them Finnish and English names in
-`js/screens/adventurePreview.js`. Keep lesson IDs independent of the cast.
+**Add a traveller.** Follow the [crossing guide](docs/ARCHITECTURE.md#building-a-crossing).
+Register the guide and actions in `js/adventure/cast.js` and
+`js/adventure/crossings/index.js`. Add poses and anchors in `paint.js`,
+scenery in `vistas.js` and the ledge in `route.js`. Check the guide mappings
+in `comet.js`, `procession.js`, `js/core/audio.js` and `js/screens/map.js`.
+Give each action Finnish and English names in `js/screens/adventurePreview.js`.
+Keep lesson IDs independent of the cast.
 
 **Add a language.** Add a block to `STRINGS` and an entry to `LANGS` in
 `js/core/i18n.js`, and add that language to the `{ en, fi }` title objects in themes
